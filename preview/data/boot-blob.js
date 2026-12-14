@@ -23186,7 +23186,7 @@ function lessonYtCard(id) {
     (ttl ? '<div class="ytSecT">' + esc2(ttl) + '</div>' : '') +
     (what && what !== ttl ? '<div class="ytSecS">' + esc2(what) + '</div>' : '') +
     note +
-    '<button class="mpBtn" data-vid="' + esc2(vid) + '" onclick="MDM.openSectionYt(this.getAttribute(\'data-vid\'))">اتفرج على يوتيوب</button></div>';
+    '<a class="mpBtn" href="https://www.youtube.com/watch?v=' + encodeURIComponent(String(vid)) + '" target="_blank" rel="noopener" data-vid="' + esc2(vid) + '" style="display:inline-block;text-decoration:none">اتفرج على يوتيوب</a></div>';
 }
 MDM.lessonYtCard = lessonYtCard;
 function sectionYtCard(secName, center) {
@@ -23209,7 +23209,7 @@ function sectionYtCard(secName, center) {
     (e.ar_what ? '<div class="ytSecS"><b>الفيديو ده بيقول إيه:</b> ' + esc(e.ar_what) + '</div>' : '') +
     (e.ar_benefit ? '<div class="ytSecS"><b>الفايدة:</b> ' + esc(e.ar_benefit) + '</div>' : '') +
     note +
-    '<button class="mpBtn" data-vid="' + vid + '" onclick="MDM.openSectionYt(this.getAttribute(\'data-vid\'))">اتفرج على يوتيوب</button></div>';
+    '<a class="mpBtn" href="https://www.youtube.com/watch?v=' + encodeURIComponent(String(vid)) + '" target="_blank" rel="noopener" data-vid="' + vid + '" style="display:inline-block;text-decoration:none">اتفرج على يوتيوب</a></div>';
 }
 MDM.sectionYtCard = sectionYtCard;
 MDM.openSectionYt = function (id) {
