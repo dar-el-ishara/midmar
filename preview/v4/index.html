@@ -933,7 +933,7 @@ function ring(pct,size,stroke,color){
 
 /* ================= state ================= */
 const KEY='midmar_v3', OLDKEY='midmar_v2';
-let S={done:{},fav:{},notes:{},quiz:{},plan:null,name:'',level:null,placement:null,last:null,stage:0,started:null};
+let S={done:{},fav:{},notes:{},quiz:{},plan:null,name:'',level:null,placement:null,last:null,stage:0,started:null,rv:{},rvnotes:{}};
 try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLDKEY);if(raw){const p=JSON.parse(raw);S=Object.assign(S,p)}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -969,6 +969,7 @@ function cur(h){return h.slice(2)}
 
 /* ================= router ================= */
 function render(){
+  if(window.__rvT){clearInterval(window.__rvT);window.__rvT=null}
   const h=(location.hash||'#/home').slice(2);
   const parts=h.split('/').filter(Boolean);
   const page=(parts[0]||'home').split('?')[0];
@@ -999,6 +1000,7 @@ function render(){
   else if(page==='library')html=vLibrary();
   else if(page==='book')html=vBook(parts[1]);
   else if(page==='glossary')html=vGlossary();
+  else if(page==='review')html=vReview();
   else if(page==='account')html=vAccount();
   else if(page==='search')html=vSearch();
   else html=vHome();
@@ -1103,9 +1105,9 @@ function vHome(){
      h+='<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/band/'+encodeURIComponent(b.g)+'">افتح برنامج الفئة</a><a class="btn ghost" href="#/band">غيّر الفئة</a></div>'}
    h+='</div>';}
   h+='<div class="hero">';
-  h+='<h1>أهلًا يا كابتن'+(S.name?' '+esc(S.name):'')+' 👋</h1>';
+  h+='<h1>أهلًا يا كابتن'+(S.name?' '+esc(S.name):'')+'</h1>';
   h+='<p class="sub">منصة مضمار — علوم الرياضة والأداء، من الصفر للاحتراف</p>';
-  h+='<div class="hero-row"><div class="ring">'+ring(pct,92,8,'var(--org)')+'<div class="rt"><b>'+pct+'%</b><i>من المنهج</i></div></div>';
+  h+='<div class="hero-row"><div class="ring">'+ring(pct,92,8,'var(--org)')+'<div class="rt"><b><span dir="ltr">'+arN(pct)+'٪</span></b><i>من المنهج</i></div></div>';
   h+='<div class="hero-stats"><div class="mstat"><b>'+dr+'</b><span>درسًا مكتملًا</span></div><div class="mstat"><b>'+REALN+'</b><span>درسًا في المنهج</span></div><div class="mstat"><b>'+DATA.drills.length+'</b><span>تمرينًا</span></div><div class="mstat"><b>'+DATA.units.length+'</b><span>وحدة تدريبية</span></div></div>';
   h+='</div></div>';
 
@@ -1120,6 +1122,11 @@ function vHome(){
     h+=today.map((id,i)=>lessonRow(LBYID[id],i+1)).join('');
   }
 
+  {const due=rvDue();
+   h+='<a class="card" href="#/review" style="display:block;text-decoration:none">';
+   h+='<div style="display:flex;align-items:center;gap:10px"><span class="badge org" style="border-color:#D9531E55;background:#D9531E18;color:#D9531E">مراجعة</span><b style="flex:1;font-size:15px">مراجعة النهارده</b><span class="mut">‹</span></div>';
+   h+='<div class="mut" style="font-size:12.5px;margin-top:6px">'+(due.length?arN(due.length)+' درس مستحق للمراجعة · جلسة ٢٥ دقيقة':'مفيش مراجعة مستحقة النهارده — أي درس تخلّصه بيتجدول لوحده بعد ٣ أيام')+'</div>';
+   h+='</a>';}
   h+='<h2><svg class="ico"><use href="#i-chart"/></svg>المراحل الخمس</h2>';
   h+=STAGES.map(s=>{
     const ls=lessonsOfStage(s.n),dn=ls.filter(id=>S.done[id]).length;
@@ -1140,11 +1147,81 @@ function nextLesson(){
   return null;
 }
 
+/* ================= spaced review ================= */
+const RVBOX=[3,7,30], RVCAP=2, RVMIN=25;
+function rvToday(){const d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function rvAdd(id,box){const d=new Date();d.setDate(d.getDate()+RVBOX[Math.min(box,RVBOX.length-1)]);
+  const k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  S.rv[id]={box:box,due:k};save()}
+function rvSchedule(id,box){try{if(!S.rv)S.rv={};rvAdd(id,box)}catch(e){if(window.console&&console.warn)console.warn('rvSchedule',e)}}
+function rvDue(){const t=rvToday(),out=[];for(const id in (S.rv||{})){const r=S.rv[id];
+  if(r&&r.due&&r.due<=t&&LBYID[id]&&isReal(LBYID[id]))out.push(id)}
+  out.sort(function(a,b){return S.rv[a].due<S.rv[b].due?-1:(S.rv[a].due>S.rv[b].due?1:(ORDIDX[a]||0)-(ORDIDX[b]||0))});return out}
+function rvQs(ids){const out=[];let k=0;
+  while(out.length<5&&k<20){let added=false;
+    for(let i=0;i<ids.length;i++){const arr=(window.MDM_V4_QUIZ||{})[ids[i]]||[];if(arr[k]){out.push({id:ids[i],qi:k,q:arr[k]});added=true;if(out.length>=5)break}}
+    if(!added)break;k++}
+  return out}
+function rvClock(sec){const m=Math.floor(sec/60),ss=sec%60;return arN(m)+':'+('0'+ss).slice(-2).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+function vReview(){
+  const due=rvDue();
+  let h='<button class="backbtn" onclick="go(\'#/home\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button>';
+  h+='<h1>مراجعة النهارده</h1>';
+  if(!due.length){
+    h+='<div class="card"><b>مفيش دروس مستحقة للمراجعة دلوقتي</b><p class="mut" style="margin:6px 0 0">كل درس تخلّصه بيتحدّد له موعد مراجعة: بعد ٣ أيام، وبعدها أسبوع، وبعدها شهر. لما يحين الموعد هيتكتب هنا وهتلاقي كارت في الرئيسية.</p></div>';
+    return h}
+  var need=[];
+  due.slice(0,3).forEach(function(id){var sec=LBYID[id].s;
+    if(sec&&window.MDM_SEC_HAS&&window.MDM_SEC_HAS[sec]&&!window.MDM_SEC_LOADED[sec]&&!(window.__rvTried||{})[sec])need.push(sec)});
+  if(need.length){
+    window.__rvTried=window.__rvTried||{};
+    need.forEach(function(sec){window.__rvTried[sec]=1});
+    var left=need.length;
+    need.forEach(function(sec){ensureBody(sec,function(ok){left--;
+      if(!ok&&window.console&&console.warn)console.warn('rvLoad',sec);
+      if(left===0)render()})});
+    return h+'<div style="padding:40px 0;text-align:center;color:var(--dim)">بيتحمّل أسئلة المراجعة…</div>';
+  }
+  const ids=due.slice(0,3), qs=rvQs(ids);
+  h+='<div class="card" style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b id="rv_t">'+rvClock(RVMIN*60)+'</b><p class="hint" style="margin:2px 0 0">وقت الجلسة — الدروس: '+arN(ids.length)+' · الأسئلة: '+arN(qs.length)+'</p></div>';
+  h+='<button class="btn ghost" onclick="rvFinish()">خلّصت</button></div>';
+  h+='<h2><svg class="ico"><use href="#i-book"/></svg>الدروس المستحقة</h2>';
+  ids.forEach(function(id,i){const l=LBYID[id];const r=S.rv[id];
+    h+='<a class="row" href="#/lesson/'+id+'"><span class="num">'+arN(i+1)+'</span><div class="grow"><b>'+esc(l.t)+'</b><p class="hint" style="margin:2px 0 0">مراجعة '+arN((r.box||0)+1)+' من '+arN(RVBOX.length)+'</p></div></a>'});
+  if(qs.length){
+    h+='<h2><svg class="ico"><use href="#i-target"/></svg>أسئلة سريعة</h2>';
+    qs.forEach(function(it,n){const q=it.q;
+      h+='<div class="card" id="rvq_'+n+'"><p class="hint" style="margin:0 0 6px">سؤال '+arN(n+1)+' · '+esc(LBYID[it.id]?LBYID[it.id].t:'')+'</p><b>'+esc(q.q)+'</b><div style="margin-top:10px">';
+      (q.o||[]).forEach(function(o,oi){h+='<button class="qopt" onclick="rvAns(this,\''+it.id+'\','+it.qi+','+oi+')">'+esc(o)+'</button>'});
+      h+='</div></div>'});
+  }
+  h+='<h2><svg class="ico"><use href="#i-edit"/></svg>ملاحظة سريعة</h2>';
+  h+='<div class="card"><textarea id="rv_note" oninput="rvNote(this.value)" rows="4" style="width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:14px;color:var(--txt)" placeholder="إيه اللي وقف معاك؟ اكتبه هنا وارجعله قبل الجلسة الجاية.">'+esc((S.rvnotes||{})[rvToday()]||'')+'</textarea></div>';
+  h+='<div style="height:12px"></div><button class="btn" style="width:100%" onclick="rvFinish()">خلّصت المراجعة — جدول اللي بعده</button>';
+  setTimeout(rvStart,60);
+  return h}
+function rvStart(){let left=RVMIN*60;const el=$('rv_t');if(!el)return;
+  if(window.__rvT)clearInterval(window.__rvT);
+  window.__rvT=setInterval(function(){left--;const e=$('rv_t');if(!e){clearInterval(window.__rvT);window.__rvT=null;return}
+    if(left<=0){clearInterval(window.__rvT);window.__rvT=null;e.textContent='خلص الوقت';return}e.textContent=rvClock(left)},1000)}
+function rvNote(v){try{S.rvnotes=S.rvnotes||{};S.rvnotes[rvToday()]=v;save()}catch(e){if(window.console&&console.warn)console.warn('rvNote',e)}}
+function rvAns(btn,lid,qi,oi){const arr=(window.MDM_V4_QUIZ||{})[lid]||[];const q=arr[qi];if(!q)return;
+  const box=btn.parentNode;
+  box.querySelectorAll('.qopt').forEach(function(b,i){b.disabled=true;if(i===q.a)b.classList.add('ok');else if(i===oi)b.classList.add('bad')});
+  const t=document.createElement('p');t.className='qtip';t.style.color=oi===q.a?'#12653C':'#9B2C21';
+  t.textContent=(oi===q.a?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+q.o[q.a]);
+  box.appendChild(t);
+  if(q.why){const w=document.createElement('p');w.className='qtip';w.textContent=q.why;box.appendChild(w)}
+  try{S.quiz=S.quiz||{};S.quiz[lid+':'+qi]=oi;save()}catch(e){if(window.console&&console.warn)console.warn('rvAnsSave',e)}}
+function rvFinish(){const ids=rvDue().slice(0,3);
+  ids.forEach(function(id){const b=((S.rv[id]||{}).box||0)+1;if(b>RVCAP){delete S.rv[id]}else{rvAdd(id,b)}});
+  save();go('#/home')}
+
 /* ================= path ================= */
 function vPath(){
   const dr=doneReal();
   let h='<h1>المسار العلمي — ٢٤٢ يوم</h1><p class="mut">ده مسار منفصل عن برنامج الفئة: ترتيب المذاكرة من الصفر للاحتراف — كل مرحلة تبني على اللي قبلها. '+REALN+' درسًا في 5 مراحل و'+SECORDER.length+' فرعًا.</p>';
-  h+='<div class="card"><div style="display:flex;align-items:center;gap:14px">'+ring(pctOf(dr,REALN),64,7,'var(--grn)')+'<div><b style="font-size:15px">تقدّمك: '+dr+' / '+REALN+'</b><p class="mut" style="margin:2px 0 0">'+pctOf(dr,REALN)+'٪ من المنهج الكامل</p></div></div></div>';
+  h+='<div class="card"><div style="display:flex;align-items:center;gap:14px">'+ring(pctOf(dr,REALN),64,7,'var(--grn)')+'<div><b style="font-size:15px">تقدّمك: '+dr+' / '+REALN+'</b><p class="mut" style="margin:2px 0 0">'+'<span dir="ltr">'+arN(pctOf(dr,REALN))+'٪</span>'+' من المنهج الكامل</p></div></div></div>';
   h+='<div class="timeline">';
   STAGES.forEach(s=>{
     const ls=lessonsOfStage(s.n),dn=ls.filter(id=>S.done[id]).length;
@@ -1265,7 +1342,7 @@ function vLesson(lid){
   return h;
 }
 function revealOpen(btn){const p=document.createElement('p');p.className='mut';p.style.marginTop='8px';p.textContent=btn.dataset.m||'';btn.replaceWith(p)}
-function toggleDone(id){if(S.done[id])delete S.done[id];else S.done[id]=1;save();render()}
+function toggleDone(id){if(S.done[id]){delete S.done[id];if(S.rv)delete S.rv[id]}else{S.done[id]=1;if(LBYID[id]&&isReal(LBYID[id]))rvSchedule(id,0)}save();render()}
 function toggleFav(id){if(S.fav[id])delete S.fav[id];else S.fav[id]=1;save();render()}
 function saveNote(id,v){if(v&&v.trim())S.notes[id]=v;else delete S.notes[id];save();showMsg('تم حفظ الملاحظة')}
 function onAfterRender(page){
@@ -1441,7 +1518,7 @@ function vAccount(){
   const qDone=Object.keys(S.quiz).length;
   let h='<h1>حسابي</h1>';
   h+='<div class="card"><b>الاسم</b><input type="text" id="nm" value="'+esc(S.name||'')+'" placeholder="اكتب اسمك" onchange="S.name=this.value;save();showMsg(\'تم الحفظ\')" style="margin-top:8px"></div>';
-  h+='<div class="card"><div style="display:flex;align-items:center;gap:14px">'+ring(pct,72,8,'var(--org)')+'<div><b>'+dr+' / '+REALN+'</b><p class="mut" style="margin:0">'+pct+'٪ من المنهج</p><p class="hint" style="margin:0">'+favs.length+' مفضلة · '+notes.length+' ملاحظة · '+qDone+' اختبار</p></div></div></div>';
+  h+='<div class="card"><div style="display:flex;align-items:center;gap:14px">'+ring(pct,72,8,'var(--org)')+'<div><b>'+dr+' / '+REALN+'</b><p class="mut" style="margin:0">'+'<span dir="ltr">'+arN(pct)+'٪</span>'+' من المنهج</p><p class="hint" style="margin:0">'+favs.length+' مفضلة · '+notes.length+' ملاحظة · '+qDone+' اختبار</p></div></div></div>';
   h+='<h2><svg class="ico"><use href="#i-target"/></svg>اختبار تحديد المستوى</h2><div class="card">'+placeHTML()+'</div>';
   h+='<h2><svg class="ico"><use href="#i-trophy"/></svg>الإنجازات</h2><div>';
   const ach=[['أول درس',dr>=1],['١٠ دروس',dr>=10],['٢٥ درسًا',dr>=25],['٥٠ درسًا',dr>=50],['١٠٠ درس',dr>=100],['٢٥٠ درسًا',dr>=250],['٥٠٠ درس',dr>=500],['كل المنهج',dr>=REALN],['أول اختبار',qDone>=1],['١٠ اختبارات',qDone>=10],['أول مفضلة',favs.length>=1],['٥ ملاحظات',notes.length>=5]];
