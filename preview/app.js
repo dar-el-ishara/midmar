@@ -2385,6 +2385,22 @@ function lessonSrcLine(id) {
  }
  function todayPlan(dOff) {
  dOff = dOff || 0;
+ /* التاب الأول بيبدأ ببرنامج الفئة: حصص وحداتها. المنهج العلمي تحت باسمه. */
+ if (dOff === 0) {
+  var _bp = "";
+  try { _bp = bandProgramBlock(); } catch (e) { console.warn('band program: ' + (e && e.message)); _bp = ""; }
+  if (_bp) {
+   var _bh = '<button class="back" onclick="MDM.back()">' + ti('back', 18) + backLabel() + '</button>';
+   var _bst = state.stage || {};
+   var _bstx = stagesList().filter(function (x) { return x.name === _bst.name; })[0] || {};
+   _bh += '<div class="muted" style="margin:6px 0 2px"><span class="chip" style="cursor:pointer" onclick="MDM.stageChip()">الفئة: ' + txt(_bst.name || '') + (_bstx.age ? ' · ' + txt(_bstx.age) : '') + ' · تغيير</span></div>';
+   _bh += _bp;
+   var _sci = 0; try { _sci = (d50Doc().days || []).length; } catch (e) { _sci = 0; }
+   _bh += '<div class="section-title" style="margin-top:20px"><h2>المنهج العلمي</h2><span class="muted">' + cntNum(_sci) + ' يوم</span></div>';
+   _bh += '<button class="btn wide ghost" onclick="MDM.openD50()">افتح المنهج العلمي</button>';
+   return _bh;
+  }
+ }
  var day = planDay(dOff);
  var h = '<button class="back" onclick="MDM.back()">' + ti('back', 18) + backLabel() + '</button>';
  if (!day) return h + '<h1>خطة النهارده</h1><div class="card muted">ملف الخطة مش محمّل. </div>';
@@ -3550,10 +3566,17 @@ try { if (window.MIDMAR_MINDMAP && window.MIDMAR_MINDMAP.sectionHTML) { var _mm 
   h += "<div id='lqres'></div>";
   return h;
  }
- function notAvailCard(what) {
+ function isNativeApp() {
+ try { return !!(window.MidmarNative && (MidmarNative.mediaStatus || MidmarNative.downloadMedia)); } catch (e) { return false; }
+}
+function notAvailCard(what) {
+ var w = what || 'المحتوى';
+ var msg = isNativeApp()
+  ? 'اللي اتفتح ده مش موجود في النسخة اللي على جهازك. ارجع وافتح حاجة تانية، أو نزّل المحتوى من «حسابي».'
+  : 'اللي اتفتح ده مش موجود في النسخة الحالية. ارجع وجرّب حاجة تانية.';
  return '<button class="back" onclick="MDM.back()">' + ti('back', 18) + backLabel() + '</button>' +
-  '<div class="card" style="margin-top:12px"><div class="xd-et">' + (what || 'المحتوى') + ' مش متاح</div>' +
-  '<div class="muted" style="margin-top:6px;line-height:1.9">اللي اتفتح ده مش موجود في النسخة اللي على جهازك. ارجع وافتح حاجة تانية، أو نزّل المحتوى من «حسابي».</div>' +
+  '<div class="card" style="margin-top:12px"><div class="xd-et">' + w + ' مش متاح</div>' +
+  '<div class="muted" style="margin-top:6px;line-height:1.9">' + msg + '</div>' +
   '<button class="btn" style="margin-top:12px;width:100%" onclick="MDM.back()">رجوع</button></div>';
 }
 function lesson(id) {
