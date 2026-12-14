@@ -20426,14 +20426,20 @@ function applySrcLinePatch() {
  try {
   var _WT = window.MDM_WHY_TEXT || {}, _AT = window.MDM_ANS_TEXT || {};
   var _norm = function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); };
+  /* عدّادين بس، وكل واحد معناه واحد: مفاتيح مطبَّقة فريدة، وأسئلة اتغيّرت فريدة.
+     السؤال بيتحسب مرة واحدة مهما تكرّرت إعادة التطبيق (العلامة مش متعدّدة ولا بتتحفظ). */
+  window.__mdmWhyKeySet = window.__mdmWhyKeySet || {};
+  var _markQ = function (q) {
+   try { if (q.__wy) return 0; Object.defineProperty(q, '__wy', { value: 1, enumerable: false, configurable: true }); return 1; } catch (e) { return 1; }
+  };
   var _applyQ = function (q) {
    if (!q || typeof q !== 'object') return 0;
    var key = _norm(q.q), hit = 0;
    if (!key) return 0;
-   if (_WT[key] && (!q.why || _norm(q.why) === '' || _norm(q.why) === '.' || _norm(q.why).indexOf('المرجع') === 0 || _norm(q.why).indexOf('الإجابة لازم تذكر النقطة الأساسية') === 0)) { q.why = _WT[key]; hit++; window.__seenWhyKeys = window.__seenWhyKeys || {}; window.__seenWhyKeys[key] = 1; }
+   if (_WT[key] && (!q.why || _norm(q.why) === '' || _norm(q.why) === '.' || _norm(q.why).indexOf('المرجع') === 0 || _norm(q.why).indexOf('الإجابة لازم تذكر النقطة الأساسية') === 0)) { q.why = _WT[key]; hit = 1; window.__mdmWhyKeySet[key] = 1; }
    var a = _AT[key];
-   if (a && a.a && (!a.old || _norm(q.a) === _norm(a.old))) { q.a = a.a; hit++; }
-   return hit;
+   if (a && a.a && (!a.old || _norm(q.a) === _norm(a.old))) { q.a = a.a; hit = 1; }
+   return hit ? _markQ(q) : 0;
   };
   var _walkQuiz = function (arr) { var c = 0; (arr || []).forEach(function (q) { c += _applyQ(q); }); return c; };
   var _n2 = 0;
@@ -20441,7 +20447,7 @@ function applySrcLinePatch() {
   try { var _EB = window.MIDMAR_EXAM_BANK || window.MDM_EXAM_BANK; if (_EB && Array.isArray(_EB.days)) _EB.days.forEach(function (d) { _n2 += _walkQuiz(d && d.questions); }); } catch (e) { console.warn('exam bank why: ' + e.message); }
   try { var _D5 = window.MIDMAR_DAILY50 || window.MDM_DAILY50; if (_D5 && Array.isArray(_D5.days)) _D5.days.forEach(function (d) { (d.blocks || []).forEach(function (b) { _n2 += _walkQuiz(b && b.questions); }); }); } catch (e) { console.warn('daily bank why: ' + e.message); }
   window.__mdmWhyHits = (window.__mdmWhyHits || 0) + _n2;
-  try { window.__mdmWhyKeys = Object.keys(window.__seenWhyKeys || {}).length; } catch (e) { }
+  try { window.__seenWhyKeys = Object.keys(window.__mdmWhyKeySet).length; } catch (e) { window.__seenWhyKeys = 0; }
   /* نظافة: أي شرح أقصر من ٢٠ حرف أو ناتج مطابقة جزئية → يتشال ويرجع فاضي */
   var _cleanQ = function (q) {
    if (!q || typeof q !== 'object') return 0;
@@ -20450,9 +20456,11 @@ function applySrcLinePatch() {
    return 0;
   };
   var _cleaned = 0;
-  (LIB.lessonIndex || []).forEach(function (l) { if (l && Array.isArray(l.quiz)) l.quiz.forEach(function (q) { _cleaned += _cleanQ(q); }); });
-  window.__mdmWhyCleaned = _cleaned;
-  window.__mdmWhyText = _n2; n += _n2;
+  var _cleanAll = function (arr) { (arr || []).forEach(function (q) { _cleaned += _cleanQ(q); }); };
+  (LIB.lessonIndex || []).forEach(function (l) { if (l && Array.isArray(l.quiz)) _cleanAll(l.quiz); });
+  try { var _EBc = window.MIDMAR_EXAM_BANK || window.MDM_EXAM_BANK; if (_EBc && Array.isArray(_EBc.days)) _EBc.days.forEach(function (d) { ((d && d.questions) || []).forEach(function (q) { _cleaned += _cleanQ(q); }); }); } catch (e) { console.warn('exam bank clean: ' + e.message); }
+  try { var _D5c = window.MIDMAR_DAILY50 || window.MDM_DAILY50; if (_D5c && Array.isArray(_D5c.days)) _D5c.days.forEach(function (d) { ((d && d.blocks) || []).forEach(function (b) { ((b && b.questions) || []).forEach(function (q) { _cleaned += _cleanQ(q); }); }); }); } catch (e) { console.warn('daily bank clean: ' + e.message); }
+  window.__mdmWhyCleaned = _cleaned; n += _n2;
  } catch (e) { console.warn('why-text patch: ' + e.message); }
  window.__mdmFixes = n; return n;
 }
@@ -24305,7 +24313,7 @@ function termLessons(ar) {
  '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
  '<button class="btn" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
- '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.224</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">890</span></div>' +
+ '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.225</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">891</span></div>' +
  '';
  }
  function settings() {
@@ -24335,7 +24343,7 @@ function termLessons(ar) {
  '<button class="btn ghost" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
  '<button class="btn ghost" style="margin-top:10px" onclick="MDM.clear()">مسح البيانات المحلية</button>' +
- '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.224</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">890</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
+ '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.225</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">891</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
  }
  /* الصفر بيتكتب كلمة عشان مايبانش نقطة ترقيم */
  function zword(n) { var v = Number(n) || 0; return v === 0 ? "صفر" : cntNum(v); }
