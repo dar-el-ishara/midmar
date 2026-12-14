@@ -1672,6 +1672,25 @@ body.pitchmode .xd-itt{font-size:20px}
 <style>textarea::placeholder,input::placeholder{color:#B9B0A0!important;opacity:1!important}</style>
 </head>
 <body>
+<div id="mmBootBar" style="position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#F07827 0%,#F07827 40%,transparent 40%);background-size:250% 100%;animation:mmbar 1.1s linear infinite;z-index:9999"></div>
+<style>@keyframes mmbar{0%{background-position:100% 0}100%{background-position:-100% 0}}</style>
+<div id="mmSkel" dir="rtl" lang="ar" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#F6F1E7;color:#14161A;min-height:100vh;padding:14px 12px 70px">
+ <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+  <div style="flex:1;border:1px solid #E2D9C7;background:#FFFDF8;border-radius:14px;padding:11px 14px;color:#8A8071;font-size:14px">ابحث في الدروس والتمارين والمصطلحات</div>
+  <div style="border:1px solid #E2D9C7;background:#FFFDF8;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:700">بحث</div>
+ </div>
+ <div style="font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:700;text-align:center;margin:4px 0 14px">مِضمار</div>
+ <div style="background:#FFFDF8;border:1px solid #E2D9C7;border-radius:16px;padding:14px;margin-bottom:12px">
+  <div style="font-family:Georgia,serif;font-size:20px;font-weight:700;margin-bottom:8px">أهلاً بيك</div>
+  <div style="color:#6B6255;font-size:14px;line-height:1.9">مِضمار مكتبة تمارين وخطط حصص للمدرب، وبيشتغل من غير نت. اختار مرحلتك عشان المحتوى يترتب على سن لاعبينك.</div>
+ </div>
+ <div style="background:#FFFDF8;border:1px solid #E2D9C7;border-radius:16px;overflow:hidden">
+  <div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #EFE7D8"><span style="font-weight:700">الحركة واللعب</span><span style="color:#6B6255;font-size:13px">٢ إلى ٣ سنين</span></div>
+  <div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #EFE7D8"><span style="font-weight:700">التأسيس</span><span style="color:#6B6255;font-size:13px">٤ إلى ٥ سنين</span></div>
+  <div style="display:flex;justify-content:space-between;padding:14px"><span style="font-weight:700">بداية الكورة</span><span style="color:#6B6255;font-size:13px">٦ إلى ٧ سنين</span></div>
+ </div>
+ <div style="text-align:center;color:#8A8071;font-size:13px;margin-top:14px">بيتحمّل…</div>
+</div>
 <div id="app"></div>
 <nav id="tabbar"></nav>
 <script>window.MIDMAR_T={s:[]};MIDMAR_T.s.push(performance.now());</script>
@@ -1694,7 +1713,7 @@ body.pitchmode .xd-itt{font-size:20px}
 <script src="data/db/voice-manifest.js"></script>
 <script src="data/voice.js"></script>
 <script>MIDMAR_T.s.push(performance.now());</script>
-<script>window.MDM_VN="٠.٥٤.٢٢٠";window.MDM_VC="٨٨٦";</script>
+<script>window.MDM_VN="٠.٥٤.٢٢١";window.MDM_VC="٨٨٧";</script>
 <script src="data/midmar-paths.js"></script>
 <script src="data/midmar-board.js"></script>
 <script src="data/section-videos.js"></script>
@@ -1770,6 +1789,13 @@ body.pitchmode .xd-itt{font-size:20px}
   if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(load, 0); });
   else setTimeout(load, 0);
 })();
+</script>
+<script>
+(function(){var n=0;var t=setInterval(function(){
+ n++;var a=document.getElementById('app');
+ if(a&&a.innerHTML.length>200){var s=document.getElementById('mmSkel'),b=document.getElementById('mmBootBar');
+  if(s&&s.parentNode)s.parentNode.removeChild(s); if(b&&b.parentNode)b.parentNode.removeChild(b); clearInterval(t);}
+ if(n>400)clearInterval(t);},100);})();
 </script>
 <script>/* أرقام عربية في كل مكان */
 (function () {
