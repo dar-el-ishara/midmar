@@ -1107,6 +1107,11 @@ function vHome(){
   const stDone=stLessons.filter(id=>S.done[id]).length;
   const today=stLessons.filter(id=>!S.done[id]).slice(0,3);
   let h='';
+  {const due=rvDue();
+   h+='<a class="card" href="#/review" style="display:block;text-decoration:none">';
+   h+='<div style="display:flex;align-items:center;gap:10px"><span class="badge org" style="border-color:#D9531E55;background:#D9531E18;color:#D9531E">مراجعة</span><b style="flex:1;font-size:15px">مراجعة النهارده</b><span class="mut">‹</span></div>';
+   h+='<div class="mut" style="font-size:12.5px;margin-top:6px">'+(due.length?arN(due.length)+' درس مستحق للمراجعة · جلسة ٢٥ دقيقة':'مفيش مراجعة مستحقة النهارده — أي درس تخلّصه بيتجدول لوحده بعد ٣ أيام')+'</div>';
+   h+='</a>';}
   {const B=window.MDM_BAND||[];const g=S.band||'';let b=null;for(let i=0;i<B.length;i++){if(B[i].g===g)b=B[i]}
    h+='<div class="card glass" style="margin:6px 0 10px">';
    if(!b){h+='<b style="font-size:14.5px">برنامج الفئة العمرية</b><p class="mut" style="font-size:12.5px;margin:6px 0 9px">اختار فئة اللاعيبة اللي بتدربها، وشاشة اليوم هتجيب حصصها وتمارينها.</p><a class="btn" href="#/band" style="display:inline-flex">اختار الفئة</a>'}
@@ -1133,11 +1138,7 @@ function vHome(){
     h+=today.map((id,i)=>lessonRow(LBYID[id],i+1)).join('');
   }
 
-  {const due=rvDue();
-   h+='<a class="card" href="#/review" style="display:block;text-decoration:none">';
-   h+='<div style="display:flex;align-items:center;gap:10px"><span class="badge org" style="border-color:#D9531E55;background:#D9531E18;color:#D9531E">مراجعة</span><b style="flex:1;font-size:15px">مراجعة النهارده</b><span class="mut">‹</span></div>';
-   h+='<div class="mut" style="font-size:12.5px;margin-top:6px">'+(due.length?arN(due.length)+' درس مستحق للمراجعة · جلسة ٢٥ دقيقة':'مفيش مراجعة مستحقة النهارده — أي درس تخلّصه بيتجدول لوحده بعد ٣ أيام')+'</div>';
-   h+='</a>';}
+  
   h+='<h2><svg class="ico"><use href="#i-chart"/></svg>المراحل الخمس</h2>';
   h+=STAGES.map(s=>{
     const ls=lessonsOfStage(s.n),dn=ls.filter(id=>S.done[id]).length;
