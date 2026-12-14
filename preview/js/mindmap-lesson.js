@@ -211,6 +211,165 @@
     return out.join("");
   }
 
+
+  /* ---- خريطة قسم واحد: المركز عنوان القسم، وكل جملة ورقة (بدون اختصار) ---- */
+  function renderFan(m, opts) {
+    opts = opts || {};
+    if (!m || !m.leaves || !m.leaves.length) return "";
+    var th = theme();
+    var W = opts.width || 372, PAD = 10;
+    var rootW = W - 2 * PAD;
+    var F = fBody(400, 13.5);
+    var LH = 20, colGap = 10, cardGap = 8, pad = 10;
+    var colW = (W - 2 * PAD - colGap) / 2;
+    var leafW = colW - 24;
+    var tSize = 17, tLines = null;
+    for (var s2 = 17; s2 >= 14; s2 -= 1) {
+      var cand = wrap(m.title, rootW - 36, fHead(700, s2), 8);
+      if (cand.length <= 3 || s2 <= 14.1) { tLines = cand; tSize = s2; break; }
+    }
+    var tLH = Math.round(tSize * 1.45);
+    var rootH = tLines.length * tLH + 24 + (m.sub ? 18 : 0);
+    var rootY = PAD, rootX = (W - rootW) / 2;
+    var topY = rootY + rootH + 26;
+    var items = m.leaves.map(function (t) {
+      var lines = wrap(t, leafW, F, 14);
+      return { lines: lines, h: lines.length * LH + pad * 2 };
+    });
+    var right = [], left = [], hR = 0, hL = 0;
+    items.forEach(function (it) {
+      if (hR <= hL) { right.push(it); hR += it.h + cardGap; }
+      else { left.push(it); hL += it.h + cardGap; }
+    });
+    var yR = topY, yL = topY;
+    right.forEach(function (it) { it.x = W - PAD - colW; it.y = yR; yR += it.h + cardGap; });
+    left.forEach(function (it) { it.x = PAD; it.y = yL; yL += it.h + cardGap; });
+    var H = Math.max(yR, yL) + PAD;
+    var out = [];
+    out.push('<svg class="mdm-mmap" viewBox="0 0 ' + W + " " + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="خريطة القسم" style="display:block;width:100%;height:auto">');
+    out.push('<defs><linearGradient id="mmG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + th.accent + '"/><stop offset="1" stop-color="' + th.accent2 + '"/></linearGradient></defs>');
+    var spineX = W / 2, spineTop = rootY + rootH, spineBot = spineTop;
+    var all = right.concat(left);
+    all.forEach(function (it) { spineBot = Math.max(spineBot, it.y + 14); });
+    out.push('<path d="M' + spineX + ' ' + spineTop + ' V' + spineBot + '" stroke="' + th.line + '" stroke-width="2" fill="none" stroke-linecap="round"/>');
+    all.forEach(function (it) {
+      var cy = it.y + 14, innerX = (it.x > W / 2) ? it.x : it.x + colW;
+      out.push('<path d="M' + spineX + ' ' + cy + ' H' + innerX + '" stroke="' + th.accent + '" stroke-opacity=".4" stroke-width="2" fill="none"/>');
+      out.push('<circle cx="' + spineX + '" cy="' + cy + '" r="2.8" fill="' + th.accent + '"/>');
+    });
+    out.push('<rect x="' + rootX + '" y="' + rootY + '" width="' + rootW + '" height="' + rootH + '" rx="18" fill="url(#mmG2)"/>');
+    tLines.forEach(function (ln, i) {
+      out.push('<text x="' + (W / 2) + '" y="' + (rootY + 19 + i * tLH) + '" text-anchor="middle" font-family="' + headFam() + '" font-size="' + tSize + '" font-weight="700" direction="rtl" fill="#1A1000">' + esc(ln) + '</text>');
+    });
+    if (m.sub) out.push('<text x="' + (W / 2) + '" y="' + (rootY + 19 + tLines.length * tLH + 2) + '" text-anchor="middle" font-family="' + bodyFam() + '" font-size="12" direction="rtl" fill="#3A2308" opacity=".85">' + esc(m.sub) + '</text>');
+    all.forEach(function (it) {
+      out.push('<g>');
+      out.push('<rect x="' + it.x + '" y="' + it.y + '" width="' + colW + '" height="' + it.h + '" rx="12" fill="' + mix(th.accent, th.bg, 0.07) + '" stroke="' + mix(th.accent, th.bg, 0.35) + '" stroke-width="1"/>');
+      out.push('<circle cx="' + (it.x + colW - 12) + '" cy="' + (it.y + 16) + '" r="2.4" fill="' + th.accent + '"/>');
+      it.lines.forEach(function (ln, kk) {
+        out.push('<text x="' + (it.x + colW - 20) + '" y="' + (it.y + pad + 6 + kk * LH) + '" direction="rtl" text-anchor="start" font-family="' + bodyFam() + '" font-size="13.5" fill="' + th.text + '">' + esc(ln) + '</text>');
+      });
+      out.push('</g>');
+    });
+    out.push('</svg>');
+    return out.join("");
+  }
+  function sectionHTMLs(maps) {
+    if (!maps || !maps.length) return "";
+    var h = '<div class="section-title"><h2>شرح الدرس كخرائط</h2><span class="muted">' + ar(maps.length) + ' خرائط</span></div>';
+    for (var i = 0; i < maps.length; i++) {
+      var svg = renderFan(maps[i]);
+      if (!svg) continue;
+      h += '<div class="card mdm-mmap-card" onclick="MIDMAR_MINDMAP.zoom(this)" style="padding:10px 8px 8px;cursor:zoom-in">' + svg + '</div>';
+    }
+    return h;
+  }
+
+
+  /* ---- شرح الدرس كخرائط: قسم لكل خريطة، كل جملة ورقة — من سجل الدرس نفسه، بدون داتا زيادة ---- */
+  function reprList(x) {
+    if (Object.prototype.toString.call(x) === '[object Array]') return x;
+    if (typeof x !== 'string') return [];
+    var s = x, i = 0, n = s.length;
+    function ws() { while (i < n && " \t\r\n,".indexOf(s[i]) >= 0) i++; }
+    function val() {
+      ws();
+      if (i >= n) return null;
+      var c = s[i];
+      if (c === '[') { i++; var out = []; while (true) { ws(); if (i >= n) break; if (s[i] === ']') { i++; break; } out.push(val()); } return out; }
+      if (c === '"' || c === "'") {
+        var q = c; i++; var buf = '';
+        while (i < n) {
+          var ch = s[i];
+          if (ch === '\\' && i + 1 < n) { var nx = s[i + 1]; buf += (nx === 'n' ? '\n' : nx === 't' ? '\t' : nx); i += 2; continue; }
+          if (ch === q) { i++; break; }
+          buf += ch; i++;
+        }
+        return buf;
+      }
+      var st = i;
+      while (i < n && ",]".indexOf(s[i]) < 0) i++;
+      return s.slice(st, i).trim();
+    }
+    try { var v = val(); return Object.prototype.toString.call(v) === '[object Array]' ? v : []; } catch (e) { return []; }
+  }
+  function cleanT(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); }
+  function points(text) {
+    var out = [];
+    String(text || '').split(/\n+|•/).forEach(function (chunk) {
+      chunk = chunk.replace(/^[\s•\-–—]+/, '').trim();
+      if (!chunk) return;
+      chunk.split(/(?<=[.!؟])\s+/).forEach(function (sn) {
+        sn = sn.trim();
+        if (sn.length >= 3) out.push(sn);
+      });
+    });
+    return out;
+  }
+  function fromLesson(L) {
+    if (!L) return [];
+    var title = cleanT(L.ar || L.t || L.title);
+    var body = reprList(L.body);
+    var groups = [], cur = null;
+    body.forEach(function (r) {
+      if (Object.prototype.toString.call(r) === '[object Array]' && r.length >= 2) {
+        var h = cleanT(r[0]), t = String(r[1] || '');
+        if (h) { cur = { h: h, t: t }; groups.push(cur); }
+        else if (cur) cur.t += '\n' + t;
+        else { cur = { h: '', t: t }; groups.push(cur); }
+      } else if (typeof r === 'string' && r.trim()) {
+        if (cur) cur.t += '\n' + r; else { cur = { h: '', t: r }; groups.push(cur); }
+      }
+    });
+    var maps = [];
+    groups.forEach(function (g) {
+      var pts = points(g.t);
+      if (!pts.length) return;
+      maps.push({ title: g.h || title, sub: g.h ? title : '', leaves: pts });
+    });
+    return maps;
+  }
+  function lessonMapsHTML(L) {
+    var maps = fromLesson(L);
+    if (!maps.length) return '';
+    var nMap = maps.filter(function (m) { return m.leaves.length > 1; }).length;
+    var h = '<div class="section-title"><h2>شرح الدرس كخرائط</h2><span class="muted">' + ar(nMap) + ' خرائط</span></div>';
+    for (var i = 0; i < maps.length; i++) {
+      var m = maps[i];
+      if (m.leaves.length < 2) {
+        /* قسم بجملة واحدة: كارت نص صغير، مش خريطة بفرع واحد */
+        h += '<div class="card mm-note" style="padding:12px 14px">' +
+          '<div style="font-family:var(--fh);font-weight:700;color:var(--accentInk,#A34E0E);margin-bottom:6px">' + esc(m.title) + '</div>' +
+          '<p style="margin:0;line-height:1.95">' + esc(m.leaves[0]) + '</p></div>';
+        continue;
+      }
+      var svg = renderFan(m);
+      if (!svg) continue;
+      h += '<div class="card mdm-mmap-card" onclick="MIDMAR_MINDMAP.zoom(this)" style="padding:10px 8px 8px;cursor:zoom-in">' + svg + '</div>';
+    }
+    return h;
+  }
+
   function countNodes(m) {
     m = norm(m);
     if (!m) return 0;
@@ -346,6 +505,7 @@
     version: 2, render: render, sectionHTML: sectionHTML, zoom: zoom,
     ensure: ensure, _onChunk: _onChunk, placeholder: placeholder,
     dayHTML: dayHTML, ensureDay: ensureDay, _onDayChunk: _onDayChunk,
+    renderFan: renderFan, sectionHTMLs: sectionHTMLs, fromLesson: fromLesson, lessonMapsHTML: lessonMapsHTML,
     has: function (id) { return !!(window.MIDMAR_LESSON_MAPS && window.MIDMAR_LESSON_MAPS.maps && window.MIDMAR_LESSON_MAPS.maps[id]); },
     audit: function (ids) {
       var out = { total: 0, withMap: 0, branches: 0, nodes: 0, minLeaves: 99, bad: [] };

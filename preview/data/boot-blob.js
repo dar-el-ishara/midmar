@@ -23456,16 +23456,7 @@ function clesson(id) {
  '<button class="lesAct" onclick="MDM.shareLesson(\'' + id + '\')">' + ti('share', 20) + '<span>مشاركة</span></button>' +
  '<button class="lesAct" onclick="MDM.saveLesson(\'' + id + '\')">' + ti('download', 20) + '<span>ملف جاهز للطباعة</span></button>' +
  '</div>';
-try {
-  if (window.MIDMAR_MINDMAP) {
-   var _mm = window.MIDMAR_MINDMAP.sectionHTML(_mm);
-   if (_mm) { h += _mm; }
-   else if ((window.MIDMAR_MINDMAP_INDEX || {})[id]) {
-    h += window.MIDMAR_MINDMAP.placeholder(id);
-    window.MIDMAR_MINDMAP.ensure(id, function () { try { render(); } catch (e) { console.warn('mm render: ' + e.message); } });
-   }
-  }
- } catch (e) { console.warn('mindmap: ' + id + ' ' + (e && e.message)); }
+try { if (window.MIDMAR_MINDMAP && window.MIDMAR_MINDMAP.sectionHTML) { var _mm = window.MIDMAR_MINDMAP.sectionHTML(id); if (_mm) h += _mm; } } catch (e) { console.warn('mindmap: ' + id + ' ' + (e && e.message)); }
  if (L.sum) h += '<div class="card"><div style="font-family:var(--fh);font-size:19px;margin-bottom:6px">الخلاصة</div><p style="margin:0;line-height:1.95">' + txt(L.sum) + '</p></div>';
   try { if (window.MIDMAR_LESSON_ART && MIDMAR_LESSON_ART.sectionHTML) { var _la = MIDMAR_LESSON_ART.sectionHTML(id); if (_la) h += _la; } else { console.warn('lesson art: not loaded for ' + id); } } catch (e) { console.warn('lesson art failed ' + id + ': ' + (e && e.message)); }
  if (isA(L.goals) && L.goals.length) {
@@ -24273,7 +24264,7 @@ function termLessons(ar) {
  '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
  '<button class="btn" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
- '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.216</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">882</span></div>' +
+ '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.219</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">885</span></div>' +
  '';
  }
  function settings() {
@@ -24303,7 +24294,7 @@ function termLessons(ar) {
  '<button class="btn ghost" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
  '<button class="btn ghost" style="margin-top:10px" onclick="MDM.clear()">مسح البيانات المحلية</button>' +
- '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.216</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">882</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
+ '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.219</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">885</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
  }
  /* الصفر بيتكتب كلمة عشان مايبانش نقطة ترقيم */
  function zword(n) { var v = Number(n) || 0; return v === 0 ? "صفر" : cntNum(v); }
@@ -26234,16 +26225,7 @@ function sciLesson(sid, lid) {
   if (les.lv && (!mod || les.lv !== mod.t)) chips += '<span class="xd-chip">' + mi('flag', 15) + '<span>' + les.lv + '</span></span>';
   if (les.evidence) chips += '<span class="xd-chip">' + mi('flag', 15) + '<span>قوة الدليل</span></span>' + cmpBadge(les.evidence);
   if (chips) h += '<div class="xd-chips">' + chips + '</div>';
- try {
-  if (window.MIDMAR_MINDMAP) {
-   var _mm2 = window.MIDMAR_MINDMAP.sectionHTML(_mm2);
-   if (_mm2) { h += _mm2; }
-   else if ((window.MIDMAR_MINDMAP_INDEX || {})[String(les.id)]) {
-    h += window.MIDMAR_MINDMAP.placeholder(String(les.id));
-    window.MIDMAR_MINDMAP.ensure(String(les.id), function () { try { render(); } catch (e) { console.warn('mm render: ' + e.message); } });
-   }
-  }
- } catch (e) { console.warn('mindmap: ' + String(les.id) + ' ' + (e && e.message)); }
+ try { if (window.MIDMAR_MINDMAP && window.MIDMAR_MINDMAP.sectionHTML) { var _mm2 = window.MIDMAR_MINDMAP.sectionHTML(String(les.id)); if (_mm2) h += _mm2; } } catch (e) { console.warn('mindmap: ' + String(les && les.id) + ' ' + (e && e.message)); }
   try { if (window.MIDMAR_LESSON_ART && MIDMAR_LESSON_ART.sectionHTML) { var _la2 = MIDMAR_LESSON_ART.sectionHTML(String(les.id)); if (_la2) h += _la2; } } catch (e) { }
   /* صورة الدرس: صور حقيقية مربوطة بمعرّف الدرس، أو سطر صريح إنها لسه ما اتعملتش */
   h += lessonImgsHtml(sid + ':' + les.id);
