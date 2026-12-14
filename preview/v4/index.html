@@ -1196,7 +1196,7 @@ function vLesson(lid){
   var _bd=((window.MDM_V4_BODY||{})[l.id])||bodyHTML(l);
   if(_mm){h+='<details class="txtfold"><summary><svg class="ico sm"><use href="#i-book"/></svg>النص الكامل للدرس</summary><div class="body">'+_bd+'</div></details>';}else{h+='<div class="body">'+_bd+'</div>';}
   h+=glossHTML(l.g);
-  h+=quizHTML(l);
+  var _mdq=(window.mdqHTML?mdqHTML(l.id):'');if(_mdq)h+=_mdq;else h+=quizHTML(l);
   if(l.open){
     h+='<h2><svg class="ico"><use href="#i-target"/></svg>سؤال مفتوح</h2><div class="card"><b style="font-size:14px">'+esc(l.open.q)+'</b><br><button class="btn ghost sm" style="margin-top:9px" onclick="revealOpen(this)" data-m="'+esc(l.open.model)+'">اكشف الإجابة النموذجية</button></div>';
   }
@@ -1500,6 +1500,7 @@ render();
 </html><script>
 /* ===== our lesson bodies: one file per section, loaded on demand ===== */
 window.MDM_V4_BODY=window.MDM_V4_BODY||{};
+window.MDM_V4_QUIZ=window.MDM_V4_QUIZ||{};
 window.MDM_SEC_HAS={"anatomy": 1, "biomech": 1, "fitness": 1, "football": 1, "growth": 1, "injury": 1, "manage": 1, "measure": 1, "motor": 1, "nutrition": 1, "physio": 1, "psych": 1, "socio": 1, "training": 1};
 window.MDM_SEC_LOADED=window.MDM_SEC_LOADED||{};
 window.MDM_SEC_LOADING=window.MDM_SEC_LOADING||{};
@@ -1543,13 +1544,54 @@ window.dayVideoHTML=function(v4id){
 };
 </script>
 <script>
-/* ===== offline: service worker ===== */
+/* ===== offline: service worker (register immediately) ===== */
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
-  window.addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js').catch(function(e){
+  try{
+    navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(r){
+      window.__swReg=r;
+      if(r&&r.active&&!navigator.serviceWorker.controller){
+        /* first visit: nothing to do, the next navigation is controlled */
+      }
+    }).catch(function(e){
       if(window.console&&console.warn)console.warn('sw register failed',e);
     });
-  });
+  }catch(e){if(window.console&&console.warn)console.warn('sw unsupported',e)}
+}
+</script>
+<script>
+/* ===== our quiz (question + correct answer + why) ===== */
+window.MDQ={};
+function mdqEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function mdqPick(el,lid,qi,oi){
+  var key=lid+'#'+qi;
+  if(window.MDQ[key]!=null)return;
+  var d=(window.MDM_V4_QUIZ||{})[lid];if(!d||!d[qi])return;
+  var q=d[qi];window.MDQ[key]=oi;
+  var box=el.parentNode;
+  var btns=box.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){btns[i].disabled=true;if(i===q.a)btns[i].classList.add('ok');else if(i===oi)btns[i].classList.add('bad')}
+  var t=document.createElement('p');t.className='qtip';
+  t.style.color=(oi===q.a)?'#12653C':'#9B2C21';
+  t.textContent=(oi===q.a?'إجابة صحيحة ✓ — ':'الإجابة الصحيحة: '+q.o[q.a]+' — ')+(q.why||'');
+  box.appendChild(t);
+  try{S.quiz=S.quiz||{};S.quiz[key]=oi;save()}catch(e){if(window.console&&console.warn)console.warn('quizSave',e)}
+}
+function mdqHTML(lid){
+  try{
+    var d=(window.MDM_V4_QUIZ||{})[lid];
+    if(!d||!d.length)return '';
+    var h='<h2><svg class="ico"><use href="#i-target"/></svg>اختبر نفسك</h2>';
+    for(var i=0;i<d.length;i++){
+      var q=d[i];
+      h+='<div class="card" style="padding:12px 14px"><b style="font-size:14px;display:block;margin-bottom:9px">'+(i+1)+'. '+mdqEsc(q.q)+'</b>';
+      h+='<div class="qopts" style="display:flex;flex-direction:column;gap:8px">';
+      for(var j=0;j<q.o.length;j++){
+        h+='<button class="qopt" onclick="mdqPick(this,\''+lid+'\','+i+','+j+')">'+mdqEsc(q.o[j])+'</button>';
+      }
+      h+='</div></div>';
+    }
+    return h;
+  }catch(e){if(window.console&&console.warn)console.warn('mdqHTML',e);return ''}
 }
 </script>
 <script>

@@ -1,8 +1,16 @@
 /* مِضمار v4 — أوفلاين: كاش أولاً مع تحديث في الخلفية */
-const CACHE = 'midmar-v4-1';
+const CACHE = 'midmar-v4-2';
 const SCOPE = '/midmar/preview/';
+const SHELL = ['./', './index.html'];
 
-self.addEventListener('install', function (e) { self.skipWaiting(); });
+self.addEventListener('install', function (e) {
+  e.waitUntil((async function () {
+    const c = await caches.open(CACHE);
+    try { await c.addAll(SHELL); } catch (err) { /* first install may run before deploy settles */ }
+    await self.skipWaiting();
+  })());
+});
+
 self.addEventListener('activate', function (e) {
   e.waitUntil((async function () {
     const keys = await caches.keys();
@@ -11,6 +19,7 @@ self.addEventListener('activate', function (e) {
     await self.clients.claim();
   })());
 });
+
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -24,7 +33,7 @@ self.addEventListener('fetch', function (e) {
     const net = fetch(req).then(function (res) {
       if (res && res.ok) cache.put(req, res.clone());
       return res;
-    }).catch(function (err) { return hit || Response.error(); });
+    }).catch(function () { return hit || Response.error(); });
     return hit || net;
   })());
 });
