@@ -24313,7 +24313,7 @@ function termLessons(ar) {
  '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
  '<button class="btn" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
- '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.228</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">894</span></div>' +
+ '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.229</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">895</span></div>' +
  '';
  }
  function settings() {
@@ -24343,7 +24343,7 @@ function termLessons(ar) {
  '<button class="btn ghost" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
  '<button class="btn ghost" style="margin-top:10px" onclick="MDM.clear()">مسح البيانات المحلية</button>' +
- '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.228</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">894</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
+ '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.229</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">895</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
  }
  /* الصفر بيتكتب كلمة عشان مايبانش نقطة ترقيم */
  function zword(n) { var v = Number(n) || 0; return v === 0 ? "صفر" : cntNum(v); }
