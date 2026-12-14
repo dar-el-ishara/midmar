@@ -23413,9 +23413,10 @@ function clesson(id) {
  try {
   var _LA = (window.MDM_LESSON_AGES || {})[id];
   if (_LA && _LA.l) {
-   var _spec = _LA.b !== 'للمدرب · كل الأعمار';
+   var _spec = String(_LA.l || '').indexOf('للمدرب') !== 0;
+   var _ageLbl = (_spec ? 'مناسب لـ: ' : '') + _LA.l;
    h += '<div style="margin:12px 0 0"><span style="display:inline-block;padding:7px 12px;border-radius:10px;font-size:13.5px;font-weight:700;background:' +
-     (_spec ? '#F07827' : '#E8E1D3') + ';color:' + (_spec ? '#14161A' : '#6B6255') + '">مناسب لـ: ' + txt(_LA.l) + '</span></div>';
+     (_spec ? '#F07827' : '#E8E1D3') + ';color:' + (_spec ? '#14161A' : '#6B6255') + '">' + txt(_ageLbl) + '</span></div>';
   }
  } catch (e) { console.warn('lesson age: ' + (e && e.message)); }
 
@@ -23441,9 +23442,18 @@ function clesson(id) {
  '<button class="lesAct" onclick="MDM.shareLesson(\'' + id + '\')">' + ti('share', 20) + '<span>مشاركة</span></button>' +
  '<button class="lesAct" onclick="MDM.saveLesson(\'' + id + '\')">' + ti('download', 20) + '<span>ملف جاهز للطباعة</span></button>' +
  '</div>';
+try {
+  if (window.MIDMAR_MINDMAP) {
+   var _mm = window.MIDMAR_MINDMAP.sectionHTML(_mm);
+   if (_mm) { h += _mm; }
+   else if ((window.MIDMAR_MINDMAP_INDEX || {})[id]) {
+    h += window.MIDMAR_MINDMAP.placeholder(id);
+    window.MIDMAR_MINDMAP.ensure(id, function () { try { render(); } catch (e) { console.warn('mm render: ' + e.message); } });
+   }
+  }
+ } catch (e) { console.warn('mindmap: ' + id + ' ' + (e && e.message)); }
  if (L.sum) h += '<div class="card"><div style="font-family:var(--fh);font-size:19px;margin-bottom:6px">الخلاصة</div><p style="margin:0;line-height:1.95">' + txt(L.sum) + '</p></div>';
- try { if (window.MIDMAR_LESSON_MAP) { var _mm = window.MIDMAR_LESSON_MAP.sectionHTML(id); if (_mm) h += _mm; } } catch (e) { }
- try { if (window.MIDMAR_LESSON_ART && MIDMAR_LESSON_ART.sectionHTML) { var _la = MIDMAR_LESSON_ART.sectionHTML(id); if (_la) h += _la; } else { console.warn('lesson art: not loaded for ' + id); } } catch (e) { console.warn('lesson art failed ' + id + ': ' + (e && e.message)); }
+  try { if (window.MIDMAR_LESSON_ART && MIDMAR_LESSON_ART.sectionHTML) { var _la = MIDMAR_LESSON_ART.sectionHTML(id); if (_la) h += _la; } else { console.warn('lesson art: not loaded for ' + id); } } catch (e) { console.warn('lesson art failed ' + id + ': ' + (e && e.message)); }
  if (isA(L.goals) && L.goals.length) {
  h += '<div class="card"><h2 class="cardh">هتعرف إيه</h2><ul style="margin:0;padding-inline-start:18px;line-height:2">' +
  L.goals.map(function (g) { return '<li>' + txt(g) + '</li>'; }).join("") + '</ul></div>';
@@ -24249,7 +24259,7 @@ function termLessons(ar) {
  '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
  '<button class="btn" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
- '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.209</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">875</span></div>' +
+ '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.214</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">880</span></div>' +
  '';
  }
  function settings() {
@@ -24279,7 +24289,7 @@ function termLessons(ar) {
  '<button class="btn ghost" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
  '<button class="btn ghost" style="margin-top:10px" onclick="MDM.clear()">مسح البيانات المحلية</button>' +
- '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.209</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">875</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
+ '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.214</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">880</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
  }
  /* الصفر بيتكتب كلمة عشان مايبانش نقطة ترقيم */
  function zword(n) { var v = Number(n) || 0; return v === 0 ? "صفر" : cntNum(v); }
@@ -26210,7 +26220,16 @@ function sciLesson(sid, lid) {
   if (les.lv && (!mod || les.lv !== mod.t)) chips += '<span class="xd-chip">' + mi('flag', 15) + '<span>' + les.lv + '</span></span>';
   if (les.evidence) chips += '<span class="xd-chip">' + mi('flag', 15) + '<span>قوة الدليل</span></span>' + cmpBadge(les.evidence);
   if (chips) h += '<div class="xd-chips">' + chips + '</div>';
-  try { if (window.MIDMAR_LESSON_MAP) { var _mm2 = window.MIDMAR_LESSON_MAP.sectionHTML(String(les.id)); if (_mm2) h += _mm2; } } catch (e) { }
+ try {
+  if (window.MIDMAR_MINDMAP) {
+   var _mm2 = window.MIDMAR_MINDMAP.sectionHTML(_mm2);
+   if (_mm2) { h += _mm2; }
+   else if ((window.MIDMAR_MINDMAP_INDEX || {})[String(les.id)]) {
+    h += window.MIDMAR_MINDMAP.placeholder(String(les.id));
+    window.MIDMAR_MINDMAP.ensure(String(les.id), function () { try { render(); } catch (e) { console.warn('mm render: ' + e.message); } });
+   }
+  }
+ } catch (e) { console.warn('mindmap: ' + String(les.id) + ' ' + (e && e.message)); }
   try { if (window.MIDMAR_LESSON_ART && MIDMAR_LESSON_ART.sectionHTML) { var _la2 = MIDMAR_LESSON_ART.sectionHTML(String(les.id)); if (_la2) h += _la2; } } catch (e) { }
   /* صورة الدرس: صور حقيقية مربوطة بمعرّف الدرس، أو سطر صريح إنها لسه ما اتعملتش */
   h += lessonImgsHtml(sid + ':' + les.id);
@@ -29411,7 +29430,17 @@ function d50Screen(dayNo) {
   if (!day) return h + '<h1>اليوم مش موجود</h1>';
   var st = d50DayState(day);
   var _cs = d50DayCardStats(day);
-  h += '<h1>يوم ' + cntNum(day.day) + '</h1><div class="muted" style="line-height:1.9;margin-bottom:10px">' +
+  try {
+  if (window.MIDMAR_MINDMAP && window.MIDMAR_MINDMAP.dayHTML) {
+   var _dm = window.MIDMAR_MINDMAP.dayHTML(day.day);
+   if (_dm) { h += _dm; }
+   else {
+    h += '<div class="card" style="text-align:center;color:var(--muted)">خريطة اليوم بتتحمّل…</div>';
+    window.MIDMAR_MINDMAP.ensureDay(day.day, function () { try { render(); } catch (e) { console.warn('mm day render: ' + e.message); } });
+   }
+  }
+ } catch (e) { console.warn('mindmap day ' + day.day + ': ' + (e && e.message)); }
+ h += '<h1>يوم ' + cntNum(day.day) + '</h1><div class="muted" style="line-height:1.9;margin-bottom:10px">' +
     histAr(day.focus || '') + ' · ' + cntNum(day.minutes || 120) + ' دقيقة · خلّصت ' + cntNum(_cs.done) + ' من ' + cntNum(_cs.total) + ' مهام</div>';
   h += (function(){ try { return dayImgHtml(day.day); } catch (e) { return ''; } })();
   h += d50DayCards(day);
@@ -30962,4 +30991,9 @@ window.MDM_WRITTEN_VIEW = function () {
       (n ? '<div class="xd-its">' + cntNum(n) + ' درس</div>' : '') + '</div><span class="xd-chev">‹</span></div>';
   }).join('');
   return h;
-};
+}; try {
+  if (window.MIDMAR_MINDMAP && window.MIDMAR_MINDMAP.sectionHTML) {
+   var _mm = window.MIDMAR_MINDMAP.sectionHTML(id);
+   if (_mm) h += _mm;
+  }
+ } catch (e) { console.warn('mindmap: ' + id + ' ' + (e && e.message)); }
