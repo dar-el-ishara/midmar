@@ -1991,7 +1991,7 @@ MDM.dayYtCard = dayYtCard;
  if (K === "units" && !cUnits.length) {
   h += '<div class="card"><div class="xd-et">مفيش وحدات مستقلة في المركز ده</div>' +
    '<div class="muted" style="margin-top:6px">الوحدات الكاملة موجودة في مركز كرة القدم، ودروس المركز هنا فيها التطبيق.</div>' +
-   '<button class="btn" style="margin-top:10px;width:100%" onclick="MDM.openCenter(\'' + id + '\',\'lessons\')">دروس المركز</button></div>';
+   '<button class="btn" style="margin-top:10px;width:100%" onclick="MDM.openCenterBlock(\'' + id + '\',\'lessons\')">دروس المركز</button></div>';
  }
  if (K === "units" && cUnits.length) { cUnits = unitSort(cUnits);
  h += '<div class="section-title"><h2>وحدات المركز</h2><span class="muted">' + cntNum(cUnits.length) + " وحدة</span></div>";
