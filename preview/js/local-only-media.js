@@ -67,7 +67,7 @@
           el.setAttribute('data-mdmsrc', '1');
           el.setAttribute('target', '_blank');
           el.setAttribute('rel', 'noopener');
-          el.setAttribute('onclick', "event.preventDefault();try{if(window.MidmarNative&&MidmarNative.openExternal){MidmarNative.openExternal('" + _u.replace(/'/g, "\\'") + "')}else{window.open('" + _u.replace(/'/g, "\\'") + "','_blank')}}catch(e){}");
+          el.setAttribute('onclick', "try{if(window.MidmarNative&&MidmarNative.openExternal){event.preventDefault();MidmarNative.openExternal('" + _u.replace(/'/g, "\\'") + "')}}catch(e){}");
           return;
         }
         /* كارت «فيديو يوتيوب» مقصود يفتح على النت — بنحوّله لفتح خارجي بدل ما نشيل اللينك ونسيب كارت بلا زرار */
@@ -78,7 +78,7 @@
           el.setAttribute('data-mdmsrc', '1');
           el.setAttribute('target', '_blank');
           el.setAttribute('rel', 'noopener');
-          el.setAttribute('onclick', "event.preventDefault();try{if(window.MidmarNative&&MidmarNative.openExternal){MidmarNative.openExternal('" + _yu.replace(/'/g, "\\'") + "')}else{window.open('" + _yu.replace(/'/g, "\\'") + "','_blank')}}catch(e){}");
+          el.setAttribute('onclick', "try{if(window.MidmarNative&&MidmarNative.openExternal){event.preventDefault();MidmarNative.openExternal('" + _yu.replace(/'/g, "\\'") + "')}}catch(e){}");
           return;
         }
         if (/يوت.وب|شاهد الفيديو|شوف الماتش/i.test(el.textContent) || /youtu\.be|youtube\.com/i.test(el.href)) {
