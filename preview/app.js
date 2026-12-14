@@ -4015,7 +4015,7 @@ function termLessons(ar) {
  h += groupByCenter(ures, function (u) {
  var bits = [];
  if (u.phase) bits.push(u.phase);
- if (u.age_group) bits.push(String(u.age_group).replace(/U(\d+)[–-]U(\d+)/, "$١ · $٢ سنين").replace(/^U(\d+)$/, "$١ سنين"));
+ if (u.age_group) bits.push(ageAr(u.age_group));
  var _mt = unitMinTxt(u); if (_mt) bits.push(_mt);
  return '<div class="xd-item" onclick="MDM.openSession(\'' + u.id + '\')"><div><div class="xd-itt">' + (u.title || "وحدة " + (u.phase || "")) + '</div><div class="xd-its">' + bits.join(" · ") + '</div></div><span class="xd-chev">' + ti('back', 18) + '</span></div>';
  });
@@ -4934,7 +4934,7 @@ function unitSort(list) {
  var L = (window.MIDMAR_CENTER_LESSONS && window.MIDMAR_CENTER_LESSONS.lessons) || [];
  return L.filter(function (x) {
  if (cid && x.center && x.center !== cid) return false;
- if (band && x.band !== band) return false;
+ if (band && (x.bands || []).indexOf(band) < 0) return false;
  return true;
  }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
  }
@@ -5060,9 +5060,10 @@ function clessQuiz(id) {
  var h = '<button class="back" onclick="MDM.back()">' + ti('back', 18) + backLabel() + '</button>';
  if (!x) return h;
  var _th = x.theme ? themeById(x.theme) : null;
- var b = (x.band === "core") ? { name: (_th && _th.name) || "محور" } : bandById(x.band);
+ var _bl = (x.bands || []).map(function (bid) { return bandById(bid).name; });
+ var b = (x.band === "core") ? { name: (_th && _th.name) || "محور" } : { name: (_bl[0] || "") };
  h += '<h1>' + clessTxt(x.title || "") + '</h1>';
- h += '<div class="chips"><span class="chip on">' + clessTxt(b.name) + '</span>' +
+ h += '<div class="chips">' + (_bl.length ? _bl.map(function (nm) { return '<span class="chip on">' + clessTxt(nm) + '</span>'; }).join("") : '<span class="chip on">' + clessTxt(b.name) + '</span>') +
  (_th && x.band !== "core" ? '<span class="chip on">محور: ' + clessTxt(_th.name) + '</span>' : '') +
  (x.order ? '<span class="chip">درس ' + toAr(x.order) + '</span>' : '') +
  (x.minutes ? '<span class="chip">' + toAr(x.minutes) + ' دقيقة</span>' : '') + '</div>';
