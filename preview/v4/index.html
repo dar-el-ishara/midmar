@@ -1022,6 +1022,7 @@ function render(){
   else if(page==='search')html=vSearch();
   else html=vHome();
   V.innerHTML='<div class="page">'+html+'</div>';
+  if(page==='lesson')try{addTOC()}catch(e){if(window.console&&console.warn)console.warn('toc',e)}
   if(window.arabize)try{arabize(V)}catch(e){if(window.console&&console.warn)console.warn('arabize',e)}
   const _restore=_backNav&&_scrollMem[location.hash]!=null;
   const _y=_restore?_scrollMem[location.hash]:0;
@@ -1113,11 +1114,25 @@ function vHome(){
   const stDone=stLessons.filter(id=>S.done[id]).length;
   const today=stLessons.filter(id=>!S.done[id]).slice(0,3);
   let h='';
-  {const due=rvDue();
+  {const done0=doneReal(), lastL=S.last?LBYID[S.last]:null;
+   if(!done0&&!lastL){
+     const firstL=nextLesson();
+     h+='<a class="card" href="#/lesson/'+(firstL?firstL.id:'')+'" style="display:block;text-decoration:none;background:var(--org);color:#fff">';
+     h+='<b style="font-size:16px">ابدأ الدرس الأول</b>';
+     h+='<div style="font-size:12.5px;margin-top:5px;opacity:.92">'+(firstL?esc(firstL.t):'')+'</div></a>';
+   } else {
+   if(lastL){
+     const stN=stageOf(lastL.id), stLs=lessonsOfStage(stN), stDn=stLs.filter(function(id){return S.done[id]}).length;
+     h+='<a class="card" href="#/lesson/'+lastL.id+'" style="display:block;text-decoration:none">';
+     h+='<div style="display:flex;align-items:center;gap:10px"><span class="badge" style="border-color:#1F6FB255;background:#1F6FB218;color:#1F6FB2">كمّل</span><b style="flex:1;font-size:15px">كمّل من حيث وقفت</b><span class="mut">‹</span></div>';
+     h+='<div class="mut" style="font-size:12.5px;margin-top:6px">'+esc(lastL.t)+' · مرحلة '+arN(stN+1)+' · '+arN(pctOf(stDn,stLs.length))+'٪ منها خلص'+(S.done[lastL.id]?' · الدرس ده مكتمل':'')+'</div></a>';
+   }
+   const due=rvDue();
    h+='<a class="card" href="#/review" style="display:block;text-decoration:none">';
    h+='<div style="display:flex;align-items:center;gap:10px"><span class="badge org" style="border-color:#D9531E55;background:#D9531E18;color:#D9531E">مراجعة</span><b style="flex:1;font-size:15px">مراجعة النهارده</b><span class="mut">‹</span></div>';
-   h+='<div class="mut" style="font-size:12.5px;margin-top:6px">'+(due.length?arN(due.length)+' درس مستحق للمراجعة · جلسة ٢٥ دقيقة':'مفيش مراجعة مستحقة النهارده — أي درس تخلّصه بيتجدول لوحده بعد ٣ أيام')+'</div>';
+   h+='<div class="mut" style="font-size:12.5px;margin-top:6px">'+(due.length?arN(due.length)+' درس مستحق للمراجعة · جلسة ٢٥ دقيقة':(function(){var up=rvUpcoming();return up.n?arN(up.n)+' درس في جدول المراجعة — أولهم يوم '+up.first:'مفيش مراجعة مستحقة النهارده — أي درس تخلّصه بيتجدول لوحده بعد ٣ أيام'})())+'</div>';
    h+='</a>';}
+  }
   {const B=window.MDM_BAND||[];const g=S.band||'';let b=null;for(let i=0;i<B.length;i++){if(B[i].g===g)b=B[i]}
    h+='<div class="card glass" style="margin:6px 0 10px">';
    if(!b){h+='<b style="font-size:14.5px">برنامج الفئة العمرية</b><p class="mut" style="font-size:12.5px;margin:6px 0 9px">اختار فئة اللاعيبة اللي بتدربها، وشاشة اليوم هتجيب حصصها وتمارينها.</p><a class="btn" href="#/band" style="display:inline-flex">اختار الفئة</a>'}
@@ -1163,6 +1178,27 @@ function vHome(){
 function nextLesson(){
   for(const id of ORD.order){const l=LBYID[id];if(l&&!S.done[id]&&isReal(l))return l}
   return null;
+}
+
+function rvUpcoming(){var t=rvToday(),n=0,first=null;
+  for(var id in (S.rv||{})){var r=S.rv[id];
+    if(r&&r.due&&r.due>t&&LBYID[id]&&isReal(LBYID[id])){n++;if(!first||r.due<first)first=r.due}}
+  if(!first)return {n:0,first:null};
+  var p=first.split('-');return {n:n,first:arN(p[2]+'/'+p[1])}}
+
+/* ================= lesson contents index ================= */
+function jumpH(i){var h=document.getElementById('h2_'+i);if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
+function addTOC(){
+  var v=$('view');if(!v)return;
+  var hs=[].slice.call(v.querySelectorAll('.page h2'));
+  if(hs.length<3)return;
+  hs.forEach(function(h,i){h.id='h2_'+i});
+  var box=document.createElement('div');box.className='card';
+  box.innerHTML='<b style="font-size:14px"><svg class="ico sm" style="vertical-align:-3px"><use href="#i-book"/></svg> محتوى الدرس</b>'+
+    hs.map(function(h,i){return '<a href="javascript:void(0)" onclick="jumpH('+i+')" style="display:block;padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--line)">'+esc(h.textContent.trim())+'</a>'}).join('');
+  var page=v.querySelector('.page');
+  if(page){var anchor=hs[0];while(anchor&&anchor.parentNode&&anchor.parentNode!==page)anchor=anchor.parentNode;
+    if(anchor&&anchor.parentNode===page)page.insertBefore(box,anchor);else page.insertBefore(box,page.firstChild)}
 }
 
 /* ================= spaced review ================= */
@@ -1359,7 +1395,7 @@ function vLesson(lid){
      (next?'<a class="btn ghost sm" href="#/lesson/'+next.id+'">التالي<svg class="ico sm"><use href="#i-chev"/></svg></a>':'<span></span>')+'</div>';
   h+='<div style="height:78px"></div>';
   h+='<div class="ldock"><div class="in">'+
-     '<button class="btn '+(done?'grn':'')+'" onclick="toggleDone(\''+l.id+'\')"><svg class="ico sm"><use href="#i-check"/></svg>'+(done?'✓ مكتمل':'خلّصت الدرس')+'</button>'+
+     '<button class="btn '+(done?'grn':'')+'" onclick="toggleDone(\''+l.id+'\')"><svg class="ico sm"><use href="#i-check"/></svg>'+(done?'مكتمل':'خلّصت الدرس')+'</button>'+
      (done&&next?'<a class="btn ghost" href="#/lesson/'+next.id+'">الدرس الجاي<svg class="ico sm"><use href="#i-chev"/></svg></a>':'')+
      '</div></div>';
   return h;
@@ -1712,6 +1748,13 @@ function mdqPick(el,lid,qi,oi){
   t.style.color=(oi===q.a)?'#12653C':'#9B2C21';
   t.textContent=(oi===q.a?'إجابة صحيحة ✓ — ':'الإجابة الصحيحة: '+q.o[q.a]+' — ')+(q.why||'');
   box.appendChild(t);
+  try{
+    var card=box.parentNode, nx=card?card.nextElementSibling:null;
+    while(nx&&!nx.querySelector('.qopt'))nx=nx.nextElementSibling;
+    if(nx){var nb=document.createElement('button');nb.className='btn ghost sm';nb.style.marginTop='9px';nb.textContent='السؤال الجاي';
+      nb.onclick=function(){nx.scrollIntoView({behavior:'smooth',block:'center'})};
+      box.appendChild(nb)}
+  }catch(e){if(window.console&&console.warn)console.warn('nextQ',e)}
   try{S.quiz=S.quiz||{};S.quiz[key]=oi;save()}catch(e){if(window.console&&console.warn)console.warn('quizSave',e)}
 }
 function mdqHTML(lid){
