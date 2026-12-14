@@ -946,13 +946,22 @@ function render(){
   else if(page==='search')html=vSearch();
   else html=vHome();
   V.innerHTML='<div class="page">'+html+'</div>';
-  window.scrollTo(0,0);
-  document.documentElement.scrollTop=0;
-  document.body.scrollTop=0;
-  requestAnimationFrame(function(){window.scrollTo(0,0)});
+  const _restore=_backNav&&_scrollMem[location.hash]!=null;
+  const _y=_restore?_scrollMem[location.hash]:0;
+  _backNav=false;
+  window.scrollTo(0,_y);
+  document.documentElement.scrollTop=_y;
+  document.body.scrollTop=_y;
+  requestAnimationFrame(function(){window.scrollTo(0,_y)});
   onAfterRender(page);
 }
-window.addEventListener('hashchange',()=>render());
+let _prevHash=location.hash,_scrollMem={},_backNav=false;
+window.addEventListener('popstate',()=>{_backNav=true});
+window.addEventListener('hashchange',()=>{
+  try{_scrollMem[_prevHash]=window.scrollY}catch(e){if(window.console&&console.warn)console.warn('scrollMem',e)}
+  _prevHash=location.hash;
+  render();
+});
 
 /* ================= shared bits ================= */
 function stageBadge(n){const s=STAGES[n]||STAGES[2];return '<span class="badge" style="color:'+s.h+';border-color:'+s.h+'55;background:'+s.h+'18">مرحلة '+n+'</span>'}
