@@ -222,6 +222,8 @@ mark{background:rgba(255,193,102,.6);color:#4A3410;border-radius:3px;padding:0 2
 footer{color:var(--dim2);font-size:11.5px;text-align:center;margin:28px 0 10px;line-height:1.9}
 .hide{display:none!important}
 .backbtn{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);color:var(--dim);border-radius:11px;padding:9px 14px;font-size:13px;font-weight:700;margin:4px 0 8px;min-height:42px}
+.dg{font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+#rv_t,.mstat b,.rt b{font-family:Tahoma,"Segoe UI",Arial,sans-serif}
 </style>
 </head>
 <body>
@@ -909,9 +911,18 @@ window.arabize=function(root){
   for(var i=0;i<list.length;i++){
     var node=list[i],p=node.parentNode;
     if(!p||skip[p.nodeName])continue;
-    if(p.closest&&p.closest('[dir="ltr"],.en,code,pre'))continue;
+    if(p.closest&&p.closest('[dir="ltr"],.en,code,pre,.dg'))continue;
     var v=node.nodeValue;
-    if(/[0-9]/.test(v))node.nodeValue=v.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]});
+    if(!/[0-9\u0660-\u0669]/.test(v))continue;
+    var ar=v.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]});
+    if(!document.createDocumentFragment){node.nodeValue=ar;continue}
+    var parts=ar.split(/([\u0660-\u0669]+)/),frag=document.createDocumentFragment();
+    for(var j=0;j<parts.length;j++){
+      var t=parts[j];if(!t)continue;
+      if(/^[\u0660-\u0669]+$/.test(t)){var sp=document.createElement('span');sp.className='dg';sp.textContent=t;frag.appendChild(sp)}
+      else frag.appendChild(document.createTextNode(t));
+    }
+    p.replaceChild(frag,node);
   }
 };
 </script>
