@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* boot diagnostics: keep the last errors visible for debugging */
+window.__errs=[];
+window.addEventListener('error',function(e){try{window.__errs.push(String(e.message)+' @'+(e.lineno||0)+':'+(e.colno||0))}catch(x){}});
+window.addEventListener('unhandledrejection',function(e){try{window.__errs.push('promise: '+String(e.reason&&e.reason.message||e.reason))}catch(x){}});
+</script>
 <meta name="theme-color" content="#FBF7F0">
 <title>مِضمار — منصة علوم الرياضة والأداء</title>
 <style>
@@ -1494,7 +1500,11 @@ window.addEventListener('scroll',()=>{if(window.__rp)window.__rp()},{passive:tru
 /* ================= boot ================= */
 try{history.scrollRestoration='manual'}catch(e){if(window.console&&console.warn)console.warn('scrollRestoration',e)}
 S.stage=S.stage||0;
-render();
+try{render()}catch(e){
+  if(window.console&&console.warn)console.warn('boot render',e);
+  window.__errs.push('boot: '+String(e&&e.message||e));
+  setTimeout(function(){try{render()}catch(e2){if(window.console&&console.warn)console.warn('boot render retry',e2)}},400);
+}
 </script>
 </body>
 </html><script>
