@@ -133,7 +133,7 @@
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[href]');
     if(a&&a.classList&&a.classList.contains('srcl')&&a.closest&&a.closest('.srcd'))return;
-    if(a&&external(a.getAttribute('href'))){e.preventDefault(); e.stopImmediatePropagation();}
+    if(a&&external(a.getAttribute('href'))&&window.MidmarNative&&MidmarNative.openExternal){e.preventDefault(); e.stopImmediatePropagation();}
   },true);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
