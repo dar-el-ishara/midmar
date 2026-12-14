@@ -29277,7 +29277,7 @@ function d50YtCard(no) {
       (it.title_ar ? '<div style="font-weight:700;margin-top:8px;line-height:1.7">' + ytEsc(it.title_ar) + '</div>' : '') +
       (it.summary_ar ? '<div class="muted" style="margin-top:4px;line-height:1.85">' + ytEsc(it.summary_ar) + '</div>' : '') +
       (window.MidmarNative ? '<div class="muted" style="margin-top:6px">بيتشغل جوه التطبيق، ومحتاج نت. دوس على الصورة عشان تشغّله.</div>' : '') +
-      '<div onclick="MDM.openSectionYt(\'' + vid + '\')" style="margin-top:8px;font-weight:700;color:#B4551E;cursor:pointer">افتحه على يوتيوب ‹</div>' +
+      '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(String(vid)) + '" target="_blank" rel="noopener" style="display:block;margin-top:8px;font-weight:700;color:#B4551E;cursor:pointer;text-decoration:none">افتحه على يوتيوب ‹</a>' +
       '</div>';
     k++;
   }
@@ -29347,10 +29347,10 @@ function d50DayCards(day) {
       if (!_dur && _V.duration) _dur = 'المدة ' + String(_V.duration).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
       var _sum = String(_V.summary_ar || '').split('\n')[0];
       h += '<div class="mvcCard" data-dayvid="' + _vid + '">' +
-        '<div class="mvcHead" style="display:flex;align-items:center;gap:8px" onclick="MDM.openSectionYt(\'' + _vid + '\')">' +
-        '<span style="flex:1">فيديو الدرس' + (_dur ? ' (' + histAr(_dur) + ')' : '') + '</span><span>\u2039</span></div>' +
+        '<a class="mvcHead" href="https://www.youtube.com/watch?v=' + encodeURIComponent(String(_vid)) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit">' +
+        '<span style="flex:1">فيديو الدرس' + (_dur ? ' (' + histAr(_dur) + ')' : '') + '</span><span>\u2039</span></a>' +
         (_sum ? '<div class="mvcSub">' + histAr(_sum) + '</div>' : '') +
-        '<div class="row d50in" onclick="event.stopPropagation();MDM.openSectionYt(\'' + _vid + '\')"><div class="ttl">اتفرج على يوتيوب</div><span>\u2039</span></div></div>';
+        '<a class="row d50in" href="https://www.youtube.com/watch?v=' + encodeURIComponent(String(_vid)) + '" target="_blank" rel="noopener" style="text-decoration:none"><div class="ttl">اتفرج على يوتيوب</div><span>\u2039</span></a></div>';
       return;
     }
     var bsx = d50BlockState(b, day), mine = d50IsDone(day.day, b.order);
