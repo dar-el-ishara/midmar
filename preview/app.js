@@ -194,6 +194,29 @@ var LIB = buildLib(PACK);
  /* أول تشغيل: ملف المتعلم بيتسأل قبل أي شاشة تانية — ٨ حقول */
  try { var _pc = state.profile || {}; if (!(_pc.name && _pc.goal && _pc.experience && (_pc.studyDays && _pc.studyDays.length) && _pc.prefTime)) { state.needProfile = true; state.route = { n: "home" }; state.stack = []; } } catch (e) {}
  state.stage = ls("stage", null);
+ /* الفئة المحفوظة من نسخة قديمة ممكن يكون اسمها فيه السن جنبه ("التأسيس · ٤ إلى ٨ سنين").
+    شريحة الفئة لازم تقرا السن من STAGE_NAMES بالمعرّف، فالاسم القديم بيتصلّح أو يتشال. */
+ try {
+  var _sg = state.stage;
+  if (_sg && _sg.name) {
+   var _hit = null;
+   for (var _si = 0; _si < STAGE_NAMES.length; _si++) {
+    if (STAGE_NAMES[_si].name === _sg.name) { _hit = STAGE_NAMES[_si]; break; }
+   }
+   if (!_hit) {
+    for (var _sj = 0; _sj < STAGE_NAMES.length; _sj++) {
+     if (String(_sg.name).indexOf(STAGE_NAMES[_sj].name) === 0) { _hit = STAGE_NAMES[_sj]; break; }
+    }
+   }
+   if (!_hit) {
+    for (var _sk = 0; _sk < STAGE_NAMES.length; _sk++) {
+     if (Number(_sg.max) === STAGE_NAMES[_sk].hi) { _hit = STAGE_NAMES[_sk]; break; }
+    }
+   }
+   if (_hit) { state.stage = { max: _hit.hi, name: _hit.name, id: _hit.id }; try { ss("stage", state.stage); } catch (e) {} }
+   else { state.stage = null; state.welcome = true; }
+  }
+ } catch (e) { console.warn('stage normalize: ' + (e && e.message)); }
  state.welcome = !ls("welcomed", false);
  /* أول تشغيل: شاشة الترحيب الأول، وبعد اختيار المرحلة يروح لملف المتعلم */
  if (state.needProfile && !state.stage) state.welcome = true;
@@ -9943,7 +9966,8 @@ function render() {
  },
  stageChip: function () { state.welcome = true; render(); window.scrollTo(0, 0); },
  pickStage: function (max, name) {
- state.stage = { max: max, name: name }; ss("stage", state.stage);
+ var _pk = null; for (var _pi = 0; _pi < STAGE_NAMES.length; _pi++) { if (STAGE_NAMES[_pi].hi === max) { _pk = STAGE_NAMES[_pi]; break; } }
+ state.stage = { max: max, name: name, id: (_pk ? _pk.id : "") }; ss("stage", state.stage);
  state.welcome = false; ss("welcomed", true);
  if (state.needProfile) { state.needProfile = false; state.route = { n: "profile" }; }
  render(); window.scrollTo(0, 0);
