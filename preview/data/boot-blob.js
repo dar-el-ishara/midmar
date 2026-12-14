@@ -21669,8 +21669,18 @@ function homeC3() {
  }
  var _mp = null; try { _mp = (window.MDM && MDM.mediaPackState) ? MDM.mediaPackState() : null; } catch (e) { _mp = null; }
  if (_mp && _mp.pack && _mp.state !== "ready") h += mediaPackCard();
+ /* الكارت الأول بيقود لبرنامج الفئة (حصص وحداتها) — المنهج العلمي تحت باسمه */
+ var _bs = (function () { try { return bandSessions(); } catch (e) { return []; } })();
+ var _bd = _bs.filter(function (x) { return bandSessionDone(x.key); }).length;
+ var _bnext = _bs.filter(function (x) { return !bandSessionDone(x.key); })[0] || null;
  h += '<div class="startCard">' +
-  '<div class="startKick">خطة النهارده · يوم ' + cntNum(_dno) + '</div>' +
+  (_bs.length
+   ? ('<div class="startKick">برنامج ' + txt((state.stage && state.stage.name) || '') + ' · ' + cntNum(_bs.length) + ' حصة</div>' +
+      '<div class="startSub">' + (_bnext ? ('الجلسة الجاية: الأسبوع ' + toAr(_bnext.week) + ' · ' + toAr(_bnext.minutes) + ' دقيقة') : 'خلصت كل حصص الفئة') + ' · خلّصت ' + cntNum(_bd) + ' من ' + cntNum(_bs.length) + '</div>' +
+      '<button class="btn wide" onclick="MDM.openD50()">' + (_bd ? 'كمّل البرنامج' : 'ابدأ البرنامج') + '</button></div>')
+   : ('<div class="startKick">خطة النهارده · يوم ' + cntNum(_dno) + '</div>' +
+      '<div class="startSub">' + (_items.length ? (cntNum(_items.length) + ' ' + cntWord(_items.length, 'مهمة', 'مهمتين', 'مهام', 'مهمة') + (_mins ? ' · ' + cntNum(_mins) + ' ' + cntWord(_mins, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : '')) : 'مفيش مهام النهارده') + '</div>' +
+      '<button class="btn wide" onclick="MDM.openToday(0)">' + (_done ? 'كمّل النهارده' : 'ابدأ') + '</button></div>')) +
   '<div class="startSub">' + (_items.length ? (cntNum(_items.length) + ' ' + cntWord(_items.length, 'مهمة', 'مهمتين', 'مهام', 'مهمة') + (_mins ? ' · ' + cntNum(_mins) + ' ' + cntWord(_mins, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : '')) : 'مفيش مهام النهارده') + '</div>' +
   '<button class="btn wide" onclick="MDM.openToday(0)">' + (_done ? 'كمّل النهارده' : 'ابدأ') + '</button></div>';
  if (_items.length) {
@@ -23669,14 +23679,20 @@ try { if (window.MIDMAR_MINDMAP && window.MIDMAR_MINDMAP.sectionHTML) { var _mm 
   h += "<div id='lqres'></div>";
   return h;
  }
- function lesson(id) {
+ function notAvailCard(what) {
+ return '<button class="back" onclick="MDM.back()">' + ti('back', 18) + backLabel() + '</button>' +
+  '<div class="card" style="margin-top:12px"><div class="xd-et">' + (what || 'المحتوى') + ' مش متاح</div>' +
+  '<div class="muted" style="margin-top:6px;line-height:1.9">اللي اتفتح ده مش موجود في النسخة اللي على جهازك. ارجع وافتح حاجة تانية، أو نزّل المحتوى من «حسابي».</div>' +
+  '<button class="btn" style="margin-top:12px;width:100%" onclick="MDM.back()">رجوع</button></div>';
+}
+function lesson(id) {
  if (libDrill(id)) return exerciseView(id);
  // دروس المكتبة محتواها الكامل في حزمة المكتبة: نفس مسار المركز (clesson) عشان الرابط المباشر يفتح الدرس كامل
  if (libLesson(id)) return clesson(id);
  var e = lessonEntry(id);
- if (!e) return "";
+ if (!e) return notAvailCard('الدرس');
  findLesson(id).then(function (l) {
- if (!l) return;
+ if (!l) { var _a0 = document.getElementById("app"); if (_a0) { _a0.innerHTML = notAvailCard('الدرس'); _a0.className = "fade"; } return; }
  var fav = state.favs.indexOf(id) >= 0;
  var cn = e.centers.map(function (c) { var x = centerById(c); return x ? '<span class="chip" style="display:inline-flex;align-items:center;gap:6px">' + ico(x.key, 16) + x.name + "</span>" : ""; }).join("");
  var h = '<button class="back" onclick="MDM.back()">' + ti('back', 18) + backLabel() + '</button>' +
@@ -23739,7 +23755,7 @@ function lessonImgsHtml(id) {
 window.MDM_imageReady = function (id, ok) { if (ok) { try { render(); } catch (e) {} } };
  function card(id) {
  findLesson(id).then(function (l) {
- if (!l) return;
+ if (!l) { var _a0 = document.getElementById("app"); if (_a0) { _a0.innerHTML = notAvailCard('الدرس'); _a0.className = "fade"; } return; }
  var h = '<button class="back" onclick="MDM.back()">' + backLabel() + '</button><h1>كارت التمرين</h1>';
  h += '<div class="muted" style="margin-bottom:14px">الكارت ده هو المكان الوحيد اللي بيظهر فيه المصطلح بالإنجليزي. </div>';
  (l.terms || []).forEach(function (t) {
@@ -24355,7 +24371,7 @@ function termLessons(ar) {
  '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
  '<button class="btn" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
- '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.232</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">898</span></div>' +
+ '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.233</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">899</span></div>' +
  '';
  }
  function settings() {
@@ -24385,7 +24401,7 @@ function termLessons(ar) {
  '<button class="btn ghost" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
  '<button class="btn ghost" style="margin-top:10px" onclick="MDM.clear()">مسح البيانات المحلية</button>' +
- '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.232</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">898</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
+ '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.233</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">899</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
  }
  /* الصفر بيتكتب كلمة عشان مايبانش نقطة ترقيم */
  function zword(n) { var v = Number(n) || 0; return v === 0 ? "صفر" : cntNum(v); }
@@ -29474,6 +29490,71 @@ function d50DayCards(day) {
   });
   return h;
 }
+/* ===== برنامج الفئة: حصص الوحدة بتاعة الفئة المختارة (١٠ أسابيع × جلستين) =====
+   المحتوى ده جاي من age_band_drills في حزمة المكتبة: كل تمرين فيه اسمه وخطواته ووقته،
+   فبيتعرض كامل جوه الشاشة من غير أي رابط خارجي — مفيش أي معرّف ممكن يطلع صفحة فاضية. */
+function bandYearOf(id) {
+ var m = String(id || "").match(/^b(\d{4})$/);
+ return m ? parseInt(m[1], 10) : 0;
+}
+function bandStageId() {
+ var st = state.stage || {};
+ if (st.id) return st.id;
+ var list = stagesList();
+ for (var i = 0; i < list.length; i++) { if (list[i].name === st.name) return (STAGE_NAMES[i] && STAGE_NAMES[i].id) || ""; }
+ return "";
+}
+function bandDrillsAll() {
+ var P = window.MIDMAR_LIBRARY_PACK || {};
+ return P.age_band_drills || [];
+}
+function bandSessions() {
+ var y = bandYearOf(bandStageId());
+ if (!y) return [];
+ var out = [], map = {};
+ bandDrillsAll().forEach(function (d) {
+  if (Number(d.birth_year) !== y) return;
+  var key = "w" + d.week + "-s" + d.session;
+  if (!map[key]) { map[key] = { key: key, week: Number(d.week) || 0, session: String(d.session || ""), drills: [], minutes: 0 }; out.push(map[key]); }
+  map[key].drills.push(d);
+  map[key].minutes += Number(d.minutes) || 0;
+ });
+ out.forEach(function (x) { x.drills.sort(function (a, b) { return (Number(a.slot) || 0) - (Number(b.slot) || 0); }); });
+ out.sort(function (a, b) { return a.week - b.week || String(a.session).localeCompare(String(b.session)); });
+ return out;
+}
+function bandSessionDone(key) { try { return !!(state.doneL && state.doneL["band:" + bandStageId() + ":" + key]); } catch (e) { return false; } }
+function bandProgramBlock() {
+ var sid = bandStageId();
+ if (!sid) return "";
+ var list = bandSessions();
+ if (!list.length) return "";
+ var done = list.filter(function (x) { return bandSessionDone(x.key); }).length;
+ var st = state.stage || {};
+ var h = '<div class="card" style="margin-top:10px">' +
+  '<div class="ttl">برنامج ' + txt(st.name || "") + ' · ' + cntNum(list.length) + ' حصة</div>' +
+  '<div class="muted" style="margin-top:4px;line-height:1.9">' + cntNum(10) + ' أسابيع · جلستين في الأسبوع · ' + cntNum(done) + ' من ' + cntNum(list.length) + ' خلصت</div></div>';
+ if (done >= list.length) {
+  h += '<div class="card" style="margin-top:10px"><div class="xd-et">خلصت برنامج الفئة — ١٠ أسابيع</div>' +
+   '<div class="muted" style="margin-top:6px;line-height:1.9">كل حصص الفئة دي خلصت. اللي بعده: المنهج العلمي تحت، أو غيّر الفئة من الشريحة اللي فوق.</div></div>';
+ }
+ h += list.map(function (x) {
+  var isDone = bandSessionDone(x.key);
+  return '<details class="bandSess" style="margin-top:8px"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid rgba(0,0,0,.08);border-radius:12px">' +
+   '<span style="display:flex;gap:10px"><span>الأسبوع <bdi>' + toAr(x.week) + '</bdi></span><span>الجلسة ' + (x.session === 'A' ? 'الأولى' : 'التانية') + '</span></span>' +
+   '<span class="muted">' + toAr(x.minutes) + ' دقيقة' + (isDone ? ' · خلصت' : '') + '</span></summary>' +
+   x.drills.map(function (d) {
+    return '<div class="card" style="margin-top:8px"><div class="ttl">' + txt(d.name_ar || "") + '</div>' +
+     '<div class="muted" style="margin-top:4px">' + toAr(d.minutes) + ' دقيقة' + (d.setup ? ' · ' + txt(d.setup) : '') + '</div>' +
+     ((d.steps || []).length ? '<ol style="margin:8px 0 0;padding-inline-start:20px;line-height:1.9">' + d.steps.map(function (st2) { return '<li>' + txt(st2) + '</li>'; }).join('') + '</ol>' : '') +
+     (d.coach_point ? '<div class="muted" style="margin-top:6px">نقطة المدرب: ' + txt(d.coach_point) + '</div>' : '') +
+     '</div>';
+   }).join('') +
+   '<button class="btn ' + (isDone ? 'ghost' : '') + '" style="margin-top:10px;width:100%" onclick="MDM.bandDone(\'' + x.key + '\')">' + (isDone ? 'شيل علامة الخلاص' : 'خلصت الجلسة') + '</button>' +
+   '</details>';
+ }).join('');
+ return h;
+}
 function d50Screen(dayNo) {
   var D = d50Doc(), days = D.days || [];
   var h = '<button class="back" onclick="MDM.back()">' + ti('back', 18) + backLabel() + '</button>';
@@ -29489,10 +29570,12 @@ function d50Screen(dayNo) {
   var _stBand = stagesList().filter(function (x) { return x.name === state.stage.name; })[0] || {};
   h += '<div class="muted" style="margin:6px 0 2px"><span class="chip" style="cursor:pointer" onclick="MDM.stageChip()">الفئة: ' + state.stage.name + (_stBand.age ? ' · ' + _stBand.age : '') + ' · تغيير</span></div>';
   if (!dayNo) {
+    h += bandProgramBlock();
     var full = 0;
     days.forEach(function (d) { if (d50DayState(d).complete) full++; });
     var _pd = planDoneDaysCount();
-    h += '<h1>الخطة اليومية</h1><div class="muted" style="line-height:1.9;margin-bottom:10px">' +
+    h += '<div class="section-title" style="margin-top:18px"><h2>المنهج العلمي</h2><span class="muted">' + cntNum(days.length) + ' يوم</span></div>';
+    h += '<div class="muted" style="line-height:1.9;margin-bottom:10px">' +
       cntNum(days.length) + ' يوم · ' + (function () {
         /* الأرقام دي بتتحسب من كل الأيام، مش من أول يوم: أيام الخطة مش كلها بنفس عدد البنود */
         var bs = days.map(function (d) { var st0 = d50DayCardStats(d); return (st0 && st0.total) ? st0.total : 0; });
@@ -30112,6 +30195,12 @@ function render() {
   el.blur();
   var b = el.parentNode && el.parentNode.querySelector('.btn');
   if (b) { b.textContent = 'اتحفظت'; setTimeout(function () { b.textContent = 'حفظ الملاحظة'; }, 1600); }
+ },
+ bandDone: function (key) {
+  var k = "band:" + bandStageId() + ":" + key;
+  try { state.doneL = state.doneL || {}; if (state.doneL[k]) delete state.doneL[k]; else state.doneL[k] = 1; } catch (e) { console.warn("bandDone: " + (e && e.message)); }
+  try { ss("doneL", state.doneL); } catch (e) { console.warn("bandDone save: " + (e && e.message)); }
+  render();
  },
  stageChip: function () { state.welcome = true; render(); window.scrollTo(0, 0); },
  pickStage: function (max, name) {
