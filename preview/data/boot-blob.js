@@ -20399,6 +20399,20 @@ function applySrcLinePatch() {
   if (s.sum != null) t.sum = s.sum;
   if (s.body != null) t.body = s.body;
   if (s.srcLine != null) t.srcLine = s.srcLine;
+  /* شروح ومفاتيح الإجابة على مستوى السؤال — بتتطبق قبل الخلط */
+  if (Array.isArray(s.quiz) && Array.isArray(t.quiz)) {
+   s.quiz.forEach(function (p2) {
+    if (!p2 || typeof p2.q_index !== 'number') return;
+    var it = t.quiz[p2.q_index];
+    if (!it) return;
+    if (p2.why != null) it.why = p2.why;
+    if (p2.a != null) it.a = p2.a;
+    if (p2.o != null) it.o = p2.o;
+    if (p2.q != null) it.q = p2.q;
+   });
+  }
+  if (s.why != null) t.why = s.why;
+  if (s.a != null) t.a = s.a;
   n++;
  });
  Object.keys(S).forEach(function (id) {
@@ -24259,7 +24273,7 @@ function termLessons(ar) {
  '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
  '<button class="btn" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
- '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.214</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">880</span></div>' +
+ '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.215</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">881</span></div>' +
  '';
  }
  function settings() {
@@ -24289,7 +24303,7 @@ function termLessons(ar) {
  '<button class="btn ghost" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
  '<button class="btn ghost" style="margin-top:10px" onclick="MDM.clear()">مسح البيانات المحلية</button>' +
- '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.214</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">880</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
+ '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.215</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">881</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
  }
  /* الصفر بيتكتب كلمة عشان مايبانش نقطة ترقيم */
  function zword(n) { var v = Number(n) || 0; return v === 0 ? "صفر" : cntNum(v); }
