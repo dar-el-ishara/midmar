@@ -1081,7 +1081,7 @@ function vHome(){
    if(!b){h+='<b style="font-size:14.5px">برنامج الفئة العمرية</b><p class="mut" style="font-size:12.5px;margin:6px 0 9px">اختار فئة اللاعيبة اللي بتدربها، وشاشة اليوم هتجيب حصصها وتمارينها.</p><a class="btn" href="#/band" style="display:inline-flex">اختار الفئة</a>'}
    else{const w0=b.weeks[0],s0=w0.sessions[0];
      h+='<div style="display:flex;align-items:center;gap:8px"><span class="badge org">'+b.g+'</span><b style="flex:1;font-size:14.5px">برنامج فئة '+b.g+'</b></div>';
-     h+='<div class="mut" style="font-size:12.5px;margin:7px 0 9px">'+b.nw+' أسبوع · '+b.ns+' حصة · '+b.nd+' تمرين — الأسبوع '+w0.w+' حصة '+s0.s+' فيها '+s0.drills.length+' تمرين</div>';
+     h+='<div class="mut" style="font-size:12.5px;margin:7px 0 9px">'+arN(b.nw)+' أسبوع · '+arN(b.ns)+' حصة · '+arN(b.nd)+' تمرين — الأسبوع '+arN(w0.w)+' حصة '+s0.s+' فيها '+arN(s0.drills.length)+' تمرين</div>';
      h+='<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/band/'+encodeURIComponent(b.g)+'">افتح برنامج الفئة</a><a class="btn ghost" href="#/band">غيّر الفئة</a></div>'}
    h+='</div>';}
   h+='<div class="hero">';
@@ -1603,7 +1603,7 @@ function mdqHTML(lid){
     var h='<h2><svg class="ico"><use href="#i-target"/></svg>اختبر نفسك</h2>';
     for(var i=0;i<d.length;i++){
       var q=d[i];
-      h+='<div class="card" style="padding:12px 14px"><b style="font-size:14px;display:block;margin-bottom:9px">'+(i+1)+'. '+mdqEsc(q.q)+'</b>';
+      h+='<div class="card" style="padding:12px 14px"><b style="font-size:14px;display:block;margin-bottom:9px">'+((window.arN?arN(i+1):(i+1)))+'. '+mdqEsc(q.q)+'</b>';
       h+='<div class="qopts" style="display:flex;flex-direction:column;gap:8px">';
       for(var j=0;j<q.o.length;j++){
         h+='<button class="qopt" onclick="mdqPick(this,\''+lid+'\','+i+','+j+')">'+mdqEsc(q.o[j])+'</button>';
@@ -1643,19 +1643,19 @@ window.vBand=function(){
   if(!band) return '<button class="backbtn" onclick="go(\'#/band\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button><h1>الفئة مش موجودة</h1>';
   h+='<button class="backbtn" onclick="go(\'#/band\')"><svg class="ico sm"><use href="#i-chev"/></svg>كل الفئات</button>';
   h+='<h1 class="lesson-h">فئة '+band.g+'</h1>';
-  h+='<p class="mut">'+band.nw+' أسبوع · '+band.ns+' حصة · '+band.nd+' تمرين</p>';
+  h+='<p class="mut">'+arN(band.nw)+' أسبوع · '+arN(band.ns)+' حصة · '+arN(band.nd)+' تمرين</p>';
   for(var k=0;k<band.weeks.length;k++){
     var wk=band.weeks[k];
-    h+='<h3 style="margin:16px 0 6px;font-size:15px;color:var(--org2)">الأسبوع '+wk.w+'</h3>';
+    h+='<h3 style="margin:16px 0 6px;font-size:15px;color:var(--org2)">الأسبوع '+arN(wk.w)+'</h3>';
     for(var m=0;m<wk.sessions.length;m++){
       var se=wk.sessions[m];
       h+='<div class="card" style="padding:12px 14px;margin:8px 0">';
-      h+='<b style="font-size:14px">حصة '+se.s+'</b> <span class="mut" style="font-size:12px">('+se.drills.length+' تمرين)</span>';
+      h+='<b style="font-size:14px">حصة '+se.s+'</b> <span class="mut" style="font-size:12px">('+arN(se.drills.length)+' تمرين)</span>';
       for(var q=0;q<se.drills.length;q++){
         var d=se.drills[q];
         h+='<div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--line)">'
           +'<b style="font-size:13.5px">'+esc(d.n)+'</b>'
-          +(d.m?'<span class="badge blu" style="margin-right:6px">'+d.m+' دقيقة</span>':'')
+          +(d.m?'<span class="badge blu" style="margin-right:6px">'+arN(d.m)+' دقيقة</span>':'')
           +(d.setup?'<div class="mut" style="font-size:12px;margin-top:4px">'+esc(d.setup)+'</div>':'')
           +(d.steps&&d.steps.length?'<ul style="padding-right:18px;margin:6px 0 0">'+d.steps.map(function(x){return '<li style="font-size:13px">'+esc(x)+'</li>'}).join('')+'</ul>':'')
           +(d.cp?'<div style="font-size:12.5px;margin-top:6px;color:var(--org2)">نقطة المدرب: '+esc(d.cp)+'</div>':'')
@@ -1666,6 +1666,10 @@ window.vBand=function(){
   }
   return h;
 };
+</script>
+<script>
+/* ===== Arabic-Indic digits for the band screens ===== */
+window.arN=function(x){return String(x==null?'':x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})};
 </script>
 <script>
 
