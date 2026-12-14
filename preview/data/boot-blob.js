@@ -20490,7 +20490,26 @@ function applySrcLinePatch() {
 /* إعادة تشغيل آمنة: الحزم (بنك الامتحان/الخطة/المكتبة) بتوصل بعد البوت، فنعيد التطبيق بعد وصولها */
 try {
  window.MDM_APPLY_FIXES = function () { try { return applyFixes(); } catch (e) { console.warn('applyFixes rerun: ' + (e && e.message)); return 0; } };
- [1200, 3000, 6000, 12000].forEach(function (ms) { setTimeout(function () { window.MDM_APPLY_FIXES(); try { render(); } catch (e) { } }, ms); });
+ /* تطبيق واحد بس، بعد ما كل الحزم توصل — ومن غير أي إعادة رسم.
+    الشروح بتتحط على الداتا في الذاكرة، وأي شاشة بتتفتح بعد كده بتقراها.
+    قبل كده كنا بنعيد رسم الشاشة كلها ٤ مرات في أول ١٢ ثانية، وده اللي كان بيرعش الشاشة. */
+ var _afDone = false, _afTries = 0;
+ function _afReady() {
+  try {
+   var P = window.MIDMAR_LIBRARY_PACK;
+   var okLib = !!(P && P.centers && Object.keys(P.centers).length);
+   var okE = !!(window.MIDMAR_EXAM_BANK || window.MDM_EXAM_BANK);
+   var okD = !!(window.MIDMAR_DAILY50 || window.MDM_DAILY50);
+   return okLib && okE && okD;
+  } catch (e) { return false; }
+ }
+ function _afPoll() {
+  if (_afDone) return;
+  if (_afReady() || _afTries >= 60) { _afDone = true; window.MDM_APPLY_FIXES(); return; }
+  _afTries++;
+  setTimeout(_afPoll, 500);
+ }
+ _afPoll();
 } catch (e) { console.warn('applyFixes schedule: ' + (e && e.message));
 }
 
@@ -24336,7 +24355,7 @@ function termLessons(ar) {
  '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
  '<button class="btn" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
- '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.231</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">897</span></div>' +
+ '<div class="muted" style="margin-top:12px;line-height:1.8">الإصدار: <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.232</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">898</span></div>' +
  '';
  }
  function settings() {
@@ -24366,7 +24385,7 @@ function termLessons(ar) {
  '<button class="btn ghost" onclick="MDM.exportData()">صدّر بياناتي</button>' +
  '<button class="btn ghost" onclick="MDM.importDataPick()">استورد نسخة</button></div>' +
  '<button class="btn ghost" style="margin-top:10px" onclick="MDM.clear()">مسح البيانات المحلية</button>' +
- '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.231</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">897</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
+ '<div class="muted" style="margin-top:16px">مِضمار · الهيكل · إصدار <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">0.54.232</span> · بناء <span class="nov" dir="ltr" style="unicode-bidi:isolate;display:inline-block">898</span><br>التطبيق أوفلاين بالكامل: كل حاجة على الجهاز. </div>';
  }
  /* الصفر بيتكتب كلمة عشان مايبانش نقطة ترقيم */
  function zword(n) { var v = Number(n) || 0; return v === 0 ? "صفر" : cntNum(v); }
@@ -29681,6 +29700,7 @@ function histScreen(r) {
   return histEntry();
 }
 function render() {
+ try { window.__mdmRenders = (window.__mdmRenders || 0) + 1; } catch (e) {}
  var r = state.route, html;
  if (!(r && r.n === "run")) { try { runClear(); RUN.on = false; RUN.id = ""; } catch (e) {} }
  try { console.log('NAV ' + (r && r.n) + ' ' + (r && r.id ? r.id : '')); } catch (e) {}
