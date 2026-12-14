@@ -902,6 +902,7 @@ window.ensureBody=function(sec,cb){
 </script>
 <script>
 /* ===== Arabic-Indic digits for visible text (skips LTR / English blocks) ===== */
+window.arN=function(x){return String(x==null?'':x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})};
 window.arabize=function(root){
   if(!root||!document.createTreeWalker)return;
   var skip={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1};
@@ -959,7 +960,7 @@ DATA.sections.forEach(s=>SEC[s.id]=s);
 const ST=ORD.st, GRP=ORD.grp, GNAME=ORD.gname||{};
 const ORDIDX={}; ORD.order.forEach((id,i)=>ORDIDX[id]=i);
 const isReal=l=>!l.seed;
-const REALN=DATA.lessons.filter(isReal).length;
+const REALN=ORD.order.filter(function(id){return !!LBYID[id]}).length;
 const STAGES=[
  {n:0,t:'التأسيس — من الصفر',d:'مصطلحات، تشريح أساسي، كيف يعمل الجسم، لغة التدريب',c:'var(--s0)',h:'#1F6FB2'},
  {n:1,t:'الأساس العلمي',d:'فسيولوجيا، ميكانيكا حيوية، تعلّم حركي',c:'var(--s1)',h:'#178A4C'},
@@ -970,7 +971,7 @@ const STAGES=[
 const SECORDER=ORD.sec;
 const stageOf=id=>ST[id]==null?2:ST[id];
 const lessonsOfStage=n=>ORD.order.filter(id=>stageOf(id)===n&&LBYID[id]);
-const doneReal=()=>DATA.lessons.filter(l=>isReal(l)&&S.done[l.id]).length;
+const doneReal=()=>ORD.order.filter(function(id){return !!LBYID[id]&&S.done[id]}).length;
 const pctOf=(a,b)=>b?Math.round(a/b*100):0;
 
 /* ================= nav ================= */
@@ -1776,7 +1777,6 @@ window.vBand=function(){
 </script>
 <script>
 /* ===== Arabic-Indic digits for the band screens ===== */
-window.arN=function(x){return String(x==null?'':x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})};
 </script>
 <script>
 
