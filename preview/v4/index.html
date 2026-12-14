@@ -1178,7 +1178,8 @@ function vLesson(lid){
   if(l.en)h+='<p class="mut" style="direction:ltr;text-align:right;margin:0 0 6px">'+esc(l.en)+'</p>';
   h+='<div class="lmeta">'+stageBadge(st)+'<span class="badge">'+esc(STAGES[st].t)+'</span>'+(l.seed?'<span class="badge gold">تأسيسي</span>':'')+(l.tp?'<span class="badge blu">'+esc(l.tp)+'</span>':'')+'</div>';
   if(l.obj&&l.obj.length)h+='<div class="card glass"><b>أهداف الدرس</b><ul style="padding-right:18px;margin:8px 0 0">'+l.obj.map(o=>'<li style="font-size:13.5px">'+esc(o)+'</li>').join('')+'</ul></div>';
-  var _mm=(window.mmHTML?mmHTML(l.id):'');if(_mm){h+=_mm+'<details class="txtfold"><summary><svg class="ico sm"><use href="#i-book"/></svg>النص الكامل للدرس</summary><div class="body">'+bodyHTML(l)+'</div></details>';}else{h+='<div class="body">'+bodyHTML(l)+'</div>';}
+  var _mm=(window.mmHTML?mmHTML(l.id):'');var _vv=(window.videoHTML?videoHTML(l.id):'');if(_vv)h+=_vv;
+  if(_mm){h+=_mm+'<details class="txtfold"><summary><svg class="ico sm"><use href="#i-book"/></svg>النص الكامل للدرس</summary><div class="body">'+bodyHTML(l)+'</div></details>';}else{h+='<div class="body">'+bodyHTML(l)+'</div>';}
   h+=glossHTML(l.g);
   h+=quizHTML(l);
   if(l.open){
@@ -1481,4 +1482,52 @@ S.stage=S.stage||0;
 render();
 </script>
 </body>
-</html>
+</html><script>
+
+/* ===== lesson videos (verified pairs only) ===== */
+window.MDM_V4_VIDEOS={"12-041":["n9dQXBtZGyU"],"09-001":["ixhEAv9ehwE"],"09-016":["LN39MfLto20"],"09-019":["S878jZONRug"],"09-027":["mQGN7MvSPm0"],"09-035":["XzTmPL18DKg"],"09-050":["r_Si6GbKSTM"],"09-051":["AIEGJkwu7XY"],"09-052":["3roNSBh-Qe8"],"09-057":["tss7Z5DwGtE"],"09-059":["Uvv8__SiwM0"],"09-060":["S53H743gb98"],"09-064":["oyRfUM4jaik"],"09-065":["cXmtA_OHke0"],"09-078":["9RWmZWqUxx4"],"09-081":["0R95KGJc0GY"],"09-083":["O0KegyyvfFM"],"09-086":["G57bPmIyvCk"],"09-088":["7fMSm-A9jvE"],"09-092":["5TAN-o_7Miw"],"09-093":["ifnBzGLlmT0"],"09-096":["OTJltcCCWj0"],"09-100":["sjQlTZmDYEg"],"09-101":["4FtmxYFhnT4"],"09-102":["X1m4Dyr1N18"],"09-108":["uBGl2BujkPQ"],"09-113":["8hqyQIyenxA"],"09-114":["qMdfZL9XtTs"],"09-115":["7E27Fepg6J8"],"09-119":["rDGqkMHPDqE"],"10-005":["IM-zC4EVNsY"],"10-009":["mC9tYJjmvYQ"],"10-016":["mFHDUawDldw"],"10-025":["wsAZxtbG7bA"],"10-034":["DRK0xvc_Cik"],"10-064":["11uS8bwkfcc"],"10-069":["_wGSrTYJH6A"],"10-073":["UVxFnh-wf2I"],"10-089":["fFTYMDyLHJ4"],"10-092":["rStW1rBjURc"],"10-103":["RgJLfVF4B4Q"],"10-113":["r5UscJSox_4"],"10-114":["Pk03cbg3T-I"],"10-118":["2T36FuYE8JA"],"22-001":["zoOHjN8JWEI"],"22-006":["lCxMeAhj8A0"],"22-008":["Gwuu16Oxqf8"],"12-001":["krsICE2_sQ4"],"12-003":["mZoSOOf5yjk"],"12-004":["FOrQEJy_6oo"],"12-013":["YUmu0JocGJw"],"12-015":["0h3yXLbaX4E"],"12-023":["fXIVqss3pmI"],"13-001":["PIrhiSJcapc"],"13-002":["Mh5oNMDCucQ"],"13-003":["oknc43scnKY"],"13-007":["r-pxOslY-q4"],"13-013":["5yD6Oyyk0n0"],"13-014":["tapvzYj5RWM"],"13-015":["ovpUqhD9KqQ"],"13-026":["KzIOM4JgM7w"],"13-030":["tXFZW_DhdUM"],"13-031":["d0fwT8A7QHs"],"13-034":["zdsfgL3iAto"],"13-038":["iwMnpqJSMAw"],"13-043":["kViOAXjMm74"],"14-001":["4gFDSa32jnk"],"14-003":["ggF6T7150nA"],"14-011":["eXGVzeVhYLM"],"16-068":["LT_aBQatj5s"],"17-021":["gD5Gcoei1sQ"]};
+
+window.openVideo=function(id,ev){
+  if(ev&&ev.preventDefault)ev.preventDefault();
+  if(!id)return false;
+  var yt='https://www.youtube.com/watch?v='+id;
+  var ua=navigator.userAgent||'';
+  var android=/Android/i.test(ua);
+  try{S.lastVideo=id;save()}catch(e){if(window.console&&console.warn)console.warn('saveLastVideo',e)}
+  if(!android){window.open(yt,'_blank','noopener');return false}
+  var fell=false;
+  var fallback=function(){
+    if(fell)return;fell=true;
+    window.open(yt,'_blank','noopener');
+    if(window.showMsg)showMsg('ميت يوب مش مثبت — تقدر تنزّل الفيديو منه');
+  };
+  var t=setTimeout(function(){if(!document.hidden)fallback()},1400);
+  document.addEventListener('visibilitychange',function once(){
+    if(document.hidden){clearTimeout(t);document.removeEventListener('visibilitychange',once)}
+  });
+  try{location.href='intent://watch?v='+id+'#Intent;scheme=vnd.youtube;package=io.yash.meetube;end'}catch(e){
+    if(window.console&&console.warn)console.warn('meetube intent',e);
+    clearTimeout(t);fallback();
+  }
+  return false;
+};
+window.videoHTML=function(v4id){
+  try{
+    var a=(window.MDM_V4_VIDEOS||{})[v4id];
+    if(!a||!a.length)return '';
+    var h='<div class="section-title"><h2>فيديو الدرس</h2><span class="muted">'+a.length+' فيديو</span></div>';
+    h+='<div class="card" style="padding:12px 14px">';
+    for(var i=0;i<a.length;i++){
+      var id=a[i];
+      h+='<div style="display:flex;align-items:center;gap:10px;padding:7px 0'+(i?'':';border-bottom:1px solid var(--line)')+'">'
+        +'<span class="badge org">يوتيوب</span>'
+        +'<span style="flex:1;font-size:13px;color:var(--dim);direction:ltr;text-align:left">'+id+'</span>'
+        +'<button class="btn ghost sm" onclick="openVideo(\''+id+'\',event)">شغّل على ميت يوب</button></div>';
+    }
+    h+='</div>';
+    return h;
+  }catch(e){if(window.console&&console.warn)console.warn('videoHTML',e);return ''}
+};
+
+</script>
+
