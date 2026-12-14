@@ -1,0 +1,942 @@
+{
+ "meta": {
+  "file": "terms.json",
+  "purpose": "قايمة مصطلحات مِضمار: نفس المصطلح بنفس الشرح في كل الأقسام",
+  "built": "2026-12-10",
+  "count": 80,
+  "seeded_from": "term fields في midmar-18-lessons.json + المصطلحات المتكررة في الـ٢٥٧ درس",
+  "rule": "where إجباري: مصطلح بلا أقسام مايتشرحش. auto=true للعبارات التقنية اللي مش كلمة عادية بس؛ الكلمات العادية (التحول · التكرار · المرونة · الشدة · التوافق · المساندة · الحمل · القوة · السرعة · التوازن · الضغط · التغطية · الرجوع) auto=false — بتتشرح بعلامة صريحة في الدرس بس."
+ },
+ "terms": [
+  {
+   "id": "ball-retention",
+   "ar": "الاحتفاظ بالكرة تحت الضغط",
+   "ar_explain": "إن اللاعب يفضل معاه الكورة والخصم قريب منه",
+   "en": "ball retention",
+   "en_say": "بول ريتينشن",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "positioning",
+   "ar": "التمركز قبل الاستلام",
+   "ar_explain": "إنه ياخد مكانه قبل ما الكورة توصله",
+   "en": "positioning",
+   "en_say": "بوزيشينينج",
+   "where": [
+    "prin"
+   ],
+   "auto": false
+  },
+  {
+   "id": "line-breaking-pass",
+   "ar": "التمريرة الكاسرة",
+   "ar_explain": "تمريرة بتعدي خط دفاع الخصم للقدام",
+   "en": "line-breaking pass",
+   "en_say": "لاين بريكينج باس",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "switch-of-play",
+   "ar": "تحويل اللعب",
+   "ar_explain": "نقل الكورة من جنب مزحوم لجنب فاضي",
+   "en": "switch of play",
+   "en_say": "سويتش أوف بلاي",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "shielding-the-ball",
+   "ar": "حماية الكرة",
+   "ar_explain": "تحط جسمك بين الكورة والخصم",
+   "en": "shielding the ball",
+   "en_say": "شيلدينج",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "counter-pressing",
+   "ar": "الضغط العكسي",
+   "ar_explain": "ترجع تجري على الكورة بعد ما تخسرها",
+   "en": "counter-pressing",
+   "en_say": "كاونتر بريسينج",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "counter-attack",
+   "ar": "الهجوم المضاد",
+   "ar_explain": "تهجم بسرعة بعد ما تسترجع الكورة",
+   "en": "counter-attack",
+   "en_say": "كاونتر أتاك",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "negative-transition",
+   "ar": "التحول للدفاع",
+   "ar_explain": "ترجع تتنظم بسرعة بعد ما تخسر الكورة",
+   "en": "negative transition",
+   "en_say": "نيجاتيف ترانزيشن",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "numerical-advantage",
+   "ar": "الزيادة العددية",
+   "ar_explain": "لاعب زيادة عندك في منطقة من الملعب",
+   "en": "numerical advantage",
+   "en_say": "أوفرلود",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "high-pressing",
+   "ar": "الضغط العالي",
+   "ar_explain": "تضغط الخصم قريب من مرماه",
+   "en": "high pressing",
+   "en_say": "هاي بريسينج",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "defensive-cover",
+   "ar": "التغطية الدفاعية",
+   "ar_explain": "تقف ورا زميلك تغطيه لو اتعدى",
+   "en": "defensive cover",
+   "en_say": "كفرينج",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "man-to-man-marking",
+   "ar": "الرقابة الفردية",
+   "ar_explain": "كل مدافع ورا لاعب واحد بعينه",
+   "en": "man-to-man marking",
+   "en_say": "مان تو مان",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "closing-down",
+   "ar": "إغلاق المسافة",
+   "ar_explain": "تقص المسافة بينك وبين حامل الكورة",
+   "en": "closing down",
+   "en_say": "كلوزينج داون",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "compactness",
+   "ar": "التراص",
+   "ar_explain": "الفريق يقرب من بعضه ويسد المسافات",
+   "en": "compactness",
+   "en_say": "كومباكتنيس",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "zonal-defending",
+   "ar": "الدفاع في المنطقة",
+   "ar_explain": "كل مدافع مسؤول عن مساحة مش عن لاعب",
+   "en": "zonal defending",
+   "en_say": "زونال ديفيندينج",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "shot-stopping",
+   "ar": "التصدي",
+   "ar_explain": "الحارس يمنع الكورة تدخل مرماه",
+   "en": "shot stopping",
+   "en_say": "شوت ستوبينج",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "set-piece",
+   "ar": "الكرة الثابتة",
+   "ar_explain": "كورة بتبدأ من وقفة مش من لعب",
+   "en": "set piece",
+   "en_say": "سيت بيس",
+   "where": [
+    "prin",
+    "setpiece"
+   ],
+   "auto": true
+  },
+  {
+   "id": "scanning",
+   "ar": "المسح البصري",
+   "ar_explain": "يبص حواليه قبل ما الكورة توصله",
+   "en": "scanning",
+   "en_say": "سكانينج",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "pressing",
+   "ar": "الضغط",
+   "ar_explain": "تحاول تاخد الكورة من الخصم بالضغط عليه",
+   "en": "pressing",
+   "en_say": "بريسينج",
+   "where": [
+    "prin"
+   ],
+   "auto": false
+  },
+  {
+   "id": "passing",
+   "ar": "التمرير",
+   "ar_explain": "إن اللاعب يبعت الكورة لزميله",
+   "en": "passing",
+   "en_say": "باسينج",
+   "where": [
+    "prin",
+    "build"
+   ],
+   "auto": false
+  },
+  {
+   "id": "first-touch",
+   "ar": "اللمسة الأولى",
+   "ar_explain": "أول لمسة بتظبط الكورة قبل التصرف فيها",
+   "en": "first touch",
+   "en_say": "فيرست تاتش",
+   "where": [
+    "prin",
+    "build"
+   ],
+   "auto": true
+  },
+  {
+   "id": "receiving",
+   "ar": "الاستلام",
+   "ar_explain": "إن اللاعب ياخد الكورة ويتحكم فيها",
+   "en": "receiving",
+   "en_say": "ريسيفينج",
+   "where": [
+    "prin",
+    "build"
+   ],
+   "auto": false
+  },
+  {
+   "id": "penetration",
+   "ar": "الاختراق",
+   "ar_explain": "اللعب في المسافة اللي ورا خط الخصم",
+   "en": "penetration",
+   "en_say": "بينترايشن",
+   "where": [
+    "prin",
+    "build"
+   ],
+   "auto": false
+  },
+  {
+   "id": "support",
+   "ar": "المساندة",
+   "ar_explain": "زميل قريب بيديك خيار تمرير",
+   "en": "support",
+   "en_say": "سابورت",
+   "where": [
+    "prin",
+    "build"
+   ],
+   "auto": false
+  },
+  {
+   "id": "transition",
+   "ar": "التحول",
+   "ar_explain": "لحظة تبديل الكورة بين الفريقين",
+   "en": "transition",
+   "en_say": "ترانزيشن",
+   "where": [
+    "prin"
+   ],
+   "auto": false
+  },
+  {
+   "id": "recovery-run",
+   "ar": "الرجوع للدفاع",
+   "ar_explain": "جري سريع لورا لسد المساحة",
+   "en": "recovery run",
+   "en_say": "ريكافري ران",
+   "where": [
+    "prin"
+   ],
+   "auto": true
+  },
+  {
+   "id": "agility",
+   "ar": "الرشاقة",
+   "ar_explain": "تغيير اتجاه الجسم بسرعة وتحكم",
+   "en": "agility",
+   "en_say": "أجيلتي",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "balance",
+   "ar": "التوازن",
+   "ar_explain": "الثبات والسيطرة على الجسم وقت الحركة",
+   "en": "balance",
+   "en_say": "بالانس",
+   "where": [
+    "biomech",
+    "strength"
+   ],
+   "auto": false
+  },
+  {
+   "id": "coordination",
+   "ar": "التوافق",
+   "ar_explain": "تشغيل أجزاء الجسم مع بعض في حركة واحدة",
+   "en": "coordination",
+   "en_say": "كوردينيشن",
+   "where": [
+    "strength",
+    "biomech"
+   ],
+   "auto": false
+  },
+  {
+   "id": "flexibility",
+   "ar": "المرونة",
+   "ar_explain": "مدى الحركة اللي المفصل بيوصلها",
+   "en": "flexibility",
+   "en_say": "فليكسيبيليتي",
+   "where": [
+    "strength",
+    "injury"
+   ],
+   "auto": false
+  },
+  {
+   "id": "range-of-motion",
+   "ar": "المدى الحركي",
+   "ar_explain": "أقصى مسافة يقدر المفصل يتحرك فيها",
+   "en": "range of motion",
+   "en_say": "رينج أوف موشن",
+   "where": [
+    "anatomy",
+    "biomech",
+    "injury"
+   ],
+   "auto": true
+  },
+  {
+   "id": "warm-up",
+   "ar": "الإحماء",
+   "ar_explain": "تجهيز الجسم قبل الحمل الأساسي",
+   "en": "warm up",
+   "en_say": "وورم أب",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "cool-down",
+   "ar": "التبريد",
+   "ar_explain": "تهدئة الجسم بالتدريج بعد الحمل",
+   "en": "cool down",
+   "en_say": "كول داون",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "load",
+   "ar": "الحمل",
+   "ar_explain": "مجموع الشغل اللي بيتعمل على اللاعب",
+   "en": "training load",
+   "en_say": "لود",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "weekly-load",
+   "ar": "الحمل الأسبوعي",
+   "ar_explain": "مجموع الحمل في الأسبوع كله",
+   "en": "weekly load",
+   "en_say": "ويكلي لود",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "acute-load",
+   "ar": "الحمل الحاد",
+   "ar_explain": "مجموع الحمل في آخر سبعة أيام",
+   "en": "acute load",
+   "en_say": "أكيوت لود",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "chronic-load",
+   "ar": "الحمل المزمن",
+   "ar_explain": "متوسط الحمل على تلات لست أسابيع",
+   "en": "chronic load",
+   "en_say": "كرونيك لود",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "rpe",
+   "ar": "الجهد المدرك",
+   "ar_explain": "تقييم اللاعب لتعب الحصة من عشرة",
+   "en": "rating of perceived exertion",
+   "en_say": "آر بي إي",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "srpe",
+   "ar": "حمل الجلسة",
+   "ar_explain": "الجهد المدرك مضروب في مدة الحصة",
+   "en": "session load",
+   "en_say": "إس آر بي إي",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "intensity",
+   "ar": "الشدة",
+   "ar_explain": "قد إيه الحمل تقيل في التمرين",
+   "en": "intensity",
+   "en_say": "إنتنسيتي",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "volume",
+   "ar": "الحجم",
+   "ar_explain": "كام شغل كلي بالتكرارات والمسافة والوقت",
+   "en": "volume",
+   "en_say": "فوليوم",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "repetitions",
+   "ar": "التكرار",
+   "ar_explain": "عدد المرات اللي بتعمل فيها الحركة",
+   "en": "repetitions",
+   "en_say": "ريبوتيشنس",
+   "where": [
+    "strength"
+   ],
+   "auto": false
+  },
+  {
+   "id": "sets",
+   "ar": "المجموعات",
+   "ar_explain": "عدد التكرارات اللي بتتعمل ورا بعض",
+   "en": "sets",
+   "en_say": "سيتس",
+   "where": [
+    "strength"
+   ],
+   "auto": false
+  },
+  {
+   "id": "rest-interval",
+   "ar": "فترة الراحة",
+   "ar_explain": "الوقت اللي بترتاح فيه بين المجموعات",
+   "en": "rest interval",
+   "en_say": "ريست إنترفال",
+   "where": [
+    "strength"
+   ],
+   "auto": false
+  },
+  {
+   "id": "adaptation",
+   "ar": "التكيف",
+   "ar_explain": "تغيّر الجسم للأفضل مع التكرار",
+   "en": "adaptation",
+   "en_say": "أدابتايشن",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "progressive-overload",
+   "ar": "الحمل التدريجي",
+   "ar_explain": "تزويد الحمل شوية مع الوقت",
+   "en": "progressive overload",
+   "en_say": "بروجريسيف أوفرلود",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "recovery",
+   "ar": "الاستشفاء",
+   "ar_explain": "الوقت والوسايل اللي بترجع بيها الجاهزية",
+   "en": "recovery",
+   "en_say": "ريكافري",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "max-speed",
+   "ar": "السرعة القصوى",
+   "ar_explain": "أسرع جري ممكن في مسافة قصيرة",
+   "en": "maximal speed",
+   "en_say": "ماكس سبيد",
+   "where": [
+    "strength",
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "max-strength",
+   "ar": "القوة القصوى",
+   "ar_explain": "أقصى قوة ممكن تولدها العضلة",
+   "en": "maximal strength",
+   "en_say": "ماكس سترينث",
+   "where": [
+    "strength"
+   ],
+   "auto": true
+  },
+  {
+   "id": "power",
+   "ar": "القدرة العضلية",
+   "ar_explain": "قوة سريعة في وقت قصير",
+   "en": "power",
+   "en_say": "باور",
+   "where": [
+    "strength",
+    "biomech"
+   ],
+   "auto": false
+  },
+  {
+   "id": "plyometrics",
+   "ar": "الوثب المتصل",
+   "ar_explain": "قفزات متتالية بتستغل مرونة العضلة",
+   "en": "plyometrics",
+   "en_say": "بلايومتريكس",
+   "where": [
+    "strength"
+   ],
+   "auto": true
+  },
+  {
+   "id": "muscle-fiber",
+   "ar": "الألياف العضلية",
+   "ar_explain": "خلايا العضلة الطويلة اللي بتنقبض",
+   "en": "muscle fiber",
+   "en_say": "ماسل فايبر",
+   "where": [
+    "anatomy",
+    "phys",
+    "biomech",
+    "strength"
+   ],
+   "auto": true
+  },
+  {
+   "id": "mitochondria",
+   "ar": "الميتوكوندريا",
+   "ar_explain": "مصنع الطاقة الرئيسي جوه خلية العضلة",
+   "en": "mitochondria",
+   "en_say": "مايتوكوندريا",
+   "where": [
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "metabolism",
+   "ar": "الأيض",
+   "ar_explain": "كل التفاعلات اللي بتحول الغذاء لطاقة",
+   "en": "metabolism",
+   "en_say": "ميتابوليزم",
+   "where": [
+    "phys",
+    "nutrition"
+   ],
+   "auto": false
+  },
+  {
+   "id": "atp",
+   "ar": "الطاقة السريعة",
+   "ar_explain": "جزيء الطاقة اللي العضلة بتستخدمه",
+   "en": "ATP",
+   "en_say": "إيه تي بي",
+   "where": [
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "vo-two-max",
+   "ar": "أقصى استهلاك أكسجين",
+   "ar_explain": "أقصى أكسجين الجسم بيستخدمه في الجهد",
+   "en": "maximal oxygen uptake",
+   "en_say": "في أو تو ماكس",
+   "where": [
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "lactate",
+   "ar": "اللاكتات",
+   "ar_explain": "ناتج بيتكون في الجهد العالي ويستخدم كوقود",
+   "en": "lactate",
+   "en_say": "لاكتات",
+   "where": [
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "anaerobic-threshold",
+   "ar": "العتبة اللاهوائية",
+   "ar_explain": "شدة بيتحول عندها الجسم للطاقة بدون أكسجين",
+   "en": "anaerobic threshold",
+   "en_say": "أنيروبيك ثريشهولد",
+   "where": [
+    "phys"
+   ],
+   "auto": true
+  },
+  {
+   "id": "carbohydrates",
+   "ar": "الكربوهيدرات",
+   "ar_explain": "المصدر الرئيسي والسريع لطاقة اللاعب",
+   "en": "carbohydrates",
+   "en_say": "كاربوهيدريتس",
+   "where": [
+    "nutrition"
+   ],
+   "auto": true
+  },
+  {
+   "id": "protein",
+   "ar": "البروتين",
+   "ar_explain": "بنيان العضلة والأنسجة وإصلاحها بعد الحمل",
+   "en": "protein",
+   "en_say": "بروتين",
+   "where": [
+    "nutrition"
+   ],
+   "auto": true,
+   "not_lessons": [
+    "l17"
+   ]
+  },
+  {
+   "id": "fat",
+   "ar": "الدهون",
+   "ar_explain": "مخزن الطاقة الأكبر وأغشية الخلايا",
+   "en": "fat",
+   "en_say": "فات",
+   "where": [
+    "nutrition"
+   ],
+   "auto": false
+  },
+  {
+   "id": "hydration",
+   "ar": "الترطيب",
+   "ar_explain": "تعويض الماء والصوديوم اللي بيتفقد بالعرق",
+   "en": "hydration",
+   "en_say": "هايدريشن",
+   "where": [
+    "nutrition",
+    "phys"
+   ],
+   "auto": false
+  },
+  {
+   "id": "calories",
+   "ar": "السعرات",
+   "ar_explain": "وحدة قياس الطاقة اللي في الأكل",
+   "en": "calories",
+   "en_say": "كالوريز",
+   "where": [
+    "nutrition"
+   ],
+   "auto": false
+  },
+  {
+   "id": "creatine",
+   "ar": "الكرياتين",
+   "ar_explain": "مكمل بيساعد إعادة توليد الطاقة السريعة",
+   "en": "creatine",
+   "en_say": "كرياتين",
+   "where": [
+    "nutrition"
+   ],
+   "auto": true
+  },
+  {
+   "id": "anatomical-position",
+   "ar": "الوضع التشريحي",
+   "ar_explain": "وضع مرجعي ثابت لوصف مكان الجسم",
+   "en": "anatomical position",
+   "en_say": "أناتوميكال بوزيشن",
+   "where": [
+    "anatomy",
+    "biomech",
+    "injury"
+   ],
+   "auto": true
+  },
+  {
+   "id": "sagittal-plane",
+   "ar": "المستوى السهمي",
+   "ar_explain": "مستوى بيقسم الجسم يمين وشمال",
+   "en": "sagittal plane",
+   "en_say": "ساجيتال بلين",
+   "where": [
+    "anatomy",
+    "biomech"
+   ],
+   "auto": true
+  },
+  {
+   "id": "frontal-plane",
+   "ar": "المستوى الإكليلي",
+   "ar_explain": "مستوى بيقسم الجسم قدام وورا",
+   "en": "frontal plane",
+   "en_say": "فرونتال بلين",
+   "where": [
+    "anatomy",
+    "biomech"
+   ],
+   "auto": true
+  },
+  {
+   "id": "transverse-plane",
+   "ar": "المستوى المستعرض",
+   "ar_explain": "مستوى بيقسم الجسم فوق وتحت",
+   "en": "transverse plane",
+   "en_say": "ترانزفيرس بلين",
+   "where": [
+    "anatomy",
+    "biomech"
+   ],
+   "auto": true
+  },
+  {
+   "id": "tendon",
+   "ar": "الوتر",
+   "ar_explain": "نسيج قوي بيربط العضلة بالعظم",
+   "en": "tendon",
+   "en_say": "تندون",
+   "where": [
+    "anatomy",
+    "injury"
+   ],
+   "auto": false
+  },
+  {
+   "id": "ligament",
+   "ar": "الرباط",
+   "ar_explain": "نسيج قوي بيربط عظم بعظم تاني",
+   "en": "ligament",
+   "en_say": "ليجامنت",
+   "where": [
+    "anatomy",
+    "injury"
+   ],
+   "auto": false
+  },
+  {
+   "id": "cartilage",
+   "ar": "الغضروف",
+   "ar_explain": "نسيج ناعم بيحمي أطراف العظام",
+   "en": "cartilage",
+   "en_say": "كارتيلج",
+   "where": [
+    "anatomy",
+    "injury"
+   ],
+   "auto": false
+  },
+  {
+   "id": "sprain",
+   "ar": "الالتواء",
+   "ar_explain": "تمزق بسيط في الرباط من حركة زيادة",
+   "en": "sprain",
+   "en_say": "سبريان",
+   "where": [
+    "injury"
+   ],
+   "auto": false
+  },
+  {
+   "id": "muscle-strain",
+   "ar": "الشد العضلي",
+   "ar_explain": "تمزق صغير في ألياف العضلة",
+   "en": "muscle strain",
+   "en_say": "ماسل سترين",
+   "where": [
+    "injury",
+    "anatomy"
+   ],
+   "auto": true
+  },
+  {
+   "id": "acl",
+   "ar": "الرباط الصليبي",
+   "ar_explain": "رباط جوه الركبة بيمنع الحركة الأمامية",
+   "en": "anterior cruciate ligament",
+   "en_say": "إيه سي إل",
+   "where": [
+    "injury",
+    "anatomy"
+   ],
+   "auto": true
+  },
+  {
+   "id": "overuse-injury",
+   "ar": "الإفراط في الاستخدام",
+   "ar_explain": "إصابة من تكرار الحركة من غير راحة",
+   "en": "overuse injury",
+   "en_say": "أوفريوز",
+   "where": [
+    "injury",
+    "biomech"
+   ],
+   "auto": true
+  },
+  {
+   "id": "injury-prevention",
+   "ar": "الوقاية",
+   "ar_explain": "شغل بيقلل احتمال الإصابة قبل ما تحصل",
+   "en": "injury prevention",
+   "en_say": "بريفنشن",
+   "where": [
+    "injury",
+    "strength"
+   ],
+   "auto": false
+  },
+  {
+   "id": "rehabilitation",
+   "ar": "التأهيل",
+   "ar_explain": "برنامج رجوع اللاعب للجاهزية بعد إصابة",
+   "en": "rehabilitation",
+   "en_say": "ريهاب",
+   "where": [
+    "injury"
+   ],
+   "auto": false
+  },
+  {
+   "id": "growth-spurt",
+   "ar": "طفرة النمو",
+   "ar_explain": "فترة زيادة الطول بسرعة في البلوغ",
+   "en": "growth spurt",
+   "en_say": "جروث سبورت",
+   "where": [
+    "injury",
+    "strength"
+   ],
+   "auto": true
+  },
+  {
+   "id": "maturation",
+   "ar": "النمو والبلوغ",
+   "ar_explain": "اكتمال تغيرات الجسم مع السن",
+   "en": "maturation",
+   "en_say": "ماتيوريشن",
+   "where": [
+    "injury",
+    "strength"
+   ],
+   "auto": true
+  },
+  {
+   "id": "sleep",
+   "ar": "النوم",
+   "ar_explain": "وقت الاسترجاع الأساسي للجسم والدماغ",
+   "en": "sleep",
+   "en_say": "سليب",
+   "where": [
+    "nutrition",
+    "phys"
+   ],
+   "auto": false
+  }
+ ]
+}

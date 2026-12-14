@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2E7D3"><title>تعلّم الكشف — كشف المواهب برو</title>
+<style>
+:root{--bg:#F2E7D3;--card:#FBF4E6;--line:#D2C3A6;--ink:#231F1C;--mut:#6B5F52;--acc:#B4181F;--acc2:#96480A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.9}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:5}
+header a{color:var(--acc);text-decoration:none;font-weight:700;font-size:14px}
+header b{font-size:16px;color:var(--acc)}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h2{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--mut);font-size:14px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 10px;cursor:pointer}
+.row .t{font-weight:800;font-size:16px;margin:0 0 4px;color:var(--ink)}
+.row .s{color:var(--mut);font-size:13px}
+h3{margin:18px 0 8px;font-size:15px;color:var(--acc)}
+ul{margin:0 0 10px;padding-inline-start:20px}
+li{margin:0 0 6px;font-size:14.5px}
+.blk{margin:0 0 14px}
+.blk .h{font-weight:800;color:var(--acc);margin:0 0 4px}
+.src{color:var(--mut);font-size:12px;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px;text-align:right;vertical-align:top}
+th{background:#F3E9D7;color:var(--acc)}
+</style>
+
+</head><body>
+<header><a href="index.html">› رجوع</a><b>تعلّم الكشف</b></header>
+<main id="v"></main>
+<script src="edu.js"></script>
+<script>
+var D=window.TS_EDU||{sections:[]};
+var v=document.getElementById('v');
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function list(a){return '<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+function blk(h,b){return '<div class="blk"><div class="h">'+esc(h)+'</div><div>'+esc(b)+'</div></div>'}
+function home(){
+  var h='';
+  D.sections.forEach(function(s){
+    h+='<div class="card"><h2>'+esc(s.title)+'</h2><p>'+esc(s.intro||'')+'</p></div>';
+    s.items.forEach(function(it,i){
+      h+='<div class="row" data-s="'+s.id+'" data-i="'+i+'"><div class="t">'+esc(it.title)+'</div><div class="s">'+esc(it.matters?it.matters[0]:(it.fields?it.fields[0]:(it.skills?it.skills[0]:(it.steps?it.steps[0]:''))))+'…</div></div>';
+    });
+  });
+  h+='<p class="src">المصدر: صياغة داخل مِضمار لمبادئ الكشف والتقييم المتعارف عليها في كرة القدم. المواقف والأمثلة توضيحية.</p>';
+  v.innerHTML=h;
+}
+function detail(sid,idx){
+  var s=D.sections.filter(function(x){return x.id===sid})[0];
+  if(!s){home();return}
+  var it=s.items[+idx]; if(!it){home();return}
+  var h='<div class="card"><div class="s" style="color:var(--acc);font-weight:800;font-size:13px">'+esc(s.title)+'</div><h2>'+esc(it.title)+'</h2></div>';
+  if(it.matters&&it.matters.length) h+='<div class="blk"><div class="h">اللي يهم فعلًا</div></div>'+list(it.matters);
+  if(it.notMatters&&it.notMatters.length) h+='<div class="blk"><div class="h">اللي مش مهم (ومحدش يقيسه)</div></div>'+list(it.notMatters);
+  if(it.warnings&&it.warnings.length) h+='<div class="blk"><div class="h">إشارات إنذار مبكر</div></div>'+list(it.warnings);
+  if(it.fields) h+='<div class="blk"><div class="h">حقول التقرير</div></div>'+list(it.fields);
+  if(it.rules) h+='<div class="blk"><div class="h">قواعد الكتابة</div></div>'+list(it.rules);
+  if(it.examples){
+    h+='<div class="blk"><div class="h">حكم مقابل وصف</div></div><table><tr><th>حكم</th><th>وصف</th></tr>';
+    it.examples.slice(1).forEach(function(r){h+='<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'});
+    h+='</table>';
+  }
+  if(it.why) h+=blk('ليه الفرق مهم', it.why);
+  if(it.items) h+='<div class="blk"><div class="h">أنواع التحيز وإزاي تتجنبها</div></div>'+list(it.items);
+  if(it.text) h+='<div class="blk"><div class="h">نموذج تقرير</div><div style="white-space:pre-line;font-size:14px">'+esc(it.text)+'</div></div>';
+  if(it.skills) h+='<div class="blk"><div class="h">المهارات الأساسية</div></div>'+list(it.skills);
+  if(it.metrics) h+='<div class="blk"><div class="h">مؤشرات تتقاس</div></div>'+list(it.metrics);
+  if(it.steps) h+='<div class="blk"><div class="h">خطوات الخطة</div></div>'+list(it.steps);
+  if(it.whatChanges) h+='<div class="blk"><div class="h">إيه اللي بيتغيّر فعلًا</div></div>'+list(it.whatChanges);
+  if(it.whatNotToDo) h+='<div class="blk"><div class="h">حاجات ممنوعة في المتابعة</div></div>'+list(it.whatNotToDo);
+  h+='<p class="src">المصدر: صياغة داخل مِضمار لمبادئ الكشف والتقييم المتعارف عليها في كرة القدم. المواقف والأمثلة توضيحية.</p>';
+  v.innerHTML=h;
+  window.scrollTo(0,0);
+}
+function route(){
+  var h=location.hash||'';
+  var m=h.match(/^#\/i\/([a-z]+)\/(\d+)/);
+  if(m) detail(m[1],m[2]); else home();
+}
+v.addEventListener('click',function(e){
+  var r=e.target.closest('.row'); if(!r)return;
+  location.hash='#/i/'+r.dataset.s+'/'+r.dataset.i;
+});
+window.addEventListener('hashchange',route);
+route();
+</script></body></html>

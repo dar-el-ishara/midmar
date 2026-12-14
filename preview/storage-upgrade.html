@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>مِضمار</title><script>
+(async function () {
+  try {
+    var storage = Object.create(null);
+    for (var i=0; i<localStorage.length; i++) {
+      var key=localStorage.key(i); storage[key]=localStorage.getItem(key);
+    }
+    var players = [];
+    if (window.indexedDB && typeof indexedDB.databases === 'function') {
+      var databases = await indexedDB.databases();
+      var existing = databases.find(function(d){return d.name === 'midmar_players';});
+      if (existing) players = await new Promise(function(resolve,reject){
+        var q = indexedDB.open('midmar_players');
+        q.onerror = function(){reject(q.error);};
+        q.onsuccess = function(){
+          var db=q.result;
+          if (!db.objectStoreNames.contains('players')) { db.close(); resolve([]); return; }
+          var t=db.transaction('players','readonly'), list=t.objectStore('players').getAll();
+          t.oncomplete=function(){db.close(); resolve(list.result);};
+          t.onerror=function(){db.close(); reject(t.error);};
+        };
+      });
+    }
+    MidmarOriginExport.save(JSON.stringify({storage:storage,players:players}));
+  } catch (e) { MidmarOriginExport.failed(); }
+})();
+</script>
