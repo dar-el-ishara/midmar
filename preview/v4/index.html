@@ -913,7 +913,7 @@ window.ensureBody=function(sec,cb){
   if(window.MDM_SEC_LOADING[sec]){window.MDM_SEC_LOADING[sec].push(cb);return false}
   window.MDM_SEC_LOADING[sec]=[cb];
   var s=document.createElement('script');
-  s.src='text-'+sec+'.js';
+  s.src='text-'+sec+'.js?v=842';
   s.async=true;
   s.onload=function(){window.MDM_SEC_LOADED[sec]=1;var q=window.MDM_SEC_LOADING[sec]||[];delete window.MDM_SEC_LOADING[sec];q.forEach(function(f){try{f(true)}catch(e){if(window.console&&console.warn)console.warn('secCb',e)}})};
   s.onerror=function(e){if(window.console&&console.warn)console.warn('text-'+sec+'.js failed',e);var q=window.MDM_SEC_LOADING[sec]||[];delete window.MDM_SEC_LOADING[sec];q.forEach(function(f){try{f(false)}catch(err){}})};
