@@ -963,6 +963,8 @@ DATA.library.forEach(b=>BBYID[b.id]=b);
 DATA.sections.forEach(s=>SEC[s.id]=s);
 
 const ST=ORD.st, GRP=ORD.grp, GNAME=ORD.gname||{};
+/* hide placeholder lessons that have no body text anywhere (seed placeholders) */
+ORD.order=ORD.order.filter(function(id){var l=LBYID[id];return !!l && !(l.seed && !((l.b&&l.b.length)||0))});
 const ORDIDX={}; ORD.order.forEach((id,i)=>ORDIDX[id]=i);
 const isReal=l=>!l.seed;
 const REALN=ORD.order.filter(function(id){return !!LBYID[id]}).length;
