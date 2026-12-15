@@ -254,9 +254,9 @@
     var refs = '<line x1="' + PL + '" y1="' + y08 + '" x2="' + (CW - PR) + '" y2="' + y08 + '" stroke="#178A4C" stroke-dasharray="3 3" opacity=".7"/>' +
       '<line x1="' + PL + '" y1="' + y13 + '" x2="' + (CW - PR) + '" y2="' + y13 + '" stroke="#178A4C" stroke-dasharray="3 3" opacity=".7"/>' +
       '<line x1="' + PL + '" y1="' + y15 + '" x2="' + (CW - PR) + '" y2="' + y15 + '" stroke="#C0392B" stroke-dasharray="4 3" opacity=".8"/>' +
-      '<text x="' + (PL - 4) + '" y="' + (y15 + 3) + '" font-size="9" fill="#C0392B" text-anchor="end" direction="ltr">١.٥</text>' +
-      '<text x="' + (PL - 4) + '" y="' + (y13 + 3) + '" font-size="9" fill="#178A4C" text-anchor="end" direction="ltr">١.٣</text>' +
-      '<text x="' + (PL - 4) + '" y="' + (y08 + 3) + '" font-size="9" fill="#178A4C" text-anchor="end" direction="ltr">٠.٨</text>';
+      '<text x="' + (PL - 4) + '" y="' + (y15 + 3) + '" font-size="9" fill="#C0392B" text-anchor="end" direction="ltr">١٫٥</text>' +
+      '<text x="' + (PL - 4) + '" y="' + (y13 + 3) + '" font-size="9" fill="#178A4C" text-anchor="end" direction="ltr">١٫٣</text>' +
+      '<text x="' + (PL - 4) + '" y="' + (y08 + 3) + '" font-size="9" fill="#178A4C" text-anchor="end" direction="ltr">٠٫٨</text>';
     var segs = [], cur = [];
     rows.forEach(function (r, i) {
       if (r.ratio == null) { if (cur.length > 1) segs.push(cur.join(' ')); cur = []; return; }
@@ -416,7 +416,9 @@
       '<div class="lax-kpi"><b>' + nf(after.acute) + '</b><span>الأسبوع بعد الإضافة (كان ' + nf(before.acute) + ')</span></div>' +
       '<div class="lax-kpi"><b>' + (after.ratio == null ? '—' : dec(after.ratio, 2)) + '</b><span>النسبة بعد الإضافة</span></div>' +
       '<div class="lax-kpi"><b style="font-size:13px;padding-top:4px">' + bandShort(after.ratio) + '</b><span>' + (after.ratio == null ? 'محتاج بيانات أكتر' : 'حالة الحمل بعد الإضافة') + '</span></div>' +
-      '</div>' + warn + '<p class="hint" style="margin-top:6px">الحساب: ' + ar(min) + ' دقيقة × جهد ' + ar(rpe) + ' = ' + nf(L) + ' وحدة.</p>';
+      '</div>' + warn +
+      '<p class="hint dg" style="margin-top:6px">الحساب: ' + ar(min) + ' دقيقة × جهد ' + ar(rpe) + ' = ' + nf(L) + ' وحدة.' +
+      (after.ratio == null ? '' : ' · النسبة: ' + nf(after.acute) + ' ÷ ' + nf(after.chronic) + ' = ' + dec(after.ratio, 2) + ' (المزمن اتغيّر من ' + nf(before.chronic) + ' لـ ' + nf(after.chronic) + ' لأن الحصة بتدخل حساب الشهر كمان)') + '</p>';
     if (window.arabize) try { arabize(el); } catch (e) { }
   }
 
