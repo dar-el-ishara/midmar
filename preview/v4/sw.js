@@ -1,5 +1,5 @@
 /* مِضمار v4 — أوفلاين: كاش أولاً مع تحديث في الخلفية */
-const CACHE = 'midmar-v4-3';
+const CACHE = 'midmar-v4-5';
 const SCOPE = '/midmar/preview/';
 const SHELL = ['./', './index.html', './blueprint.js', './drill-details.js'];
 

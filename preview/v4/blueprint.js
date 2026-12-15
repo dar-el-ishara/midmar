@@ -2,7 +2,7 @@
 const BP_SPEC=[['football','كرة القدم'],['science','علوم الرياضة'],['anatomy','التشريح'],['physio','الفسيولوجيا'],['movement','علم الحركة والميكانيكا الحيوية'],['fitness','الإعداد البدني'],['injury','الإصابات والتأهيل'],['training','التدريب الرياضي'],['analysis','التحليل والأداء'],['coaching','تعليم المدربين'],['academy','إدارة الأكاديميات'],['other','الألعاب الرياضية الأخرى']];
 const BP_SPEC_NAME=Object.fromEntries(BP_SPEC), BP_TYPE={lesson:'درس',drill:'تمرين',book:'مرجع'};
 const BP_SECTIONS={anatomy:'anatomy',physio:'physio',biomech:'movement',motor:'movement',training:'training',fitness:'fitness',injury:'injury',nutrition:'science',measure:'analysis',football:'football',psych:'science',manage:'academy',socio:'science',growth:'science',centers:'football'};
-const BP_GOAL={A1:'الاستحواذ والخروج من الضغط',A2:'البناء من الخلف واللعب للأمام',A3:'التمرير والاستلام',A4:'المهارة الفردية والمراوغة',A5:'الإنهاء والتسجيل',A6:'العرضيات والإنهاء من العرضية',A7:'الكرات الثابتة',T1:'الهجمة المرتدة والتحول للهجوم',T2:'الضغط الفوري بعد فقدان الكرة',T3:'التحول للدفاع والرجوع',T4:'الاستفادة من الزيادة العددية في التحول',D1:'الضغط العالي',D2:'الدفاع المنظم والتمركز',D3:'دفاع ١ ضد ١ وإغلاق المسافة',D4:'حراسة المرمى',F1:'السرعة',F2:'التحمل',F3:'قوة ورشاقة'};
+const BP_GOAL={A1:'الاستحواذ والخروج من الضغط',A2:'البناء من الخلف واللعب للأمام',A3:'التمرير والاستلام',A4:'المهارة الفردية والمراوغة',A5:'الإنهاء والتسجيل',A6:'العرضيات والإنهاء من العرضية',A7:'الكرات الثابتة',A8:'اللعب بين الخطوط',A9:'الضربات الرأسية',T1:'الهجمة المرتدة والتحول للهجوم',T2:'الضغط الفوري بعد فقدان الكرة',T3:'التحول للدفاع والرجوع',T4:'الاستفادة من الزيادة العددية في التحول',D1:'الضغط العالي',D2:'الدفاع المنظم والتمركز',D3:'دفاع ١ ضد ١ وإغلاق المسافة',D4:'حراسة المرمى',F1:'السرعة',F2:'التحمل',F3:'قوة ورشاقة',F4:'التحمل العضلي'};
 const BP_DRILL_LEVEL={1:'مبتدئ',2:'متوسط',3:'متقدم'};
 const BP_LESSON_LEVEL={0:'مبتدئ',1:'مبتدئ',2:'متوسط',3:'متقدم',4:'متقدم'};
 const BP_AGES={y1:[5,8,'٥–٨ سنين'],y2:[9,11,'٩–١١ سنة'],y3:[12,16,'١٢–١٦ سنة'],y4:[17,99,'١٧ سنة فأكبر']};
@@ -34,8 +34,9 @@ function bpBuild(){
   });
   DATA.drills.forEach(d=>{
     const x=bpDetail(d.id);
-    const fit=/^F[123]$/.test(x.goalId||'') || ['سرعة','تحمل','قوة ورشاقة','مرونة وإطالة','رشاقة','التقييمات'].includes(d.topic);
-    push('drill',d.id,d.n,fit?'fitness':'football',d.topic||'',{en:d.name_en,ageMin:x.ageMin,ageMax:x.ageMax,level:BP_DRILL_LEVEL[x.difficulty],goalId:x.goalId,goal:d.goal,subtitle:d.topic});
+    const gid=d.goalFacet||x.goalId;
+    const fit=/^F[1-4]$/.test(gid||'') || ['سرعة','تحمل','قوة ورشاقة','مرونة وإطالة','رشاقة','التقييمات'].includes(d.topic);
+    push('drill',d.id,d.n,fit?'fitness':'football',d.topic||'',{en:d.name_en,ageMin:x.ageMin,ageMax:x.ageMax,level:BP_DRILL_LEVEL[x.difficulty],goalId:gid,goal:d.goal,subtitle:d.topic});
   });
   DATA.library.forEach(b=>push('book',b.id,b.t,b.s==='manage'?'science':BP_SECTIONS[b.s]||'',(SEC[b.s]||{}).name||'',{subtitle:b.au,en:b.en,goal:b.desc}));
   bpItems=out;return out;
@@ -101,5 +102,25 @@ function bpDrill(did){
  if(x.steps&&x.steps.length)h+='<h2>خطوات التنفيذ</h2><ol class="card bp-steps">'+x.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
  if(x.safety&&x.safety.length)h+='<h2>عوامل الأمان</h2><div class="card">'+bpLines(x.safety)+'</div>';
  if(x.source)h+='<h2>المصدر</h2><div class="card">'+srcCitation(x.source.replace(/[٠-٩]/g,n=>String(n.charCodeAt(0)-1632)))+(x.sourceURL?'<a href="'+esc(x.sourceURL)+'" rel="noopener noreferrer" target="_blank">رابط المصدر</a>':'')+'</div>';
+ h+=bpDrillLessons(d);
  return h;
+}
+
+let BP_LESSON_DRILLS=null;
+function bpDrillRelationRow(path,title,detail){return '<a class="row" href="'+path+'"><span class="n"><span class="t">'+esc(title)+'</span>'+(detail?'<span class="s">'+esc(detail)+'</span>':'')+'</span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}
+function bpDrillLessons(d){
+ if(!Array.isArray(d.lessons))return '';
+ const active=d.lessons.filter(id=>LBYID[id]&&isReal(LBYID[id]));
+ if(!active.length)return d.unlinkedReason?'<section class="card"><h2>الدروس المرتبطة</h2><p>'+esc(d.unlinkedReason)+'</p></section>':'';
+ return '<section><h2><svg class="ico"><use href="#i-book"/></svg>الدروس المرتبطة</h2>'+active.map(id=>bpDrillRelationRow('#/lesson/'+esc(id),LBYID[id].t,(SEC[LBYID[id].s]||{}).name||'')).join('')+'</section>';
+}
+function bpLessonDrills(lid){
+ if(!BP_LESSON_DRILLS){
+  BP_LESSON_DRILLS=Object.create(null);
+  for(const d of DATA.drills)for(const id of d.lessons||[]){(BP_LESSON_DRILLS[id]||(BP_LESSON_DRILLS[id]=[])).push(d);}
+ }
+ const list=BP_LESSON_DRILLS[lid]||[];if(!list.length)return '';
+ const row=d=>bpDrillRelationRow('#/drill/'+esc(d.id),d.n,d.topic);
+ const more=list.length>5?'<details class="card"><summary>باقي التمارين ('+arN(list.length-5)+')</summary>'+list.slice(5).map(row).join('')+'</details>':'';
+ return '<section class="bp-linked-drills"><h2><svg class="ico"><use href="#i-ball"/></svg>تمارين بتدرّب ده</h2>'+list.slice(0,5).map(row).join('')+more+'</section>';
 }
