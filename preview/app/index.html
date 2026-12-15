@@ -2520,18 +2520,18 @@ function mediaCounts(){return {imgs:(typeof IMGALL!=='undefined'?IMGALL.length:0
 function mSyncCounts(){
   try{
     const c=mediaCounts();
-    const a=document.getElementById('mcnt'); if(a)a.textContent=c.imgs+' صورة و '+c.vids+' فيديو';
-    const b=document.getElementById('mcntImg'); if(b)b.textContent=c.imgs;
-    const d=document.getElementById('mcntVid'); if(d)d.textContent=c.vids;
-    const e=document.getElementById('hcnt'); if(e)e.textContent=c.imgs+' صورة · '+c.vids+' فيديو';
+    const a=document.getElementById('mcnt'); if(a)a.textContent=arNum(c.imgs)+' صورة و '+arNum(c.vids)+' فيديو';
+    const b=document.getElementById('mcntImg'); if(b)b.textContent=arNum(c.imgs);
+    const d=document.getElementById('mcntVid'); if(d)d.textContent=arNum(c.vids);
+    const e=document.getElementById('hcnt'); if(e)e.textContent=arNum(c.imgs)+' صورة · '+arNum(c.vids)+' فيديو';
   }catch(_){}
 }
 function vMedia(){
   const mc=mediaCounts();
   let h='<button class="backbtn" onclick="go(\'#/home\')"><svg class="ico sm"><use href="#i-chev"/></svg>الرئيسية</button>';
   h+='<h1>مكتبة الوسائط</h1>';
-  h+='<p class="mut"><span id="mcnt">'+mc.imgs+' صورة و '+mc.vids+' فيديو</span>، مربوطة بدروسها. دوس على أي صورة تكبر.</p>';
-  h+='<div class="mtabs"><button class="chipv'+(MTAB==='img'?' on':'')+'" onclick="mTab(\'img\',this)">صور <span id="mcntImg">'+mc.imgs+'</span></button><button class="chipv'+(MTAB==='vid'?' on':'')+'" onclick="mTab(\'vid\',this)">فيديوهات <span id="mcntVid">'+mc.vids+'</span></button></div>';
+  h+='<p class="mut"><span id="mcnt">'+arNum(mc.imgs)+' صورة و '+arNum(mc.vids)+' فيديو</span>، مربوطة بدروسها. دوس على أي صورة تكبر.</p>';
+  h+='<div class="mtabs"><button class="chipv'+(MTAB==='img'?' on':'')+'" onclick="mTab(\'img\',this)">صور <span id="mcntImg">'+arNum(mc.imgs)+'</span></button><button class="chipv'+(MTAB==='vid'?' on':'')+'" onclick="mTab(\'vid\',this)">فيديوهات <span id="mcntVid">'+arNum(mc.vids)+'</span></button></div>';
   h+='<input type="search" placeholder="ابحث باسم الدرس أو الموضوع…" oninput="mSearch(this.value)">';
   h+='<div id="mlist"></div>';
   return h;
@@ -3462,7 +3462,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
   h+='<a class="card glass" href="#/visual" style="display:block;margin-top:16px;border-color:rgba(255,122,24,.35)"><div style="display:flex;align-items:center;gap:10px"><svg class="ico" style="color:var(--org)"><use href="#i-chart"/></svg><b style="font-size:14.5px">الرسوم التوضيحية</b><span class="mut" style="margin-right:auto;font-size:12px">'+VIS.length+' رسمًا</span><svg class="ico sm chev"><use href="#i-chev"/></svg></div><span class="mut" style="display:block;margin-top:6px;font-size:12.5px">مستويات الجسم، الروافع، أنظمة الطاقة، التخطيط الموسمي، الضغط، التأهيل… مرسومة داخل التطبيق</span></a>';
   
   h+='<a class="card glass" href="#/mind" style="display:block;margin-top:16px;border-color:rgba(88,166,255,.35)"><div style="display:flex;align-items:center;gap:10px"><svg class="ico" style="color:var(--blu)"><use href="#i-chart"/></svg><b style="font-size:14.5px">الخرائط الذهنية</b><span class="mut" style="margin-right:auto;font-size:12px">'+DATA.sections.length+' خريطة</span><svg class="ico sm chev"><use href="#i-chev"/></svg></div><span class="mut" style="display:block;margin-top:6px;font-size:12.5px">شكل كل علم: القسم ← فروعه ← دروسه، في خريطة واحدة توضّح التسلسل</span></a>';
-  h+='<a class="card glass" href="#/media" style="display:block;margin-top:10px;border-color:rgba(46,212,122,.35)"><div style="display:flex;align-items:center;gap:10px"><svg class="ico" style="color:var(--grn)"><use href="#i-img"/></svg><b style="font-size:14.5px">مكتبة الوسائط</b><span class="mut" style="margin-right:auto;font-size:12px">'+(function(){var c=mediaCounts();return '<span id="hcnt">'+c.imgs+' صورة · '+c.vids+' فيديو</span>'})()+'</span><svg class="ico sm chev"><use href="#i-chev"/></svg></div><span class="mut" style="display:block;margin-top:6px;font-size:12.5px">صور الدروس وفيديوهاتها، كل واحدة مربوطة بدرسها</span></a>';
+  h+='<a class="card glass" href="#/media" style="display:block;margin-top:10px;border-color:rgba(46,212,122,.35)"><div style="display:flex;align-items:center;gap:10px"><svg class="ico" style="color:var(--grn)"><use href="#i-img"/></svg><b style="font-size:14.5px">مكتبة الوسائط</b><span class="mut" style="margin-right:auto;font-size:12px">'+(function(){var c=mediaCounts();return '<span id="hcnt">'+arNum(c.imgs)+' صورة · '+arNum(c.vids)+' فيديو</span>'})()+'</span><svg class="ico sm chev"><use href="#i-chev"/></svg></div><span class="mut" style="display:block;margin-top:6px;font-size:12.5px">صور الدروس وفيديوهاتها، كل واحدة مربوطة بدرسها</span></a>';
   h+='<div class="split" style="margin-top:16px">'
    +'<a class="tile" href="#/drills"><svg class="ico"><use href="#i-ball"/></svg><b>مكتبة التمارين</b><span>'+DATA.drills.length+' تمرينًا عمليًا</span></a>'
       +'<a class="tile" href="#/glossary"><svg class="ico"><use href="#i-globe"/></svg><b>المعجم</b><span>مصطلحات علمية</span></a>'
