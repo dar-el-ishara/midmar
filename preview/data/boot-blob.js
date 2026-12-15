@@ -20779,6 +20779,7 @@ function nSp(n) { return '<span class="numIso">' + cntNum(n) + '</span>'; }
 function nDrill(n) { return cntNum(n) + ' ' + cntWord(n, 'تمرين', 'تمرينين', 'تمارين', 'تمرين'); }
 function ageAr(k) {
  if (!k) return "";
+ if (/[\u00B7\/]/.test(String(k)) || (String(k).match(/\u0625\u0644\u0649/g) || []).length > 1) return String(k).replace(/\s*[\u00B7\/]\s*/g, ' \u00B7 ').replace(/U/gi, "");
  var nums = String(k).match(/[0-9]+/g);
  if (!nums || nums.length < 2) return String(k).replace(/U/gi, "");
  var hi = parseInt(nums[nums.length - 1], 10);
@@ -24826,9 +24827,15 @@ function leadNum(v) {
  var m = String(v === undefined || v === null ? '' : v).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }).match(/[0-9]+/);
  return m ? parseInt(m[0], 10) : null;
  }
+ function bandAgeTxt(bid) {
+ var b = bandById(bid);
+ if (!b) return "";
+ var hi = Math.min(Number(b.hi) || 14, 14), lo = Number(b.lo) || 2;
+ return toAr(lo) + " \u0625\u0644\u0649 " + toAr(hi) + " \u0633\u0646\u0629";
+ }
  function drillSub(e) {
  var bits = [], pn = leadNum(e.players), dn = leadNum(e.duration);
- if (e.age) bits.push(txt(ageAr(e.age)));
+ if (e.age) bits.push(escT((state.route && state.route.n === "drillband" && state.route.id) ? bandAgeTxt(state.route.id) : ageAr(e.age)));
  if (pn) bits.push(toAr(pn) + ' لاعب');
  if (dn) bits.push(toAr(dn) + ' دقيقة');
  bits.push(drillPart(e));
@@ -24855,6 +24862,11 @@ function leadNum(v) {
  /* مصدر واحد لأسماء المراحل: التطبيق والمكتبة والفلتر والـpicker كلهم بيقروا من هنا */
  var STAGE_NAMES = [{"name": "الحركة واللعب", "age": "٢ إلى ٣ سنين", "hi": 3, "lo": 2, "id": "b2024"}, {"name": "التأسيس", "age": "٤ إلى ٥ سنين", "hi": 5, "lo": 4, "id": "b2022"}, {"name": "بداية الكورة", "age": "٦ إلى ٧ سنين", "hi": 7, "lo": 6, "id": "b2020"}, {"name": "تثبيت الأساس", "age": "٧ إلى ٨ سنين", "hi": 8, "lo": 7, "id": "b2019"}, {"name": "البراعم", "age": "٩ إلى ١٠ سنين", "hi": 10, "lo": 9, "id": "b2017"}, {"name": "الناشئون", "age": "١١ إلى ١٢ سنة", "hi": 12, "lo": 11, "id": "b2015"}, {"name": "الشباب", "age": "١٣ إلى ١٤ سنة", "hi": 99, "lo": 13, "id": "b2013"}];
  var AGE_BANDS = STAGE_NAMES.map(function (s) { return { id: s.id, name: s.name + " · " + s.age, lo: s.lo, hi: s.hi }; });
+ try {
+ var _fx = document.createElement("style");
+ _fx.textContent = "#enh-filters .btn.ghost{color:#F5EFE3;border-color:rgba(245,239,227,.55)}#enh-filters .btn.ghost *{color:#F5EFE3}";
+ (document.head || document.documentElement).appendChild(_fx);
+} catch (e) {}
  function stageNameForAge(a) {
  var x = Number(a);
  for (var i = 0; i < STAGE_NAMES.length; i++) { if (x >= STAGE_NAMES[i].lo && x <= STAGE_NAMES[i].hi) return STAGE_NAMES[i].name; }
@@ -25544,7 +25556,7 @@ function mdmSep(v) {
   __forms.push(m); return "\u0001" + (__forms.length - 1) + "\u0001";
  });
  /* مدى بين رقمين عربيين: بيتكتب «إلى» — مفيش شرطة ولا نقطة بين رقمين */
- s = s.replace(/([\u0660-\u0669]+)\s*[\u00B7\u002D\u2010-\u2015\u2212]\s*([\u0660-\u0669]+)/g, function (m, a, b) {
+ s = s.replace(/([\u0660-\u0669]+)\s*[\u002D\u2010-\u2015\u2212]\s*([\u0660-\u0669]+)/g, function (m, a, b) {
   if (/^[\u0660-\u0669]{4}$/.test(a) && /^\u0660[\u0660-\u0669]{0,1}$/.test(b)) return m;
   if (/^(\u0661\u0669|\u0662\u0660)[\u0660-\u0669]{2}$/.test(a) && b.length <= 3) return m; /* سنة · رقم: مش مدى */
   return a + " إلى " + b;
@@ -26914,7 +26926,7 @@ function drillFieldsCard(id) {
     if (_nz(_ages).indexOf(_nz(_band)) === 0 || _nz(_band).indexOf(_nz(_ages)) === 0) _ageTxt = (_nz(_ages).length >= _nz(_band).length ? _ages : _band);
     else _ageTxt = _band + ' · ' + _ages;
   } else _ageTxt = _band || _ages;
-  var _am = String(_ageTxt).match(/([٠-٩0-9]+)\s*(?:إلى|–|-)\s*([٠-٩0-9]+)/);
+  var _am = ((String(_ageTxt).match(/إلى/g) || []).length > 1 || /[·\/]/.test(String(_ageTxt))) ? null : String(_ageTxt).match(/([٠-٩0-9]+)\s*(?:إلى|–|-)\s*([٠-٩0-9]+)/);
   if (_am) _ageTxt = _am[1] + ' إلى ' + _am[2] + ' سنة';
   h += row('الفئة العمرية', lesc(_ageTxt));
   if (ap.note) h += '<div class="muted" style="line-height:1.9;margin-top:4px">' + lesc(String(ap.note)) + '</div>';
