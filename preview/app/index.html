@@ -1293,7 +1293,7 @@ function lessonMindHTML(lid){
   const svg='<svg viewBox="0 0 '+W+' '+H+'" class="mindsvg">'+paths+
     '<rect x="'+(cx-10)+'" y="'+(cy-24)+'" width="120" height="48" rx="14" fill="var(--org)" opacity=".14" stroke="var(--org)" stroke-width="1.4"/>'+
     '<text x="'+(cx+50)+'" y="'+(cy+5)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--org2)">الدرس</text>'+texts+'</svg>';
-  return '<details class="mdet mindbox"><summary><svg class="ico sm"><use href="#i-chart"/></svg> خريطة الدرس الذهنية</summary><div class="mindwrap">'+svg+'</div></details>';
+  return '<details class="mdet mindbox"><summary>خريطة الدرس الذهنية</summary><div class="mindwrap">'+svg+'</div></details>';
 }
 
 /* ---------- section media ---------- */
@@ -1996,8 +1996,8 @@ function vLesson(lid){
   h+='<p class="mut" style="font-size:11.5px;margin:0 0 4px">المستوى '+_lv+' — '+esc(LVLNAME[_lv]||'')+'</p>';
   h+='<div class="body">'+bodyHTML(l)+'</div>';
   if(l.prereq)h+='<div class="enc-prereq"><b>المتطلبات السابقة</b><span>'+esc(l.prereq)+'</span></div>';
-  if(l.obj&&l.obj.length)h+='<div class="enc-obj"><b>🎯 أهداف التعلّم — بعد الدرس هتقدر</b><ol>'+l.obj.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol></div>';
-  if(l.hw)h+='<div class="enc-hw"><b>📝 الواجب التطبيقي</b><p>'+esc(l.hw)+'</p></div>';
+  if(l.obj&&l.obj.length)h+='<div class="enc-obj"><b>أهداف التعلّم — بعد الدرس هتقدر</b><ol>'+l.obj.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol></div>';
+  if(l.hw)h+='<div class="enc-hw"><b>الواجب التطبيقي</b><p>'+esc(l.hw)+'</p></div>';
   h+=lessonMediaHTML(l.id);
   h+=lessonMindHTML(l.id);
   h+=lessonVisHTML(l.id);
