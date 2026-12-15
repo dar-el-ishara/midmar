@@ -1305,7 +1305,7 @@ function vLearn(){
   h+='<a class="scard" href="#/glossary"><div class="hd"><b>معجم المصطلحات</b><span class="en">Glossary</span></div><p>كل مصطلح عربي/إنجليزي مع تعريفه.</p></a>';
   const list=SECORDER.map(id=>SEC[id]).filter(Boolean);
   list.forEach(s=>{
-    const ls=DATA.lessons.filter(l=>l.s===s.id),dn=ls.filter(l=>S.done[l.id]).length;
+    const ls=secLessons(s.id),dn=ls.filter(l=>S.done[l.id]).length;
     h+='<a class="scard" href="#/section/'+s.id+'"><div class="hd"><b>'+esc(s.name)+'</b><span class="en">'+esc(s.en||'')+'</span></div><p>'+esc(s.desc||'')+'</p><div class="pbar" style="margin-top:9px"><i style="width:'+pctOf(dn,ls.length)+'%"></i></div><p class="hint" style="margin-top:5px">'+dn+' / '+ls.length+' درسًا</p></a>';
   });
   return h;
@@ -1334,9 +1334,7 @@ function vStage(n){
 
 /* ================= section ================= */
 function secLessons(sid){
-  const ids=ORD.order.filter(id=>LBYID[id]&&LBYID[id].s===sid);
-  const rest=DATA.lessons.filter(l=>l.s===sid&&ORDIDX[l.id]==null).map(l=>l.id);
-  return ids.concat(rest);
+  return ORD.order.filter(id=>LBYID[id]&&LBYID[id].s===sid);
 }
 function vSection(sid){
   const sec=SEC[sid];
@@ -1648,7 +1646,7 @@ function lessonRaw(l){
 function buildIndex(){
   if(SIDX)return SIDX;
   const idx=[];
-  DATA.lessons.forEach(l=>idx.push({k:'lesson',id:l.id,title:l.t,sub:SEC[l.s]?SEC[l.s].name:'',n:norm(lessonRaw(l)),st:stageOf(l.id)}));
+  ORD.order.forEach(id=>{const l=LBYID[id];if(!l)return;idx.push({k:'lesson',id:l.id,title:l.t,sub:SEC[l.s]?SEC[l.s].name:'',n:norm(lessonRaw(l)),st:stageOf(l.id)})});
   DATA.drills.forEach(d=>idx.push({k:'drill',id:d.id,title:d.n,sub:d.topic||'',n:norm(d.n+' '+(d.name_en||'')+' '+(d.goal||'')+' '+(d.coaching_points||''))}));
   DATA.units.forEach(u=>idx.push({k:'unit',id:u.id,title:u.title,sub:'وحدة تدريبية',n:norm(u.title+' '+(u.goal||'')+' '+(u.measure||''))}));
   DATA.library.forEach(b=>idx.push({k:'book',id:b.id,title:b.t,sub:b.au,n:norm(b.t+' '+b.au+' '+(b.desc||''))}));
