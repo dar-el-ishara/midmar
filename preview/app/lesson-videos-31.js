@@ -120,8 +120,16 @@ function mvEnsure(){
     if(/^#\/lesson\//.test(location.hash||'')&&!document.getElementById('mv31')&&typeof render==='function')render();
   }catch(e){}
 }
-setTimeout(mvEnsure,0);
-window.addEventListener('load',function(){setTimeout(mvEnsure,0);setTimeout(mvEnsure,700)});
+function mvMediaFix(){
+  try{
+    if((location.hash||'').indexOf('#/media')===0&&!window.__mvMediaFixed){
+      window.__mvMediaFixed=1;
+      if(typeof render==='function')render();
+    }
+  }catch(e){}
+}
+setTimeout(mvEnsure,0);setTimeout(mvMediaFix,0);
+window.addEventListener('load',function(){setTimeout(mvEnsure,0);setTimeout(mvEnsure,700);setTimeout(mvMediaFix,0)});
 /* 6) علامة صغيرة في القوائم إن الدرس ليه فيديو */
 var _lr=window.lessonRow;
 if(typeof _lr==='function'){
