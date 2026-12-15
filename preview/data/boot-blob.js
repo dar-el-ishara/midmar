@@ -572,32 +572,227 @@ window.MIDMAR_HERO_SCENE = HERO;
    تطوير الشباب: إحماء · رئيسي · تقسيمة = ٦٠
    الأوقات دي افتراضية للعرض بس — كل وحدة بتحمل أوقاتها الحقيقية من الحزمة. */
 window.MIDMAR_SESSION_CONFIG = {
-  version: 4,
-  default: "التأسيس",
-  shapes: [
-    { key: "1v1", ar: "١ ضد ١", players: 2 },
-    { key: "2v2", ar: "٢ ضد ٢", players: 4 },
-    { key: "1v2", ar: "١ ضد ٢", players: 3 },
-    { key: "2v1", ar: "٢ ضد ١", players: 3 }
+  "version": 5,
+  "default": "التأسيس",
+  "shapes": [
+    {
+      "key": "1v1",
+      "ar": "١ ضد ١",
+      "players": 2
+    },
+    {
+      "key": "2v2",
+      "ar": "٢ ضد ٢",
+      "players": 4
+    },
+    {
+      "key": "1v2",
+      "ar": "١ ضد ٢",
+      "players": 3
+    },
+    {
+      "key": "2v1",
+      "ar": "٢ ضد ١",
+      "players": 3
+    }
   ],
-  phases: [
-    { id: "التأسيس", ar: "التأسيس", parts: [
-      { key: "warmup", ar: "إحماء",   minutes: 10 },
-      { key: "main",   ar: "رئيسي",   minutes: 15 },
-      { key: "tactic", ar: "تكتيكي",  minutes: 15 },
-      { key: "ssg",    ar: "تقسيمة",  minutes: 20 }
-    ]},
-    { id: "البراعم", ar: "البراعم", parts: [
-      { key: "warmup",   ar: "إحماء",   minutes: 10 },
-      { key: "main",     ar: "رئيسي",   minutes: 20 },
-      { key: "ssg",      ar: "تقسيمة",  minutes: 20 },
-      { key: "cooldown", ar: "تهدئة",   minutes: 10 }
-    ]},
-    { id: "تطوير الشباب", ar: "تطوير الشباب", parts: [
-      { key: "warmup", ar: "إحماء",  minutes: 15 },
-      { key: "main",   ar: "رئيسي",  minutes: 25 },
-      { key: "ssg",    ar: "تقسيمة", minutes: 20 }
-    ]}
+  "phases": [
+    {
+      "id": "الحركة واللعب",
+      "ar": "الحركة واللعب",
+      "parts": [
+        {
+          "key": "warmup",
+          "ar": "إحماء",
+          "minutes": 10
+        },
+        {
+          "key": "main",
+          "ar": "رئيسي",
+          "minutes": 10
+        },
+        {
+          "key": "ssg",
+          "ar": "تقسيمة",
+          "minutes": 10
+        },
+        {
+          "key": "cooldown",
+          "ar": "تهدئة",
+          "minutes": 30
+        }
+      ],
+      "units": 10,
+      "age": "U2–U3"
+    },
+    {
+      "id": "التأسيس",
+      "ar": "التأسيس",
+      "parts": [
+        {
+          "key": "warmup",
+          "ar": "إحماء",
+          "minutes": 10
+        },
+        {
+          "key": "main",
+          "ar": "رئيسي",
+          "minutes": 10
+        },
+        {
+          "key": "ssg",
+          "ar": "تقسيمة",
+          "minutes": 10
+        },
+        {
+          "key": "cooldown",
+          "ar": "تهدئة",
+          "minutes": 30
+        }
+      ],
+      "units": 10,
+      "age": "U4–U5"
+    },
+    {
+      "id": "بداية الكورة",
+      "ar": "بداية الكورة",
+      "parts": [
+        {
+          "key": "warmup",
+          "ar": "إحماء",
+          "minutes": 10
+        },
+        {
+          "key": "main",
+          "ar": "رئيسي",
+          "minutes": 10
+        },
+        {
+          "key": "ssg",
+          "ar": "تقسيمة",
+          "minutes": 10
+        },
+        {
+          "key": "cooldown",
+          "ar": "تهدئة",
+          "minutes": 30
+        }
+      ],
+      "units": 10,
+      "age": "U6–U7"
+    },
+    {
+      "id": "تثبيت الأساس",
+      "ar": "تثبيت الأساس",
+      "parts": [
+        {
+          "key": "warmup",
+          "ar": "إحماء",
+          "minutes": 10
+        },
+        {
+          "key": "main",
+          "ar": "رئيسي",
+          "minutes": 20
+        },
+        {
+          "key": "ssg",
+          "ar": "تقسيمة",
+          "minutes": 20
+        },
+        {
+          "key": "cooldown",
+          "ar": "تهدئة",
+          "minutes": 10
+        }
+      ],
+      "units": 10,
+      "age": "U7–U8"
+    },
+    {
+      "id": "البراعم",
+      "ar": "البراعم",
+      "parts": [
+        {
+          "key": "warmup",
+          "ar": "إحماء",
+          "minutes": 10
+        },
+        {
+          "key": "main",
+          "ar": "رئيسي",
+          "minutes": 20
+        },
+        {
+          "key": "ssg",
+          "ar": "تقسيمة",
+          "minutes": 20
+        },
+        {
+          "key": "cooldown",
+          "ar": "تهدئة",
+          "minutes": 10
+        }
+      ],
+      "units": 10,
+      "age": "U9–U10"
+    },
+    {
+      "id": "الناشئون",
+      "ar": "الناشئون",
+      "parts": [
+        {
+          "key": "warmup",
+          "ar": "إحماء",
+          "minutes": 10
+        },
+        {
+          "key": "main",
+          "ar": "رئيسي",
+          "minutes": 20
+        },
+        {
+          "key": "ssg",
+          "ar": "تقسيمة",
+          "minutes": 20
+        },
+        {
+          "key": "cooldown",
+          "ar": "تهدئة",
+          "minutes": 10
+        }
+      ],
+      "units": 10,
+      "age": "U11–U12"
+    },
+    {
+      "id": "الشباب",
+      "ar": "الشباب",
+      "parts": [
+        {
+          "key": "warmup",
+          "ar": "إحماء",
+          "minutes": 10
+        },
+        {
+          "key": "main",
+          "ar": "رئيسي",
+          "minutes": 20
+        },
+        {
+          "key": "ssg",
+          "ar": "تقسيمة",
+          "minutes": 20
+        },
+        {
+          "key": "cooldown",
+          "ar": "تهدئة",
+          "minutes": 10
+        }
+      ],
+      "units": 10,
+      "age": "U13–U14"
+    }
   ]
 };
 
@@ -27258,12 +27453,12 @@ function cpList(v) {
  
  }
  h += '<div class="card" style="padding:10px 12px"><input id="unitsq" value="' + txt(state.unitsQ || "") + '" oninput="MDM.unitsQ(this.value)" placeholder="ابحث باسم الوحدة أو الهدف" style="width:100%;border:0;background:transparent;color:inherit;font-family:inherit;font-size:calc(var(--base)*.95);outline:none"></div>';
- h += '<div class="chips">' + ["all", "التأسيس", "البراعم", "تطوير الشباب"].map(function (p) {
+ h += '<div class="chips">' + ["all", "الحركة واللعب", "التأسيس", "بداية الكورة", "تثبيت الأساس", "البراعم", "الناشئون", "الشباب"].map(function (p) {
  return '<span class="chip ' + ((state.unitsPhase || "all") === p ? "on" : "") + '" onclick="MDM.unitsF(\'' + p + '\')">' + (p === "all" ? "الكل" : p) + '</span>';
  }).join("") + '</div>';
  (function () {
  var q = String(state.unitsQ || "").trim(), ph = state.unitsPhase || "all";
- var PH_ORDER = { "التأسيس": 0, "البراعم": 1, "تطوير الشباب": 2 };
+ var PH_ORDER = { "الحركة واللعب": 0, "التأسيس": 1, "بداية الكورة": 2, "تثبيت الأساس": 3, "البراعم": 4, "الناشئون": 5, "الشباب": 6 };
  var list = (LIB.unitIndex || []).filter(function (u) {
  if (ph !== "all" && String(u.phase || "") !== ph) return false;
  if (!q) return true;

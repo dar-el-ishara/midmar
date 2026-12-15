@@ -7129,12 +7129,12 @@ function cpList(v) {
  
  }
  h += '<div class="card" style="padding:10px 12px"><input id="unitsq" value="' + txt(state.unitsQ || "") + '" oninput="MDM.unitsQ(this.value)" placeholder="ابحث باسم الوحدة أو الهدف" style="width:100%;border:0;background:transparent;color:inherit;font-family:inherit;font-size:calc(var(--base)*.95);outline:none"></div>';
- h += '<div class="chips">' + ["all", "التأسيس", "البراعم", "تطوير الشباب"].map(function (p) {
+ h += '<div class="chips">' + ["all", "الحركة واللعب", "التأسيس", "بداية الكورة", "تثبيت الأساس", "البراعم", "الناشئون", "الشباب"].map(function (p) {
  return '<span class="chip ' + ((state.unitsPhase || "all") === p ? "on" : "") + '" onclick="MDM.unitsF(\'' + p + '\')">' + (p === "all" ? "الكل" : p) + '</span>';
  }).join("") + '</div>';
  (function () {
  var q = String(state.unitsQ || "").trim(), ph = state.unitsPhase || "all";
- var PH_ORDER = { "التأسيس": 0, "البراعم": 1, "تطوير الشباب": 2 };
+ var PH_ORDER = { "الحركة واللعب": 0, "التأسيس": 1, "بداية الكورة": 2, "تثبيت الأساس": 3, "البراعم": 4, "الناشئون": 5, "الشباب": 6 };
  var list = (LIB.unitIndex || []).filter(function (u) {
  if (ph !== "all" && String(u.phase || "") !== ph) return false;
  if (!q) return true;
