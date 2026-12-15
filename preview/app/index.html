@@ -256,7 +256,8 @@ html[data-theme="light"] .mindsvg text{fill:#0E1621}
 .mclose{position:absolute;top:14px;left:14px;background:#fff;color:#111;width:38px;height:38px;border-radius:50%;font-size:17px;font-weight:800}
 
 /* ---- mind map ---- */
-.mindwrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px}
+.mindwrap{overflow-x:auto;overflow-y:visible;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px}
+.mindwrap .mindsvg{width:100%;height:auto;display:block}
 .mindwrap.big{padding:10px}
 .mindsvg{display:block;width:100%;height:auto}
 .mcards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
@@ -1277,22 +1278,60 @@ function lessonMediaHTML(lid){
   h+='</div>';
   return h;
 }
+function mindMeasure(txt,fs){
+  var s=document.getElementById('mindmeas');
+  if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='mindmeas';
+    s.setAttribute('style','position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden');
+    document.body.appendChild(s);}
+  var t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('font-size',fs); t.setAttribute('direction','rtl');
+  t.textContent=txt; s.appendChild(t);
+  var w=t.getComputedTextLength(); s.removeChild(t); return w;
+}
+function mindSplit(t){
+  t=String(t||'').trim();
+  if(t.length<=26)return [t];
+  var mid=Math.ceil(t.length/2), best=-1;
+  for(var i=0;i<t.length;i++){ if(t[i]===' '){ if(best<0||Math.abs(i-mid)<Math.abs(best-mid))best=i; } }
+  if(best<0)return [t.slice(0,26),t.slice(26)];
+  return [t.slice(0,best).trim(), t.slice(best+1).trim()];
+}
 function lessonMindHTML(lid){
   const l=(typeof LBYID!=='undefined')?LBYID[lid]:null; if(!l)return '';
-  const heads=(l.b||[]).filter(b=>b.t==='h').map(b=>b.x).slice(0,8);
+  const heads=(l.b||[]).filter(b=>b.t==='h').map(b=>String(b.x||'').replace(/\u2026/g,'\u060c').trim()).filter(Boolean).slice(0,8);
   if(heads.length<2)return '';
-  const nodes=heads.length+1, H=Math.max(210,nodes*44+40), W=760;
-  const cx=W-110, cy=H/2;
-  let paths='',texts='';
-  heads.forEach((t,i)=>{
-    const y=40+i*((H-70)/Math.max(1,heads.length-1)), x=W-330;
-    paths+='<path d="M '+cx+' '+cy+' C '+(cx-70)+' '+cy+', '+(x+90)+' '+y+', '+x+' '+y+'" fill="none" stroke="var(--line2)" stroke-width="1.6"/>';
-    texts+='<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="var(--org)"/>'+
-      '<text x="'+(x-12)+'" y="'+(y+4)+'" text-anchor="end" font-size="13" fill="var(--txt)">'+esc(t.length>44?t.slice(0,44)+'…':t)+'</text>';
+  const PAD=12, GAP=12, ROOTW=82, ROOTH=44, LINKW=46, SOFT=176, MAXFS=14, MINFS=10;
+  var nodes=heads.map(function(t){
+    var lines=mindSplit(t), fs=MAXFS;
+    function widest(f){var m=0;lines.forEach(function(s){m=Math.max(m,mindMeasure(s,f))});return m;}
+    var w=widest(fs);
+    while(fs>MINFS && w>SOFT){ fs-=0.5; w=widest(fs); }
+    return {lines:lines, fs:fs, w:w, h:(lines.length>1?48:32)};
   });
-  const svg='<svg viewBox="0 0 '+W+' '+H+'" class="mindsvg">'+paths+
-    '<rect x="'+(cx-10)+'" y="'+(cy-24)+'" width="120" height="48" rx="14" fill="var(--org)" opacity=".14" stroke="var(--org)" stroke-width="1.4"/>'+
-    '<text x="'+(cx+50)+'" y="'+(cy+5)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--org2)">الدرس</text>'+texts+'</svg>';
+  var maxw=0; nodes.forEach(function(n){maxw=Math.max(maxw,n.w)});
+  const nodeW=Math.max(120,Math.ceil(maxw)+PAD*2);
+  const W=Math.ceil(PAD+nodeW+LINKW+ROOTW+PAD);
+  var total=0; nodes.forEach(function(n){total+=n.h});
+  const H=Math.ceil(PAD*2+total+GAP*(nodes.length-1));
+  const rootX=W-PAD-ROOTW, rootCY=PAD+(H-PAD*2)/2;
+  var paths='', boxes='', cy=PAD;
+  nodes.forEach(function(n){
+    const ny=cy, bh=n.h, ncy=ny+bh/2;
+    const sx=rootX, sy=rootCY, ex=PAD+nodeW, ey=ncy, mx=(sx+ex)/2;
+    paths+='<path d="M '+sx+' '+sy+' C '+mx+' '+sy+', '+mx+' '+ey+', '+ex+' '+ey+'" fill="none" stroke="var(--line2)" stroke-width="1.5"/>';
+    boxes+='<rect x="'+PAD+'" y="'+ny+'" width="'+nodeW+'" height="'+bh+'" rx="10" fill="var(--bg2,#f5f2ec)" stroke="var(--line)" stroke-width="1"/>';
+    var tx=PAD+nodeW-12;
+    if(n.lines.length>1){
+      boxes+='<text x="'+tx+'" y="'+(ny+20)+'" text-anchor="start" font-size="'+n.fs+'" fill="var(--txt)">'+esc(n.lines[0])+'</text>'
+           +'<text x="'+tx+'" y="'+(ny+36)+'" text-anchor="start" font-size="'+n.fs+'" fill="var(--txt)">'+esc(n.lines[1])+'</text>';
+    } else {
+      boxes+='<text x="'+tx+'" y="'+(ny+bh/2+4.5)+'" text-anchor="start" font-size="'+n.fs+'" fill="var(--txt)">'+esc(n.lines[0])+'</text>';
+    }
+    cy=ny+bh+GAP;
+  });
+  const root='<rect x="'+rootX+'" y="'+(rootCY-ROOTH/2)+'" width="'+ROOTW+'" height="'+ROOTH+'" rx="12" fill="var(--org)" opacity="0.14" stroke="var(--org)" stroke-width="1.2"/>'
+    +'<text x="'+(rootX+ROOTW/2)+'" y="'+(rootCY+4.5)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--org2)">الدرس</text>';
+  const svg='<svg viewBox="0 0 '+W+' '+H+'" class="mindsvg" preserveAspectRatio="xMidYMin meet">'+paths+boxes+root+'</svg>';
   return '<details class="mdet mindbox"><summary>خريطة الدرس الذهنية</summary><div class="mindwrap">'+svg+'</div></details>';
 }
 
@@ -1994,12 +2033,12 @@ function vLesson(lid){
   const _lv=l.lv||1;
   h+='<div class="lvbar" title="المستوى '+_lv+' من 5">'+[1,2,3,4,5].map(function(n){return '<i class="'+(n<=_lv?'on':'')+'"></i>'}).join('')+'</div>';
   h+='<p class="mut" style="font-size:11.5px;margin:0 0 4px">المستوى '+_lv+' — '+esc(LVLNAME[_lv]||'')+'</p>';
+  if(l.obj&&l.obj.length)h+='<div class="enc-obj"><b>أهداف التعلّم — بعد الدرس هتقدر</b><ol>'+l.obj.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol></div>';
+  h+=lessonMindHTML(l.id);
   h+='<div class="body">'+bodyHTML(l)+'</div>';
   if(l.prereq)h+='<div class="enc-prereq"><b>المتطلبات السابقة</b><span>'+esc(l.prereq)+'</span></div>';
-  if(l.obj&&l.obj.length)h+='<div class="enc-obj"><b>أهداف التعلّم — بعد الدرس هتقدر</b><ol>'+l.obj.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol></div>';
   if(l.hw)h+='<div class="enc-hw"><b>الواجب التطبيقي</b><p>'+esc(l.hw)+'</p></div>';
   h+=lessonMediaHTML(l.id);
-  h+=lessonMindHTML(l.id);
   h+=lessonVisHTML(l.id);
   h+=glossHTML(l.g);
   h+=quizHTML(l);
