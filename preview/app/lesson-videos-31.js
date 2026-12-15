@@ -10,8 +10,6 @@ MV.forEach(function(v){BY[v.f]=v;HAS[v.l]=1});
 MV.forEach(function(v){
   var e={f:v.f,t:v.t,ser:v.ser,s:v.s,l:v.l,d:v.d,mv:1,ok:1,dy:null};
   VMEDIA.push(e);
-  (VM_L[v.l]=VM_L[v.l]||[]).push(e);
-  (VM_S[v.s]=VM_S[v.s]||[]).push(e);
 });
 /* 2) مسار الملفات: media/lesson-videos (مش videos/) */
 var _vmUrl=window.vmUrl;
