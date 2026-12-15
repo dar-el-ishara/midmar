@@ -4542,6 +4542,8 @@ function termLessons(ar) {
  }
  // السن المعروض لمرحلة تطوير الشباب = ١٢–١٦ زي المنهج الرسمي. بيانات المصدر في الملف ما بتتغيرش.
  function displayAge(e) {
+ /* مصدر واحد للسن: حزمة المكتبة أولًا، وبعدها بيانات الفهرس القديمة */
+ if (e && e.id) { var _a = mdlLibAge(e.id); if (_a) return _a; }
  if (String(e.phase || "").indexOf("الشباب") >= 0) return "١٢ إلى ١٦ سنة";
  return e.age;
  }
@@ -4706,7 +4708,8 @@ function leadNum(v) {
  }
  function drillSub(e) {
  var bits = [], pn = leadNum(e.players), dn = leadNum(e.duration);
- if (e.age) bits.push(escT((state.route && state.route.n === "drillband" && state.route.id) ? bandAgeTxt(state.route.id) : ageAr(e.age)));
+ var _la = mdlLibAge(e.id);
+ if (e.age || _la) bits.push(escT((state.route && state.route.n === "drillband" && state.route.id) ? bandAgeTxt(state.route.id) : ageAr(_la || e.age)));
  if (pn) bits.push(toAr(pn) + ' لاعب');
  if (dn) bits.push(toAr(dn) + ' دقيقة');
  bits.push(drillPart(e));
@@ -4731,7 +4734,7 @@ function leadNum(v) {
  }).join("");
  }
  /* مصدر واحد لأسماء المراحل: التطبيق والمكتبة والفلتر والـpicker كلهم بيقروا من هنا */
- var STAGE_NAMES = [{"name": "الحركة واللعب", "age": "٢ إلى ٣ سنين", "hi": 3, "lo": 2, "id": "b2024"}, {"name": "التأسيس", "age": "٤ إلى ٥ سنين", "hi": 5, "lo": 4, "id": "b2022"}, {"name": "بداية الكورة", "age": "٦ إلى ٧ سنين", "hi": 7, "lo": 6, "id": "b2020"}, {"name": "تثبيت الأساس", "age": "٧ إلى ٨ سنين", "hi": 8, "lo": 7, "id": "b2019"}, {"name": "البراعم", "age": "٩ إلى ١٠ سنين", "hi": 10, "lo": 9, "id": "b2017"}, {"name": "الناشئون", "age": "١١ إلى ١٢ سنة", "hi": 12, "lo": 11, "id": "b2015"}, {"name": "الشباب", "age": "١٣ إلى ١٤ سنة", "hi": 99, "lo": 13, "id": "b2013"}];
+ var STAGE_NAMES = [{"name": "الحركة واللعب", "age": "٢ إلى ٣ سنين", "hi": 3, "lo": 2, "id": "b2024"}, {"name": "التأسيس", "age": "٤ إلى ٥ سنين", "hi": 5, "lo": 4, "id": "b2022"}, {"name": "بداية الكورة", "age": "٦ سنين", "hi": 6, "lo": 6, "id": "b2020"}, {"name": "تثبيت الأساس", "age": "٧ إلى ٨ سنين", "hi": 8, "lo": 7, "id": "b2019"}, {"name": "البراعم", "age": "٩ إلى ١٠ سنين", "hi": 10, "lo": 9, "id": "b2017"}, {"name": "الناشئون", "age": "١١ إلى ١٢ سنة", "hi": 12, "lo": 11, "id": "b2015"}, {"name": "الشباب", "age": "١٣ إلى ١٤ سنة", "hi": 99, "lo": 13, "id": "b2013"}];
  var AGE_BANDS = STAGE_NAMES.map(function (s) { return { id: s.id, name: s.name + " · " + s.age, lo: s.lo, hi: s.hi }; });
  try {
  var _fx = document.createElement("style");
@@ -4896,8 +4899,8 @@ function drillBand(bid) {
  if (!list.length) {
   return '<button class="back" onclick="MDM.back()">' + backLabel() + '</button><h1>' + b.name + '</h1>' +
    '<div class="card" style="padding:16px;line-height:1.95">' +
-   '<div style="font-weight:700;margin-bottom:6px">بنك التمارين مفيهوش تمارين للفئة دي</div>' +
-   '<div class="muted">تمارين الفئة دي موجودة جوه وحدات الخطة: ١٠ أسابيع × حصتين، ٤٠ تمرين.</div>' +
+   '<div style="font-weight:700;margin-bottom:6px">الفئة دي مفيهاش تمارين في البنك</div>' +
+   '<div class="muted">شوف تمارين خطة ' + toAr(String(bid || "").replace(/^b/, "")) + ' (٤٠) جوه الوحدات.</div>' +
    '<button class="btn wide" style="margin-top:10px" onclick="MDM.openUnits()">افتح وحدات الفئة</button></div>';
  }
  var done = list.filter(function (d) { return drillIsDone(d.id); }).length;
@@ -6562,6 +6565,41 @@ function animPlanDrill(e) {
   }
   return null;
 }
+/* لوحات التمرين: معرّف التمرين → SVG جاهزة. الداتا في ملف لوحده (drill-boards-data.js)
+   عن طريق drill-boards.js. لو مفيش داتا خالص، الرسمة القديمة بتفضل زي ما هي. */
+function mdmBoardEsc(t) {
+ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function mdlBoardsReady() {
+ try {
+  if (window.MDM_BOARDS && typeof window.MDM_BOARDS.ready === "function" && window.MDM_BOARDS.ready()) return true;
+  return !!(window.MIDMAR_DRILL_BOARDS && typeof window.MIDMAR_DRILL_BOARDS === "object");
+ } catch (e) { return false; }
+}
+function mdlBoardFor(id) {
+ try {
+  if (window.MDM_BOARDS && typeof window.MDM_BOARDS.get === "function") {
+   var _h = window.MDM_BOARDS.get(id);
+   if (_h) return _h;
+  }
+ } catch (e) {}
+ var B = window.MIDMAR_DRILL_BOARDS || {};
+ var b = B[id];
+ if (!b) return "";
+ var svg = typeof b === "string" ? b : String(b.svg || "");
+ if (!svg) return "";
+ var cap = (typeof b === "object" && b && b.caption) ? String(b.caption) : "";
+ return '<div class="figpanel mdl-board">' + svg + (cap ? '<div class="figcap">' + mdmBoardEsc(cap) + '</div>' : '') + '</div>';
+}
+try {
+ if (!window.MDM_BOARDS && !window.MIDMAR_DRILL_BOARDS && !window.__mdmBoardsAsked) {
+  window.__mdmBoardsAsked = 1;
+  var _bs = document.createElement('script');
+  _bs.src = 'data/library/drill-boards.js';
+  _bs.async = true;
+  document.head.appendChild(_bs);
+ }
+} catch (e) {}
 function animHostFor(id, e) {
   if (!window.MIDMAR_ANIM) return '';
   var pl = animPlanDrill(e);
@@ -6578,6 +6616,8 @@ function animBoot() {
     var e = libDrill(host.getAttribute('data-id'));
     var pl = e ? animPlanDrill(e) : null;
     if (!pl) continue;
+    var _libA = mdlLibAge(host.getAttribute('data-id'));
+    if (_libA) { try { var _cp = {}, _q; for (_q in pl) _cp[_q] = pl[_q]; _cp.ages = _libA; pl = _cp; } catch (_e1) {} }
     host.setAttribute('data-done', '1');
     try {
       window.MIDMAR_ANIM.mount(host, pl);
@@ -6771,6 +6811,14 @@ function drillVoiceSlug(id) {
   for (var i = 0; i < idx.length; i++) if (idx[i] && idx[i].id === id) return 'd' + ('0000' + (i + 1)).slice(-4);
   return '';
 }
+function mdlLibAge(id) {
+ var cs = (window.MIDMAR_LIBRARY_PACK && window.MIDMAR_LIBRARY_PACK.centers) || {};
+ for (var k in cs) {
+  var dr = (cs[k] && cs[k].drills) || [];
+  for (var i = 0; i < dr.length; i++) if (dr[i] && dr[i].id === id) return String(dr[i].age || "");
+ }
+ return "";
+}
 function drillFieldsCard(id) {
   var F = window.MIDMAR_DRILL_FIELDS || {};
   var f = F[id];
@@ -6791,12 +6839,23 @@ function drillFieldsCard(id) {
     h += '<div class="muted" style="line-height:1.9;margin-top:4px">' + lesc(_why) + '</div>';
   }
   var _band = String(ap.band || '').trim(), _ages = String(ap.ages || '').trim();
+  /* مصدر واحد للسن: حزمة المكتبة (midmar-library.js). MIDMAR_DRILL_FIELDS سجل قديم ومش مصدر سن. */
+  var _libAge = "";
+  try {
+   var _cs2 = (window.MIDMAR_LIBRARY_PACK && window.MIDMAR_LIBRARY_PACK.centers) || {}, _kk, _dd, _ii;
+   for (_kk in _cs2) {
+    _dd = (_cs2[_kk] || {}).drills || [];
+    for (_ii = 0; _ii < _dd.length; _ii++) { if (_dd[_ii] && _dd[_ii].id === id) { _libAge = String(_dd[_ii].age || ""); break; } }
+    if (_libAge) break;
+   }
+  } catch (e) {}
   var _nz = function (s) { return String(s).replace(/\s+/g, '').replace(/سنة/g, ''); };
   var _ageTxt = '';
   if (_band && _ages) {
     if (_nz(_ages).indexOf(_nz(_band)) === 0 || _nz(_band).indexOf(_nz(_ages)) === 0) _ageTxt = (_nz(_ages).length >= _nz(_band).length ? _ages : _band);
     else _ageTxt = _band + ' · ' + _ages;
   } else _ageTxt = _band || _ages;
+  if (_libAge) _ageTxt = _libAge;
   var _am = ((String(_ageTxt).match(/إلى/g) || []).length > 1 || /[·\/]/.test(String(_ageTxt))) ? null : String(_ageTxt).match(/([٠-٩0-9]+)\s*(?:إلى|–|-)\s*([٠-٩0-9]+)/);
   if (_am) _ageTxt = _am[1] + ' إلى ' + _am[2] + ' سنة';
   h += row('الفئة العمرية', lesc(_ageTxt));
@@ -6824,6 +6883,9 @@ function exerciseView(id) {
     if (st === "loaded") return hh + '</div>';
     return hh + '<div class="xd-mut">بيحمّل…</div></div>';
   }
+  /* مصدر واحد للسن: حزمة المكتبة. بنشتغل على نسخة عشان الداتا الأصلية متتلمسش */
+  var _libAge0 = mdlLibAge(id);
+  if (_libAge0) { try { var _cp0 = {}, _q0; for (_q0 in e) _cp0[_q0] = e[_q0]; _cp0.ages = _libAge0; _cp0.age = _libAge0; e = _cp0; } catch (_e0) {} }
   var fav = state.favs.indexOf(id) >= 0;
   var nm = e.name_ar || e.id;
   /* رسمة واحدة بس لكل تمرين: لو الموديول بيرسم (عنده sp) الرسمة القديمة متظهرش */
@@ -6838,7 +6900,9 @@ function exerciseView(id) {
 
   h += xdTabs("det");
 
-  h += '<div class="xd-media" id="xd-media">' + animHostFor(id, e) + (fig || '') + '</div>';
+  var _board = mdlBoardFor(id);
+  var _med = _board ? _board : (mdlBoardsReady() ? "" : (animHostFor(id, e) + (fig || '')));
+  if (_med) h += '<div class="xd-media" id="xd-media">' + _med + '</div>';
   h += '<h1 class="xd-title">' + nm + (window.MDM_STATUS && e ? MDM_STATUS.badge(e) : '') + '</h1>';
   h += drillFieldsCard(id);
   (function () { try {
@@ -6984,7 +7048,8 @@ function cpList(v) {
  rows.push('<div class="dl"><div class="k">' + label + ' · ' + cntNum(arr.length) + (arr.length <= 10 ? ' خطوات' : ' خطوة') + '</div>' +
  '<ol class="v steps">' + arr.map(function (x) { return "<li>" + fmtScalar(x) + "</li>"; }).join("") + '</ol></div>');
  }
- var _fig = (window.MIDMAR_DRILL_FIG ? MIDMAR_DRILL_FIG(e) : "").replace(/[\s\u00A0\u200e\u200f]*—[\s\u00A0\u200e\u200f]*/g, " · ");
+ var _boardR = mdlBoardFor(id);
+ var _fig = _boardR ? _boardR : (mdlBoardsReady() ? "" : (window.MIDMAR_DRILL_FIG ? MIDMAR_DRILL_FIG(e) : "").replace(/[\s\u00A0\u200e\u200f]*—[\s\u00A0\u200e\u200f]*/g, " · "));
  var h = (_fig ? '<div class="figwrap">' + _fig + '</div>' : "") + secHead("plan", "خطوات التنفيذ");
  line('تنظيم اللاعبين', e.players);
  line('المساحة', e.area);
@@ -7129,12 +7194,12 @@ function cpList(v) {
  
  }
  h += '<div class="card" style="padding:10px 12px"><input id="unitsq" value="' + txt(state.unitsQ || "") + '" oninput="MDM.unitsQ(this.value)" placeholder="ابحث باسم الوحدة أو الهدف" style="width:100%;border:0;background:transparent;color:inherit;font-family:inherit;font-size:calc(var(--base)*.95);outline:none"></div>';
- h += '<div class="chips">' + ["all", "الحركة واللعب", "التأسيس", "بداية الكورة", "تثبيت الأساس", "البراعم", "الناشئون", "الشباب"].map(function (p) {
+ h += '<div class="chips">' + ["all", "التأسيس", "البراعم", "تطوير الشباب"].map(function (p) {
  return '<span class="chip ' + ((state.unitsPhase || "all") === p ? "on" : "") + '" onclick="MDM.unitsF(\'' + p + '\')">' + (p === "all" ? "الكل" : p) + '</span>';
  }).join("") + '</div>';
  (function () {
  var q = String(state.unitsQ || "").trim(), ph = state.unitsPhase || "all";
- var PH_ORDER = { "الحركة واللعب": 0, "التأسيس": 1, "بداية الكورة": 2, "تثبيت الأساس": 3, "البراعم": 4, "الناشئون": 5, "الشباب": 6 };
+ var PH_ORDER = { "التأسيس": 0, "البراعم": 1, "تطوير الشباب": 2 };
  var list = (LIB.unitIndex || []).filter(function (u) {
  if (ph !== "all" && String(u.phase || "") !== ph) return false;
  if (!q) return true;
