@@ -21,7 +21,17 @@
   function parseISO(s) { var p = String(s || '').split('-'); return new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1); }
   function addDays(s, n) { var d = parseISO(s); d.setDate(d.getDate() + n); return iso(d); }
   function dayNum(s) { return Math.round(parseISO(s).getTime() / 86400000); }
-  function arDate(s) { var p = String(s || '').split('-'); return p.length === 3 ? ar(p[2] + '/' + p[1]) : ''; }
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function arD(s) { var p = String(s || '').split('-'); return p.length === 3 ? ar(+p[2]) + ' ' + MONTHS[+p[1] - 1] : ''; }
+  function arDMY(s) { var p = String(s || '').split('-'); return p.length === 3 ? ar(+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + ar(p[0]) : ''; }
+  function arRange(a, b) {
+    var x = String(a).split('-'), y = String(b).split('-');
+    if (x.length !== 3 || y.length !== 3) return '';
+    if (x[1] === y[1] && x[0] === y[0]) return ar(+x[2]) + ' لـ ' + ar(+y[2]) + ' ' + MONTHS[+x[1] - 1];
+    return arD(a) + ' لـ ' + arD(b);
+  }
+  /* العلامة العشرية العربية الموحّدة */
+  function dec(v, d) { return ar((+v).toFixed(d == null ? 2 : d)).replace('.', '\u066B'); }
   function uid(p) { return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pct1(x) { return Math.round(x * 10) / 10; }
   /* رقم بفواصل آلاف + أرقام عربية: ٢,٦٠٨ */
@@ -55,7 +65,7 @@
     { id: 'bourdon17', lat: 'Bourdon PC, et al. Monitoring Athlete Training Loads: Consensus Statement. Int J Sports Physiol Perform. 2017;12(Suppl 2):S2-161-S2-170. DOI 10.1123/ijspp.2017-0208', ar: 'بيان توافق: راقب الحمل بأكتر من مقياس، ومقياس واحد مش كفاية.' },
     { id: 'soligard16', lat: 'Soligard T, et al. How much is too much? (Part 1) International Olympic Committee consensus statement on load in sport and risk of injury. Br J Sports Med. 2016;50(17):1030-1041. DOI 10.1136/bjsports-2016-096581', ar: 'العلاقة بين الحمل والإصابة معقدة ومتعددة العوامل؛ مفيش حد واحد آمن للكل.' },
     { id: 'gabbett16', lat: 'Gabbett TJ. The training-injury prevention paradox: should athletes be training smarter and harder? Br J Sports Med. 2016;50(5):273-280. DOI 10.1136/bjsports-2015-095788', ar: 'الحمل المزمن العالي ممكن يحمي، والحمل المنخفض المتكرر مش أمان في حد ذاته.' },
-    { id: 'blanch16', lat: 'Blanch P, Gabbett TJ. Has the athlete trained enough to return to play safely? The acute:chronic workload ratio permits clinicians to quantify a player\'s risk of subsequent injury. Br J Sports Med. 2016;50(8):471-475. DOI 10.1136/bjsports-2015-095445', ar: 'مصدر فكرة النسبة والنطاق ٠.٨–١.٣، من دراسات كريكيت ورجبي ودوري أسترالي.' },
+    { id: 'blanch16', lat: 'Blanch P, Gabbett TJ. Has the athlete trained enough to return to play safely? The acute:chronic workload ratio permits clinicians to quantify a player\'s risk of subsequent injury. Br J Sports Med. 2016;50(8):471-475. DOI 10.1136/bjsports-2015-095445', ar: 'مصدر فكرة النسبة والنطاق ٠\u066B٨ لـ ١\u066B٣، من دراسات كريكيت ورجبي ودوري أسترالي.' },
     { id: 'hulin16', lat: 'Hulin BT, et al. Spikes in acute workload are associated with increased injury risk in elite cricket fast bowlers. Br J Sports Med. 2016;48(8):708-712. DOI 10.1136/bjsports-2013-092524', ar: 'القفزة في الحمل الحاد مرتبطة بخطر أعلى — في عينة رماة سريعين كريكيت نخبة.' },
     { id: 'bowen17', lat: 'Bowen L, et al. Accumulated workloads and the acute:chronic workload ratio relate to injury risk in elite youth football players. Br J Sports Med. 2017;51(5):452-459. DOI 10.1136/bjsports-2015-095820', ar: 'في شباب نخبة كرة قدم: ارتباط موجود، وده ارتباط مش سببية.' },
     { id: 'imp20', lat: 'Impellizzeri FM, et al. Acute:Chronic Workload Ratio: Conceptual Issues and Fundamental Pitfalls. Int J Sports Physiol Perform. 2020;15(6):907-913. DOI 10.1123/ijspp.2019-0864', ar: 'مفيش دراسة قدّرت تأثير سببي؛ تغيير النسبة عشان تقلل الإصابات يفضل تخمين.' },
@@ -156,7 +166,7 @@
   function band(r) {
     if (r == null) return { id: 'na', label: 'مش محسوبة', cls: '', note: 'محتاج بيانات كفاية الأول.' };
     if (r < 0.8) return { id: 'low', label: 'أقل من المعتاد', cls: 'blu', note: 'الحمل أقل من المعتاد. ده مش أمان تلقائي: جابيت (٢٠١٦) ربط الحمل المنخفض المتكرر بخطر أعلى مش أقل.' };
-    if (r < 1.3) return { id: 'ok', label: 'داخل نطاق الموديل ٠.٨–١.٣', cls: 'grn', note: 'ده النطاق اللي اقترحه موديل بلانش وجابيت (٢٠١٦). النطاق نفسه متنازع عليه، ومش حد إصابة معتمد.' };
+    if (r < 1.3) return { id: 'ok', label: 'داخل نطاق الموديل ٠\u066B٨ لـ ١\u066B٣', cls: 'grn', note: 'ده النطاق اللي اقترحه موديل بلانش وجابيت (٢٠١٦). النطاق نفسه متنازع عليه، ومش حد إصابة معتمد.' };
     if (r < 1.5) return { id: 'high', label: 'أعلى من المعتاد', cls: 'gold', note: 'الأسبوع أعلى من متوسط الشهر. يستاهل تبص على مصدر الزيادة قبل ما تكررها.' };
     return { id: 'spike', label: 'قفزة حمل', cls: 'org', note: 'قفزة كبيرة فوق متوسط الشهر. ده اللي اتربط بالخطر في موديل جابيت، لكن الربط مش سببية.' };
   }
@@ -200,7 +210,7 @@
   }
   function rangeLine(rows) {
     if (!rows.length) return '';
-    return '<div class="hint dg" style="margin-top:2px">من ' + arDate(rows[0].d) + ' لـ ' + arDate(rows[rows.length - 1].d) + '</div>';
+    return '<div class="hint dg" style="margin-top:2px">من ' + arD(rows[0].d) + ' لـ ' + arD(rows[rows.length - 1].d) + '</div>';
   }
   function segs(rows, get, max) {
     var out = [], cur = [];
@@ -259,7 +269,7 @@
       return '<circle cx="' + sx(i, rows.length) + '" cy="' + sy(Math.min(2.4, r.ratio), max) + '" r="2.4" fill="#6D4FB8"/>';
     }).join('');
     return frame(bandRect + refs + lines + dots + xLabels(rows)) +
-      '<div class="lax-leg dg"><i style="background:#6D4FB8"></i>النسبة يوم بيوم <span class="lax-legsh grn"></span>نطاق الموديل (٠.٨ لـ ١.٣) <span class="lax-legsh red"></span>خط ١.٥</div>' + rangeLine(rows);
+      '<div class="lax-leg dg"><i style="background:#6D4FB8"></i>النسبة يوم بيوم <span class="lax-legsh grn"></span>نطاق الموديل (٠\u066B٨ لـ ١\u066B٣) <span class="lax-legsh red"></span>خط ١\u066B٥</div>' + rangeLine(rows);
   }
 
   /* ---------- ستايل المحور (جوه نفس هوية v4) ---------- */
@@ -323,10 +333,10 @@
       '<div class="lax-kpis">' +
       '<div class="lax-kpi"><b>' + nf(m.acute) + '</b><span>حمل آخر ٧ أيام (وحدة)</span></div>' +
       '<div class="lax-kpi"><b>' + nf(m.chronic) + '</b><span>المزمن — متوسط الأسبوع (وحدة)</span></div>' +
-      '<div class="lax-kpi"><b>' + (m.ratio == null ? '—' : ar(m.ratio.toFixed(2))) + '</b><span>الحاد ÷ المزمن</span></div>' +
+      '<div class="lax-kpi"><b>' + (m.ratio == null ? '—' : dec(m.ratio, 2)) + '</b><span>الحاد ÷ المزمن</span></div>' +
       '<div class="lax-kpi"><b>' + nf(m.sessions) + '</b><span>حصة في آخر ٢٨ يوم</span></div>' +
       '</div>' +
-      '<p class="hint dg" style="margin-top:8px">' + (m.ratio == null ? '' : nf(m.acute) + ' ÷ ' + nf(m.chronic) + ' = ' + ar(m.ratio.toFixed(2)) + ' — المزمن هنا متوسط أسبوعي، مش متوسط يومي.') + '</p>' +
+      '<p class="hint dg" style="margin-top:8px">' + (m.ratio == null ? '' : nf(m.acute) + ' ÷ ' + nf(m.chronic) + ' = ' + dec(m.ratio, 2) + ' — المزمن هنا متوسط أسبوعي، مش متوسط يومي.') + '</p>' +
       '<a class="btn block" href="#/load/acwr">افتح الحمل الحاد والمزمن</a></div>';
     h += '<div class="split" style="margin-top:14px">' +
       '<a class="tile" href="#/load/calc"><svg class="ico"><use href="#i-clock"/></svg><b>حاسبة حمل الجلسة</b><span>شدة × مدة = وحدة حمل</span></a>' +
@@ -383,7 +393,7 @@
     if (!list.length) return h + '<p class="card mut">لسه مفيش حصص مسجّلة. أول حصة تسجّلها هي اللي الرسم كله هيتبني عليها.</p>';
     h += '<table class="lax-tbl"><tr><th>التاريخ</th><th>النوع</th><th>دقيقة</th><th>RPE</th><th>الحمل</th><th></th></tr>' +
       list.map(function (s) {
-        return '<tr><td>' + arDate(s.d) + '</td><td>' + esc(s.kind || 'حصة') + '</td><td>' + ar(s.min) + '</td><td>' + ar(s.rpe) + '</td><td><b>' + ar(load(s)) + '</b></td>' +
+        return '<tr><td>' + arD(s.d) + '</td><td>' + esc(s.kind || 'حصة') + '</td><td>' + ar(s.min) + '</td><td>' + ar(s.rpe) + '</td><td><b>' + ar(load(s)) + '</b></td>' +
           '<td><button onclick="LAX.delSession(\'' + p.id + '\',\'' + s.id + '\')" aria-label="امسح" style="color:var(--red);font-size:16px">×</button></td></tr>';
       }).join('') + '</table>';
     return h;
@@ -399,30 +409,37 @@
     var after = metrics(q, d, S.method), before = metrics(p, d, S.method);
     var bb = band(after.ratio);
     var warn = '';
-    if (min > 0 && after.ratio != null && after.ratio >= 1.5) warn = '<div class="lax-alert"><b>بعد الحصة دي النسبة تبقى ' + ar(after.ratio.toFixed(2)) + ' — قفزة فوق ١.٥</b><p>ده مش منع، بس يستاهل تسأل: الزيادة دي مبررة ولا ممكن تتوزع على أكتر من يوم؟ العتبات من موديل جابيت، ومتنازع عليها (إمبيليزيري وزملاؤه ٢٠٢٠).</p></div>';
+    if (min > 0 && after.ratio != null && after.ratio >= 1.5) warn = '<div class="lax-alert"><b>بعد الحصة دي النسبة تبقى ' + dec(after.ratio, 2) + ' — قفزة فوق ١\u066B٥</b><p>ده مش منع، بس يستاهل تسأل: الزيادة دي مبررة ولا ممكن تتوزع على أكتر من يوم؟ العتبات من موديل جابيت، ومتنازع عليها (إمبيليزيري وزملاؤه ٢٠٢٠).</p></div>';
     else if (min > 0 && after.wow != null && after.wow >= 0.25) warn = '<div class="lax-alert gold"><b>الأسبوع أعلى من اللي قبله بـ' + ar(Math.round(after.wow * 100)) + '٪</b><p>مفيش رقم «آمن» معتمد للزيادة الأسبوعية. اللي بيهم إنك تعرف مصدر الزيادة وتقدر تشرحه.</p></div>';
     el.innerHTML = '<div class="lax-kpis">' +
       '<div class="lax-kpi"><b>' + nf(L) + '</b><span>حمل الحصة (AU)</span></div>' +
       '<div class="lax-kpi"><b>' + nf(after.acute) + '</b><span>الأسبوع بعد الإضافة (كان ' + nf(before.acute) + ')</span></div>' +
-      '<div class="lax-kpi"><b>' + (after.ratio == null ? '—' : ar(after.ratio.toFixed(2))) + '</b><span>النسبة بعد الإضافة</span></div>' +
-      '<div class="lax-kpi"><b style="font-size:13px;padding-top:4px">' + bb.label + '</b><span>' + (after.ratio == null ? 'محتاج بيانات أكتر' : 'قراءة النطاق') + '</span></div>' +
+      '<div class="lax-kpi"><b>' + (after.ratio == null ? '—' : dec(after.ratio, 2)) + '</b><span>النسبة بعد الإضافة</span></div>' +
+      '<div class="lax-kpi"><b style="font-size:13px;padding-top:4px">' + bandShort(after.ratio) + '</b><span>' + (after.ratio == null ? 'محتاج بيانات أكتر' : 'حالة الحمل بعد الإضافة') + '</span></div>' +
       '</div>' + warn + '<p class="hint" style="margin-top:6px">الحساب: ' + ar(min) + ' دقيقة × جهد ' + ar(rpe) + ' = ' + nf(L) + ' وحدة.</p>';
     if (window.arabize) try { arabize(el); } catch (e) { }
   }
 
   /* ---------- الحمل الحاد والمزمن ---------- */
+  function bandShort(r) {
+    if (r == null) return '—';
+    if (r < 0.8) return 'أقل من المعتاد';
+    if (r < 1.3) return 'داخل النطاق';
+    if (r < 1.5) return 'أعلى من المعتاد';
+    return 'قفزة حمل';
+  }
   function alerts(m) {
     var out = [];
     if (!m.sessions) { out.push({ cls: 'b', t: 'مفيش بيانات في آخر ٢٨ يوم', p: 'سجّل حصص من صفحة الحاسبة الأول. من غير بيانات مفيش حمل حاد ولا مزمن.' }); return out; }
     if (m.av28 < 14) out.push({ cls: 'b', t: 'التاريخ اللي وراك قصير', p: 'المزمن محسوب على ' + ar(m.av28) + ' يوم بس. النسبة قبل ١٤ يوم مش بتتحسب هنا، لأن مفيش شهر كامل تقارن بيه.' });
     if (m.ratio != null) {
-      if (m.ratio >= 1.5) out.push({ cls: '', t: 'قفزة حمل — النسبة ' + ar(m.ratio.toFixed(2)), p: 'الأسبوع أعلى من متوسط الشهر بنسبة كبيرة. في موديل جابيت القفزة دي مرتبطة بخطر أعلى (عينة كريكيت ورجبي)، والمراجعات المنهجية لقت النتائج غير متسقة. القرار: شوف الحصة اللي عملت القفزة قبل ما تضيف زيها.' });
-      else if (m.ratio >= 1.3) out.push({ cls: 'gold', t: 'أعلى من المعتاد — النسبة ' + ar(m.ratio.toFixed(2)), p: 'فوق النطاق اللي الموديل سماه الأقل خطورة، وتحت خط القفزة. مش إنذار، بس رقم يستاهل تفسير.' });
-      else if (m.ratio < 0.8) out.push({ cls: 'b', t: 'أقل من المعتاد — النسبة ' + ar(m.ratio.toFixed(2)), p: 'الحمل نازل. جابيت (٢٠١٦) لاحظ إن الحمل المنخفض المتكرر بيرتبط بخطر أعلى مش أقل، لأن اللياقة نفسها بتحمي.' });
-      else out.push({ cls: 'g', t: 'داخل نطاق الموديل ٠.٨–١.٣', p: 'ده النطاق اللي اقترحه بلانش وجابيت (٢٠١٦). النطاق نفسه منقود: مش مشتق من بيانات إصابة، والمراجعات لقت الدليل غير متسق.' });
+      if (m.ratio >= 1.5) out.push({ cls: '', t: 'قفزة حمل — النسبة ' + dec(m.ratio, 2), p: 'الأسبوع أعلى من متوسط الشهر بنسبة كبيرة. في موديل جابيت القفزة دي مرتبطة بخطر أعلى (عينة كريكيت ورجبي)، والمراجعات المنهجية لقت النتائج غير متسقة. القرار: شوف الحصة اللي عملت القفزة قبل ما تضيف زيها.' });
+      else if (m.ratio >= 1.3) out.push({ cls: 'gold', t: 'أعلى من المعتاد — النسبة ' + dec(m.ratio, 2), p: 'فوق النطاق اللي الموديل سماه الأقل خطورة، وتحت خط القفزة. مش إنذار، بس رقم يستاهل تفسير.' });
+      else if (m.ratio < 0.8) out.push({ cls: 'b', t: 'أقل من المعتاد — النسبة ' + dec(m.ratio, 2), p: 'الحمل نازل. جابيت (٢٠١٦) لاحظ إن الحمل المنخفض المتكرر بيرتبط بخطر أعلى مش أقل، لأن اللياقة نفسها بتحمي.' });
+      else out.push({ cls: 'g', t: 'داخل نطاق الموديل ٠\u066B٨ لـ ١\u066B٣', p: 'ده النطاق اللي اقترحه بلانش وجابيت (٢٠١٦). النطاق نفسه منقود: مش مشتق من بيانات إصابة، والمراجعات لقت الدليل غير متسق.' });
     }
     if (m.wow != null && m.wow >= 0.25) out.push({ cls: 'gold', t: 'زيادة أسبوعية ' + ar(Math.round(m.wow * 100)) + '٪', p: 'الأسبوع أعلى من اللي قبله. مفيش نسبة زيادة معتمدة علميًا؛ اللي بيهم إن الزيادة تكون متفسرة ومتوزعة.' });
-    if (m.monotony != null && m.monotony >= 2) out.push({ cls: 'gold', t: 'رتابة عالية (' + ar(m.monotony.toFixed(1)) + ')', p: 'أحمال الأيام متقاربة جدًا من غير تذبذب. فوستر (١٩٩٨) اقترح إن الرتابة العالية مع إجهاد عالي مرتبطة بعلامات إجهاد مزمن — ده اقتراح تفسيري، مش قانون.' });
+    if (m.monotony != null && m.monotony >= 2) out.push({ cls: 'gold', t: 'رتابة عالية (' + dec(m.monotony, 1) + ')', p: 'أحمال الأيام متقاربة جدًا من غير تذبذب. فوستر (١٩٩٨) اقترح إن الرتابة العالية مع إجهاد عالي مرتبطة بعلامات إجهاد مزمن — ده اقتراح تفسيري، مش قانون.' });
     return out;
   }
   function vAcwr() {
@@ -433,14 +450,14 @@
     h += '<div class="lax-tabs">' +
       '<button class="lax-tab' + (S.method === 'simple' ? ' on' : '') + '" onclick="LAX.method(\'simple\')">نافذة ثابتة (المتعارف عليه)</button>' +
       '<button class="lax-tab' + (S.method === 'ewma' ? ' on' : '') + '" onclick="LAX.method(\'ewma\')">متوسط متحرك أسي EWMA</button></div>';
-    h += '<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:15px">' + esc(p.name) + ' · ' + arDate(ref) + '</b><span class="badge ' + b.cls + '">' + b.label + '</span></div>' +
+    h += '<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:15px">' + esc(p.name) + ' · ' + arD(ref) + '</b><span class="badge ' + b.cls + '">' + b.label + '</span></div>' +
       '<div class="lax-kpis">' +
       '<div class="lax-kpi"><b>' + nf(m.acute) + '</b><span>حاد — مجموع ٧ أيام (وحدة)</span></div>' +
       '<div class="lax-kpi"><b>' + nf(m.chronic) + '</b><span>مزمن — متوسط الأسبوع على ' + ar(m.av28) + ' يوم (وحدة)</span></div>' +
-      '<div class="lax-kpi"><b>' + (m.ratio == null ? '—' : ar(m.ratio.toFixed(2))) + '</b><span>النسبة الحاد ÷ المزمن</span></div>' +
+      '<div class="lax-kpi"><b>' + (m.ratio == null ? '—' : dec(m.ratio, 2)) + '</b><span>النسبة الحاد ÷ المزمن</span></div>' +
       '<div class="lax-kpi"><b>' + nf(m.sessions) + '</b><span>حصة في آخر ٢٨ يوم</span></div>' +
       '</div>' +
-      '<p class="hint dg" style="margin-top:8px">' + (m.ratio == null ? '' : nf(m.acute) + ' ÷ ' + nf(m.chronic) + ' = ' + ar(m.ratio.toFixed(2))) + '</p>' +
+      '<p class="hint dg" style="margin-top:8px">' + (m.ratio == null ? '' : nf(m.acute) + ' ÷ ' + nf(m.chronic) + ' = ' + dec(m.ratio, 2)) + '</p>' +
       '<p class="hint" style="margin-top:8px">الطريقة: ' + (S.method === 'ewma' ? 'المتوسط المتحرك الأسي (ويليامز وزملاؤه ٢٠١٧) — بيوزن الأيام القريبة أكتر.' : 'نافذة ٧ أيام على ٢٨ يوم (الطريقة الأشهر في الأدبيات) — كل يوم في الشهر ليه نفس الوزن.') + '</p>' +
       '<p class="hint">' + b.note + '</p></div>';
     var al = alerts(m);
@@ -454,7 +471,7 @@
       '<p class="hint" style="margin-top:6px">كل نقطة بتحسب النسبة في يومها من الـ٢٨ يوم اللي قبله. الأيام اللي مفيش لها شهر كامل بتتساب من غير نقطة.</p>' +
       citeAr(['blanch16', 'williams17']) + cite(['blanch16', 'williams17']) + '</div>';
     h += '<h2><svg class="ico"><use href="#i-target"/></svg>الرتابة والإجهاد</h2><div class="card"><div class="lax-kpis">' +
-      '<div class="lax-kpi"><b>' + (m.monotony == null ? '—' : ar(m.monotony.toFixed(1))) + '</b><span>الرتابة (فوستر)</span></div>' +
+      '<div class="lax-kpi"><b>' + (m.monotony == null ? '—' : dec(m.monotony, 1)) + '</b><span>الرتابة (فوستر)</span></div>' +
       '<div class="lax-kpi"><b>' + (m.strain == null ? '—' : nf(m.strain)) + '</b><span>الإجهاد = الحمل × الرتابة</span></div></div>' +
       '<p class="mut" style="font-size:12.5px;margin-top:8px">الرتابة = متوسط الحمل اليومي ÷ الانحراف المعياري للأسبوع. لما كل يوم شبيه بالتاني الرقم بيعلى. فوستر (١٩٩٨) اقترح الرقمين دول كعلامة على حمل متكرر من غير تذبذب — اقترحهم كملاحظة، مش كحد.</p>' +
       citeAr(['foster98']) + cite(['foster98']) + '</div>';
@@ -469,7 +486,7 @@
       '<li><b>الحاد جزء من المزمن.</b> الرقمين مش مستقلين، والارتباط الناتج عن النسبة مضلل رياضيًا <span class="dg">[14]</span>.</li>' +
       '<li><b>مفيش تقدير سببي.</b> مفيش دراسة قدّرت تأثير سببي؛ تغيير النسبة عشان تقلل الإصابات يفضل تخمين <span class="dg">[12]</span>.</li>' +
       '<li><b>دعوة لإسقاطه.</b> فيه ورقة ٢٠٢١ عنوانها «وقت إسقاط ACWR والنظرية اللي وراه» <span class="dg">[13]</span>.</li>' +
-      '<li><b>النطاق ٠.٨–١.٣ من الموديل.</b> اقترحه بلانش وجابيت من دراسات على كريكيت ورجبي ودوري أسترالي، ومش مشتق من بيانات إصابة <span class="dg">[9]</span>.</li>' +
+      '<li><b>النطاق ٠\u066B٨ لـ ١\u066B٣ من الموديل.</b> اقترحه بلانش وجابيت من دراسات على كريكيت ورجبي ودوري أسترالي، ومش مشتق من بيانات إصابة <span class="dg">[9]</span>.</li>' +
       '<li><b>المراجعات المنهجية مش متسقة.</b> مش كل الدراسات لقت نفس الاتجاه <span class="dg">[16][17]</span>.</li>' +
       '<li><b>عينات معينة.</b> أشهر نتائج القفزة جاية من رماة كريكيت سريعين <span class="dg">[10]</span> وشباب نخبة في كرة القدم <span class="dg">[11]</span> — النتيجة على عينة مش قاعدة لكل اللاعبين.</li>' +
       '<li><b>طريقة الحساب بتغيّر الرقم.</b> النافذة الثابتة وEWMA بيدّوا أرقام مختلفة لنفس البيانات <span class="dg">[15]</span>، والاتنين فيهم نفس مشكلة النسبة.</li>' +
@@ -548,11 +565,11 @@
           '<span class="hint" style="display:block;font-size:10.5px">' + esc(w.focus) + '</span>' +
           '<span style="display:block;height:8px;border-radius:4px;background:#EDE4D5;margin-top:3px"><i style="display:block;height:8px;border-radius:4px;width:' + pct + '%;background:' + phaseColor(w.phase) + '"></i></span></span>' +
           '<span style="width:66px;text-align:left"><b class="dg" style="font-family:Tahoma,Arial,sans-serif">' + nf(w.target) + '</b>' +
-          '<span class="hint" style="display:block;font-size:10px">' + (w.delta > 0 ? '+' : '') + ar(Math.round(w.delta * 100)) + '٪</span></span></div>';
+          '<span class="hint" style="display:block;font-size:10px">' + (w.delta >= 0 ? 'زيادة ' : 'نقص ') + ar(Math.abs(Math.round(w.delta * 100))) + '٪</span></span></div>';
       }).join('') + '</div>';
-    h += '<h2><svg class="ico"><use href="#i-path"/></svg>أسابيع الموسم بالتاريخ</h2><div class="card" style="overflow-x:auto"><table class="lax-tbl"><tr><th>أسبوع</th><th>من</th><th>لـ</th><th>الفترة</th><th>الهدف</th></tr>' +
+    h += '<h2><svg class="ico"><use href="#i-path"/></svg>أسابيع الموسم بالتاريخ</h2><div class="card" style="overflow-x:auto"><table class="lax-tbl"><tr><th>أسبوع</th><th>الأيام</th><th>الفترة</th><th>الهدف</th></tr>' +
       weeks.map(function (w) {
-        return '<tr><td>' + ar(w.i) + '</td><td>' + arDate(w.start) + '</td><td>' + arDate(w.end) + '</td><td><span class="badge" style="border-color:' + phaseColor(w.phase) + '55;background:' + phaseColor(w.phase) + '14;color:' + phaseColor(w.phase) + '">' + esc(w.phase) + '</span></td><td><b class="dg">' + nf(w.target) + '</b></td></tr>';
+        return '<tr><td>' + ar(w.i) + '</td><td colspan="2">' + arRange(w.start, w.end) + '</td><td><span class="badge" style="border-color:' + phaseColor(w.phase) + '55;background:' + phaseColor(w.phase) + '14;color:' + phaseColor(w.phase) + '">' + esc(w.phase) + '</span></td><td><b class="dg">' + nf(w.target) + '</b></td></tr>';
       }).join('') + '</table></div>';
     h += '<div class="card"><b style="font-size:14px">الافتراضات (تخطيط، مش نتائج دراسة)</b>' +
       '<ul class="mut" style="font-size:12.5px;padding-right:18px;line-height:1.9;margin-top:6px">' +
@@ -574,7 +591,7 @@
       var m = metrics(p, today(), S.method), b = band(m.ratio);
       return '<a class="row" href="#/load/player/' + p.id + '"><span class="n"><span class="t">' + esc(p.name) + '</span>' +
         '<span class="s">' + ar((p.sessions || []).length) + ' حصة مسجّلة · الأسبوع ' + ar(m.acute) + ' وحدة' + (p.pos ? ' · ' + esc(p.pos) : '') + '</span></span>' +
-        '<span class="badge ' + b.cls + '">' + (m.ratio == null ? '—' : ar(m.ratio.toFixed(2))) + '</span></a>';
+        '<span class="badge ' + b.cls + '">' + (m.ratio == null ? '—' : dec(m.ratio, 2)) + '</span></a>';
     }).join('');
     h += '<h2><svg class="ico"><use href="#i-user"/></svg>ضيف لاعب</h2><div class="card">' +
       '<div class="lax-form"><div><label>الاسم</label><input id="lax-pname" type="text" placeholder="اسم اللاعب"></div>' +
@@ -594,11 +611,11 @@
     var m = metrics(p, today(), S.method), b = band(m.ratio);
     var list = (p.sessions || []).slice().sort(function (a, b2) { return a.d < b2.d ? 1 : -1; });
     var h = back('#/load/log', 'السجل') + '<h1>' + esc(p.name) + '</h1>' +
-      '<p class="mut">' + (p.pos ? esc(p.pos) + ' · ' : '') + ar(list.length) + ' حصة مسجّلة' + (m.lastD ? ' · آخر حصة ' + arDate(m.lastD) : '') + '</p>';
+      '<p class="mut">' + (p.pos ? esc(p.pos) + ' · ' : '') + ar(list.length) + ' حصة مسجّلة' + (m.lastD ? ' · آخر حصة ' + arD(m.lastD) : '') + '</p>';
     h += '<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1">آخر ٢٨ يوم</b><span class="badge ' + b.cls + '">' + b.label + '</span></div>' +
       '<div class="lax-kpis"><div class="lax-kpi"><b>' + nf(m.acute) + '</b><span>حاد — ٧ أيام</span></div>' +
       '<div class="lax-kpi"><b>' + nf(m.chronic) + '</b><span>مزمن — متوسط الأسبوع</span></div>' +
-      '<div class="lax-kpi"><b>' + (m.ratio == null ? '—' : ar(m.ratio.toFixed(2))) + '</b><span>النسبة</span></div>' +
+      '<div class="lax-kpi"><b>' + (m.ratio == null ? '—' : dec(m.ratio, 2)) + '</b><span>النسبة</span></div>' +
       '<div class="lax-kpi"><b>' + ar(m.sessions) + '</b><span>حصة في ٢٨ يوم</span></div></div>' +
       '<div class="btnrow"><a class="btn sm" href="#/load/calc" onclick="LAX.pick(\'' + p.id + '\')">سجّل حصة</a>' +
       '<a class="btn ghost sm" href="#/load/acwr" onclick="LAX.pick(\'' + p.id + '\')">الرسم الكامل</a></div></div>';
@@ -606,7 +623,7 @@
     if (!list.length) h += '<p class="card mut">مفيش حصص.</p>';
     else h += '<div class="card" style="overflow-x:auto"><table class="lax-tbl"><tr><th>التاريخ</th><th>النوع</th><th>دقيقة</th><th>RPE</th><th>الحمل</th><th></th></tr>' +
       list.map(function (s) {
-        return '<tr><td>' + arDate(s.d) + '</td><td>' + esc(s.kind || 'حصة') + '</td><td>' + ar(s.min) + '</td><td>' + ar(s.rpe) + '</td><td><b>' + ar(load(s)) + '</b></td>' +
+        return '<tr><td>' + arD(s.d) + '</td><td>' + esc(s.kind || 'حصة') + '</td><td>' + ar(s.min) + '</td><td>' + ar(s.rpe) + '</td><td><b>' + ar(load(s)) + '</b></td>' +
           '<td><button onclick="LAX.delSession(\'' + p.id + '\',\'' + s.id + '\')" aria-label="امسح" style="color:var(--red);font-size:16px">×</button></td></tr>';
       }).join('') + '</table></div>';
     h += '<div class="card"><div class="btnrow"><button class="btn ghost sm" onclick="LAX.renamePlayer(\'' + p.id + '\')">غيّر الاسم</button>' +
