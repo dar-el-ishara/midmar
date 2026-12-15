@@ -922,7 +922,13 @@ window.arabize=function(root){
     if(p.closest&&p.closest('[dir="ltr"],.en,code,pre,.dg'))continue;
     var v=node.nodeValue;
     if(!/[0-9\u0660-\u0669]/.test(v))continue;
-    var ar=v.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]});
+    var ar=v.replace(/\S+/g,function(tok,off,all){
+      if(/[A-Za-z]/.test(tok))return tok;
+      var before=all.slice(0,off).replace(/\s+$/,'');
+      var prev=before.slice(before.search(/\S*$/));
+      if(/[A-Za-z]/.test(prev))return tok;
+      return tok.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]});
+    });
     if(!document.createDocumentFragment){node.nodeValue=ar;continue}
     var parts=ar.split(/([\u0660-\u0669]+)/),frag=document.createDocumentFragment();
     for(var j=0;j<parts.length;j++){
@@ -1395,8 +1401,7 @@ function vLesson(lid){
   }
   h+=srcHTML(l);
   h+='<div class="card"><b style="font-size:14px"><svg class="ico sm" style="vertical-align:-3px"><use href="#i-note"/></svg> ملاحظتك على الدرس</b><textarea id="note" onchange="saveNote(\''+l.id+'\',this.value)" placeholder="اكتب هنا…">'+esc(S.notes[lid]||'')+'</textarea></div>';
-  h+='<div class="btnrow"><button class="btn '+(done?'grn':'')+'" onclick="toggleDone(\''+l.id+'\')"><svg class="ico sm"><use href="#i-check"/></svg>'+(done?'مكتمل':'علّمه كمكتمل')+'</button>'+
-     '<button class="btn ghost" onclick="toggleFav(\''+l.id+'\')"><svg class="ico sm"><use href="#i-star"/></svg>'+(fav?'في المفضلة':'أضف للمفضلة')+'</button></div>';
+  h+='<div class="btnrow"><button class="btn ghost" onclick="toggleFav(\''+l.id+'\')"><svg class="ico sm"><use href="#i-star"/></svg>'+(fav?'في المفضلة':'أضف للمفضلة')+'</button></div>';
   h+='<div class="split" style="margin-top:8px"><button class="btn ghost sm" onclick="shareLesson(\''+l.id+'\')">مشاركة الدرس</button><button class="btn ghost sm" onclick="window.print()">طباعة / PDF</button></div>';
   h+='<div class="split" style="margin-top:6px">'+
      (prev?'<a class="btn ghost sm" href="#/lesson/'+prev.id+'"><svg class="ico sm"><use href="#i-chevl"/></svg>السابق</a>':'<span></span>')+
