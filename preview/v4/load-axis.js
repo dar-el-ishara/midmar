@@ -24,6 +24,26 @@
   function arDate(s) { var p = String(s || '').split('-'); return p.length === 3 ? ar(p[2] + '/' + p[1]) : ''; }
   function uid(p) { return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pct1(x) { return Math.round(x * 10) / 10; }
+  /* رقم بفواصل آلاف + أرقام عربية: ٢,٦٠٨ */
+  function nf(n) { var v = String(Math.round(+n || 0)); return ar(v.replace(/\B(?=(\d{3})+(?!\d))/g, ',')); }
+  function numOf(str) {
+    var t = String(str == null ? '' : str).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); }).replace(/[^\d.\-]/g, '');
+    var v = parseFloat(t); return isFinite(v) ? v : 0;
+  }
+  /* نص التاريخ بالمصري: ١٥/١٢/٢٠٢٦ ↔ 2026-12-15 */
+  function toISO(str) {
+    var t = String(str == null ? '' : str).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); }).replace(/[^\d\/\-\.]/g, '');
+    var p = t.split(/[\/\-\.]/).filter(Boolean);
+    if (p.length !== 3) return null;
+    var d = +p[0], m = +p[1], y = +p[2];
+    if (String(p[2]).length !== 4) return null;
+    if (m > 12 && d <= 12) { var t2 = d; d = m; m = t2; }
+    if (!(y > 1900 && y < 2200 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+    var dt = new Date(y, m - 1, d);
+    if (dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return iso(dt);
+  }
+  function dInput(isoStr) { var p = String(isoStr || today()).split('-'); return ar(p[2] + '/' + p[1] + '/' + p[0]); }
 
   /* ---------- المصادر (لاتيني + شرح عربي) ---------- */
   var SRC = [
@@ -301,11 +321,12 @@
       '<p class="mut">خمس أدوات بتشتغل مع بعض: تسجّل حمل الحصة، تشوف الحمل الحاد والمزمن، تعرف لو فيه قفزة، تبني خطة موسم، وتحفظ تاريخ كل لاعب. كل حاجة بتتحفظ على جهازك وبتشتغل من غير نت.</p>';
     h += '<div class="card glass"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">' + esc(p.name) + '</b><span class="badge ' + b.cls + '">' + b.label + '</span></div>' +
       '<div class="lax-kpis">' +
-      '<div class="lax-kpi"><b>' + ar(m.acute) + '</b><span>حمل آخر ٧ أيام (وحدة)</span></div>' +
-      '<div class="lax-kpi"><b>' + ar(Math.round(m.chronic)) + '</b><span>المزمن — متوسط الأسبوع</span></div>' +
+      '<div class="lax-kpi"><b>' + nf(m.acute) + '</b><span>حمل آخر ٧ أيام (وحدة)</span></div>' +
+      '<div class="lax-kpi"><b>' + nf(m.chronic) + '</b><span>المزمن — متوسط الأسبوع (وحدة)</span></div>' +
       '<div class="lax-kpi"><b>' + (m.ratio == null ? '—' : ar(m.ratio.toFixed(2))) + '</b><span>الحاد ÷ المزمن</span></div>' +
-      '<div class="lax-kpi"><b>' + ar(m.sessions) + '</b><span>حصة في آخر ٢٨ يوم</span></div>' +
+      '<div class="lax-kpi"><b>' + nf(m.sessions) + '</b><span>حصة في آخر ٢٨ يوم</span></div>' +
       '</div>' +
+      '<p class="hint dg" style="margin-top:8px">' + (m.ratio == null ? '' : nf(m.acute) + ' ÷ ' + nf(m.chronic) + ' = ' + ar(m.ratio.toFixed(2)) + ' — المزمن هنا متوسط أسبوعي، مش متوسط يومي.') + '</p>' +
       '<a class="btn block" href="#/load/acwr">افتح الحمل الحاد والمزمن</a></div>';
     h += '<div class="split" style="margin-top:14px">' +
       '<a class="tile" href="#/load/calc"><svg class="ico"><use href="#i-clock"/></svg><b>حاسبة حمل الجلسة</b><span>شدة × مدة = وحدة حمل</span></a>' +
@@ -330,11 +351,14 @@
       '<p class="mut">الحمل = شدة الجهد × المدة. الشدة من صفر لعشرة زي ما اللاعب حسّها، والمدة بالدقايق، والناتج بوحدة حمل (AU) بتتجمع على الأسبوع.</p>';
     h += playerBar(p);
     h += '<div class="card">';
-    h += '<div class="lax-form"><div><label for="lax-d">التاريخ</label><input id="lax-d" type="date" value="' + d + '" onchange="LAX.calcLive()"></div>' +
+    h += '<div class="lax-form"><div><label for="lax-d">التاريخ (يوم/شهر/سنة)</label>' +
+      '<div style="display:flex;gap:6px;align-items:center;position:relative"><input id="lax-d" type="text" inputmode="numeric" dir="ltr" style="text-align:center" value="' + dInput(d) + '" oninput="LAX.calcLive()" placeholder="١٥/١٢/٢٠٢٦" aria-label="تاريخ الحصة">' +
+      '<button type="button" class="btn ghost sm" aria-label="اختار من التقويم" onclick="LAX.pickDate()" style="padding:9px 10px;flex:none"><svg class="ico sm"><use href="#i-clock"/></svg></button>' +
+      '<input id="lax-dp" type="date" value="' + d + '" onchange="LAX.datePicked(this.value)" aria-hidden="true" tabindex="-1" style="position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></div></div>' +
       '<div><label for="lax-kind">نوع الحصة</label><select id="lax-kind" onchange="LAX.calcLive()">' +
       KINDS.map(function (k) { return '<option' + (k === C.kind ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div></div>';
     h += '<label for="lax-min" style="font-size:12px;color:var(--dim);display:block;margin:10px 0 3px">المدة (دقيقة)</label>' +
-      '<input id="lax-min" type="number" min="1" max="300" step="5" value="' + min + '" inputmode="numeric" oninput="LAX.calcLive()" style="width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:11px;padding:9px 10px;font-size:16px">' +
+      '<input id="lax-min" type="text" inputmode="numeric" value="' + ar(min) + '" oninput="LAX.calcLive()" aria-label="مدة الحصة بالدقايق" style="width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:11px;padding:9px 10px;font-size:16px;text-align:center">' +
       '<div class="chips" style="margin-top:6px">' + [45, 60, 75, 90, 105, 120].map(function (n) {
         return '<button class="chip' + (n === min ? ' on' : '') + '" onclick="LAX.setMin(' + n + ')">' + ar(n) + '</button>';
       }).join('') + '</div>';
@@ -366,9 +390,9 @@
   }
   function calcPreview() {
     var p = sel(), el = $('lax-live'); if (!el) return;
-    var min = +($('lax-min') ? $('lax-min').value : 0) || 0;
+    var min = numOf($('lax-min') ? $('lax-min').value : 0);
     var rpe = +($('lax-rpe') ? $('lax-rpe').value : 0) || 0;
-    var d = ($('lax-d') ? $('lax-d').value : '') || today();
+    var d = toISO($('lax-d') ? $('lax-d').value : '') || today();
     var kind = ($('lax-kind') ? $('lax-kind').value : 'حصة');
     var L = Math.round(min * rpe);
     var q = { id: p.id, name: p.name, pos: p.pos, sessions: (p.sessions || []).concat([{ id: 'tmp', d: d, min: min, rpe: rpe, kind: kind }]) };
@@ -378,11 +402,11 @@
     if (min > 0 && after.ratio != null && after.ratio >= 1.5) warn = '<div class="lax-alert"><b>بعد الحصة دي النسبة تبقى ' + ar(after.ratio.toFixed(2)) + ' — قفزة فوق ١.٥</b><p>ده مش منع، بس يستاهل تسأل: الزيادة دي مبررة ولا ممكن تتوزع على أكتر من يوم؟ العتبات من موديل جابيت، ومتنازع عليها (إمبيليزيري وزملاؤه ٢٠٢٠).</p></div>';
     else if (min > 0 && after.wow != null && after.wow >= 0.25) warn = '<div class="lax-alert gold"><b>الأسبوع أعلى من اللي قبله بـ' + ar(Math.round(after.wow * 100)) + '٪</b><p>مفيش رقم «آمن» معتمد للزيادة الأسبوعية. اللي بيهم إنك تعرف مصدر الزيادة وتقدر تشرحه.</p></div>';
     el.innerHTML = '<div class="lax-kpis">' +
-      '<div class="lax-kpi"><b>' + ar(L) + '</b><span>حمل الحصة (AU)</span></div>' +
-      '<div class="lax-kpi"><b>' + ar(after.acute) + '</b><span>الأسبوع بعد الإضافة (كان ' + ar(before.acute) + ')</span></div>' +
+      '<div class="lax-kpi"><b>' + nf(L) + '</b><span>حمل الحصة (AU)</span></div>' +
+      '<div class="lax-kpi"><b>' + nf(after.acute) + '</b><span>الأسبوع بعد الإضافة (كان ' + nf(before.acute) + ')</span></div>' +
       '<div class="lax-kpi"><b>' + (after.ratio == null ? '—' : ar(after.ratio.toFixed(2))) + '</b><span>النسبة بعد الإضافة</span></div>' +
       '<div class="lax-kpi"><b style="font-size:13px;padding-top:4px">' + bb.label + '</b><span>' + (after.ratio == null ? 'محتاج بيانات أكتر' : 'قراءة النطاق') + '</span></div>' +
-      '</div>' + warn + '<p class="hint" style="margin-top:6px">الحساب: ' + ar(min) + ' دقيقة × جهد ' + ar(rpe) + ' = ' + ar(L) + ' وحدة.</p>';
+      '</div>' + warn + '<p class="hint" style="margin-top:6px">الحساب: ' + ar(min) + ' دقيقة × جهد ' + ar(rpe) + ' = ' + nf(L) + ' وحدة.</p>';
     if (window.arabize) try { arabize(el); } catch (e) { }
   }
 
@@ -411,11 +435,12 @@
       '<button class="lax-tab' + (S.method === 'ewma' ? ' on' : '') + '" onclick="LAX.method(\'ewma\')">متوسط متحرك أسي EWMA</button></div>';
     h += '<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:15px">' + esc(p.name) + ' · ' + arDate(ref) + '</b><span class="badge ' + b.cls + '">' + b.label + '</span></div>' +
       '<div class="lax-kpis">' +
-      '<div class="lax-kpi"><b>' + ar(m.acute) + '</b><span>حاد — ٧ أيام</span></div>' +
-      '<div class="lax-kpi"><b>' + ar(Math.round(m.chronic)) + '</b><span>مزمن — متوسط الأسبوع على ' + ar(m.av28) + ' يوم</span></div>' +
+      '<div class="lax-kpi"><b>' + nf(m.acute) + '</b><span>حاد — مجموع ٧ أيام (وحدة)</span></div>' +
+      '<div class="lax-kpi"><b>' + nf(m.chronic) + '</b><span>مزمن — متوسط الأسبوع على ' + ar(m.av28) + ' يوم (وحدة)</span></div>' +
       '<div class="lax-kpi"><b>' + (m.ratio == null ? '—' : ar(m.ratio.toFixed(2))) + '</b><span>النسبة الحاد ÷ المزمن</span></div>' +
-      '<div class="lax-kpi"><b>' + ar(m.sessions) + '</b><span>حصة في آخر ٢٨ يوم</span></div>' +
+      '<div class="lax-kpi"><b>' + nf(m.sessions) + '</b><span>حصة في آخر ٢٨ يوم</span></div>' +
       '</div>' +
+      '<p class="hint dg" style="margin-top:8px">' + (m.ratio == null ? '' : nf(m.acute) + ' ÷ ' + nf(m.chronic) + ' = ' + ar(m.ratio.toFixed(2))) + '</p>' +
       '<p class="hint" style="margin-top:8px">الطريقة: ' + (S.method === 'ewma' ? 'المتوسط المتحرك الأسي (ويليامز وزملاؤه ٢٠١٧) — بيوزن الأيام القريبة أكتر.' : 'نافذة ٧ أيام على ٢٨ يوم (الطريقة الأشهر في الأدبيات) — كل يوم في الشهر ليه نفس الوزن.') + '</p>' +
       '<p class="hint">' + b.note + '</p></div>';
     var al = alerts(m);
@@ -430,7 +455,7 @@
       citeAr(['blanch16', 'williams17']) + cite(['blanch16', 'williams17']) + '</div>';
     h += '<h2><svg class="ico"><use href="#i-target"/></svg>الرتابة والإجهاد</h2><div class="card"><div class="lax-kpis">' +
       '<div class="lax-kpi"><b>' + (m.monotony == null ? '—' : ar(m.monotony.toFixed(1))) + '</b><span>الرتابة (فوستر)</span></div>' +
-      '<div class="lax-kpi"><b>' + (m.strain == null ? '—' : ar(Math.round(m.strain))) + '</b><span>الإجهاد = الحمل × الرتابة</span></div></div>' +
+      '<div class="lax-kpi"><b>' + (m.strain == null ? '—' : nf(m.strain)) + '</b><span>الإجهاد = الحمل × الرتابة</span></div></div>' +
       '<p class="mut" style="font-size:12.5px;margin-top:8px">الرتابة = متوسط الحمل اليومي ÷ الانحراف المعياري للأسبوع. لما كل يوم شبيه بالتاني الرقم بيعلى. فوستر (١٩٩٨) اقترح الرقمين دول كعلامة على حمل متكرر من غير تذبذب — اقترحهم كملاحظة، مش كحد.</p>' +
       citeAr(['foster98']) + cite(['foster98']) + '</div>';
     h += critiqueCard();
@@ -505,16 +530,16 @@
     var h = back('#/load') + '<h1>خطة الموسم والتقسيم</h1>' +
       '<p class="mut">الخطة بتقسّم الموسم لفترات، وكل أسبوع له حمل مستهدف بوحدة الحمل اللي بتسجّلها. الأرقام هنا <b>أهداف تخطيط</b> مش قياسات، والافتراضات مكتوبة في آخر الصفحة.</p>';
     h += '<div class="card"><div class="lax-form">' +
-      '<div><label>بداية الموسم</label><input type="date" value="' + cfg.start + '" onchange="LAX.planSet(\'start\',this.value)"></div>' +
-      '<div><label>عدد الأسابيع</label><input type="number" min="4" max="52" value="' + cfg.weeks + '" oninput="LAX.planSet(\'weeks\',this.value)"></div>' +
-      '<div><label>أسابيع الإعداد</label><input type="number" min="0" max="20" value="' + cfg.prep + '" oninput="LAX.planSet(\'prep\',this.value)"></div>' +
-      '<div><label>أسابيع المنافسة</label><input type="number" min="0" max="40" value="' + cfg.comp + '" oninput="LAX.planSet(\'comp\',this.value)"></div>' +
-      '<div><label>حمل الأسبوع الأساسي (AU)</label><input type="number" min="50" max="5000" step="50" value="' + cfg.base + '" oninput="LAX.planSet(\'base\',this.value)"></div>' +
-      '<div><label>حصص في الأسبوع</label><input type="number" min="1" max="14" value="' + cfg.perWeek + '" oninput="LAX.planSet(\'perWeek\',this.value)"></div>' +
+      '<div><label>بداية الموسم (يوم/شهر/سنة)</label><input type="text" inputmode="numeric" dir="ltr" style="text-align:center" value="' + dInput(cfg.start) + '" onchange="LAX.planSet(\'start\',this.value)" aria-label="بداية الموسم"></div>' +
+      '<div><label>عدد الأسابيع</label><input type="text" inputmode="numeric" style="text-align:center" value="' + ar(cfg.weeks) + '" oninput="LAX.planSet(\'weeks\',this.value)" aria-label="عدد الأسابيع"></div>' +
+      '<div><label>أسابيع الإعداد</label><input type="text" inputmode="numeric" style="text-align:center" value="' + ar(cfg.prep) + '" oninput="LAX.planSet(\'prep\',this.value)" aria-label="أسابيع الإعداد"></div>' +
+      '<div><label>أسابيع المنافسة</label><input type="text" inputmode="numeric" style="text-align:center" value="' + ar(cfg.comp) + '" oninput="LAX.planSet(\'comp\',this.value)" aria-label="أسابيع المنافسة"></div>' +
+      '<div><label>حمل الأسبوع الأساسي (AU)</label><input type="text" inputmode="numeric" style="text-align:center" value="' + ar(cfg.base) + '" oninput="LAX.planSet(\'base\',this.value)" aria-label="حمل الأسبوع الأساسي (AU)"></div>' +
+      '<div><label>حصص في الأسبوع</label><input type="text" inputmode="numeric" style="text-align:center" value="' + ar(cfg.perWeek) + '" oninput="LAX.planSet(\'perWeek\',this.value)" aria-label="حصص في الأسبوع"></div>' +
       '</div>' +
       '<div class="btnrow"><button class="btn" onclick="LAX.buildPlan()"><svg class="ico sm"><use href="#i-check"/></svg> ابنِ الخطة واحفظها</button>' +
       '<button class="btn ghost" onclick="LAX.resetPlan()">استخدم بيانات اللاعب</button></div>' +
-      '<p class="hint">حمل الأسبوع الأساسي = اللي بيتبني عليه الموسم. لو عندك حمل مزمن مسجّل، الزرار التاني بياخده من بيانات اللاعب.</p></div>';
+      '<p class="hint">بعد أي تعديل في الخانات اضغط «ابنِ الخطة واحفظها» عشان الجدول يتحدّث. حمل الأسبوع الأساسي = اللي بيتبني عليه الموسم. لو عندك حمل مزمن مسجّل، الزرار التاني بياخده من بيانات اللاعب.</p></div>';
     h += '<h2><svg class="ico"><use href="#i-chart"/></svg>أحمال الأسابيع المستهدفة</h2><div class="card">' +
       weeks.map(function (w) {
         var pct = Math.round(w.target / maxT * 100);
@@ -522,12 +547,12 @@
           '<span style="flex:1;min-width:0"><b style="font-size:12.5px">' + esc(w.phase) + '</b>' +
           '<span class="hint" style="display:block;font-size:10.5px">' + esc(w.focus) + '</span>' +
           '<span style="display:block;height:8px;border-radius:4px;background:#EDE4D5;margin-top:3px"><i style="display:block;height:8px;border-radius:4px;width:' + pct + '%;background:' + phaseColor(w.phase) + '"></i></span></span>' +
-          '<span style="width:66px;text-align:left"><b class="dg" style="font-family:Tahoma,Arial,sans-serif">' + ar(w.target) + '</b>' +
+          '<span style="width:66px;text-align:left"><b class="dg" style="font-family:Tahoma,Arial,sans-serif">' + nf(w.target) + '</b>' +
           '<span class="hint" style="display:block;font-size:10px">' + (w.delta > 0 ? '+' : '') + ar(Math.round(w.delta * 100)) + '٪</span></span></div>';
       }).join('') + '</div>';
     h += '<h2><svg class="ico"><use href="#i-path"/></svg>أسابيع الموسم بالتاريخ</h2><div class="card" style="overflow-x:auto"><table class="lax-tbl"><tr><th>أسبوع</th><th>من</th><th>لـ</th><th>الفترة</th><th>الهدف</th></tr>' +
       weeks.map(function (w) {
-        return '<tr><td>' + ar(w.i) + '</td><td>' + arDate(w.start) + '</td><td>' + arDate(w.end) + '</td><td><span class="badge" style="border-color:' + phaseColor(w.phase) + '55;background:' + phaseColor(w.phase) + '14;color:' + phaseColor(w.phase) + '">' + esc(w.phase) + '</span></td><td><b class="dg">' + ar(w.target) + '</b></td></tr>';
+        return '<tr><td>' + ar(w.i) + '</td><td>' + arDate(w.start) + '</td><td>' + arDate(w.end) + '</td><td><span class="badge" style="border-color:' + phaseColor(w.phase) + '55;background:' + phaseColor(w.phase) + '14;color:' + phaseColor(w.phase) + '">' + esc(w.phase) + '</span></td><td><b class="dg">' + nf(w.target) + '</b></td></tr>';
       }).join('') + '</table></div>';
     h += '<div class="card"><b style="font-size:14px">الافتراضات (تخطيط، مش نتائج دراسة)</b>' +
       '<ul class="mut" style="font-size:12.5px;padding-right:18px;line-height:1.9;margin-top:6px">' +
@@ -571,8 +596,8 @@
     var h = back('#/load/log', 'السجل') + '<h1>' + esc(p.name) + '</h1>' +
       '<p class="mut">' + (p.pos ? esc(p.pos) + ' · ' : '') + ar(list.length) + ' حصة مسجّلة' + (m.lastD ? ' · آخر حصة ' + arDate(m.lastD) : '') + '</p>';
     h += '<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1">آخر ٢٨ يوم</b><span class="badge ' + b.cls + '">' + b.label + '</span></div>' +
-      '<div class="lax-kpis"><div class="lax-kpi"><b>' + ar(m.acute) + '</b><span>حاد — ٧ أيام</span></div>' +
-      '<div class="lax-kpi"><b>' + ar(Math.round(m.chronic)) + '</b><span>مزمن — متوسط الأسبوع</span></div>' +
+      '<div class="lax-kpis"><div class="lax-kpi"><b>' + nf(m.acute) + '</b><span>حاد — ٧ أيام</span></div>' +
+      '<div class="lax-kpi"><b>' + nf(m.chronic) + '</b><span>مزمن — متوسط الأسبوع</span></div>' +
       '<div class="lax-kpi"><b>' + (m.ratio == null ? '—' : ar(m.ratio.toFixed(2))) + '</b><span>النسبة</span></div>' +
       '<div class="lax-kpi"><b>' + ar(m.sessions) + '</b><span>حصة في ٢٨ يوم</span></div></div>' +
       '<div class="btnrow"><a class="btn sm" href="#/load/calc" onclick="LAX.pick(\'' + p.id + '\')">سجّل حصة</a>' +
@@ -639,12 +664,23 @@
   LAX.pick = function (id) { if (P(id)) { S.sel = id; save(); } repaint(); };
   LAX.method = function (m) { S.method = (m === 'ewma' ? 'ewma' : 'simple'); save(); repaint(); };
   function syncCalc() {
-    if ($('lax-min')) C.min = +$('lax-min').value || C.min;
+    if ($('lax-min')) C.min = numOf($('lax-min').value) || C.min;
     if ($('lax-rpe')) C.rpe = +$('lax-rpe').value;
-    if ($('lax-d')) C.d = $('lax-d').value || today();
+    if ($('lax-d')) C.d = toISO($('lax-d').value) || C.d || today();
     if ($('lax-kind')) C.kind = $('lax-kind').value;
   }
   LAX.setMin = function (n) { syncCalc(); C.min = +n; repaint(); };
+  LAX.pickDate = function () {
+    var el = $('lax-dp'); if (!el) return;
+    try { if (el.showPicker) { el.showPicker(); return; } } catch (e) { }
+    try { el.click(); } catch (e) { }
+  };
+  LAX.datePicked = function (v) {
+    var d = toISO(v); if (!d) return;
+    C.d = d;
+    if ($('lax-d')) $('lax-d').value = dInput(d);
+    calcPreview();
+  };
   LAX.rpeMove = function (v) {
     C.rpe = +v;
     if ($('lax-rpe-val')) $('lax-rpe-val').textContent = ar(v);
@@ -690,12 +726,13 @@
   };
   LAX.planSet = function (k, v) {
     if (!S.plan) S.plan = planDefaults();
-    S.plan[k] = (k === 'start') ? v : (+v || 0);
+    S.plan[k] = (k === 'start') ? (toISO(v) || S.plan.start) : Math.round(numOf(v));
     if (k === 'weeks' || k === 'prep' || k === 'comp') {
       var tot = +S.plan.weeks || 20;
       if ((+S.plan.prep || 0) + (+S.plan.comp || 0) > tot) S.plan.comp = Math.max(0, tot - (+S.plan.prep || 0));
     }
-    save(); repaint();
+    save();
+    if (k === 'start') repaint();
   };
   LAX.buildPlan = function () {
     if (!S.plan) S.plan = planDefaults();
