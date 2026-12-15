@@ -42,18 +42,22 @@
   }
   /* نص التاريخ بالمصري: ١٥/١٢/٢٠٢٦ ↔ 2026-12-15 */
   function toISO(str) {
-    var t = String(str == null ? '' : str).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); }).replace(/[^\d\/\-\.]/g, '');
-    var p = t.split(/[\/\-\.]/).filter(Boolean);
-    if (p.length !== 3) return null;
-    var d = +p[0], m = +p[1], y = +p[2];
-    if (String(p[2]).length !== 4) return null;
-    if (m > 12 && d <= 12) { var t2 = d; d = m; m = t2; }
+    var raw = String(str == null ? '' : str).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); });
+    var nums = raw.replace(/[^\d\s\/\-\.]/g, ' ').split(/[^\d]+/).filter(Boolean);
+    if (nums.length < 3) return null;
+    var d = +nums[0], y = +nums[2], m = null;
+    for (var i = 0; i < MONTHS.length; i++) { if (raw.indexOf(MONTHS[i]) >= 0) { m = i + 1; break; } }
+    if (m == null) {
+      m = +nums[1];
+      if (String(nums[2]).length !== 4) return null;
+      if (m > 12 && d <= 12) { var t2 = d; d = m; m = t2; }
+    }
     if (!(y > 1900 && y < 2200 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
     var dt = new Date(y, m - 1, d);
     if (dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
     return iso(dt);
   }
-  function dInput(isoStr) { var p = String(isoStr || today()).split('-'); return ar(p[2] + '/' + p[1] + '/' + p[0]); }
+  function dInput(isoStr) { return arDMY(isoStr || today()); }
 
   /* ---------- المصادر (لاتيني + شرح عربي) ---------- */
   var SRC = [
@@ -361,8 +365,8 @@
       '<p class="mut">الحمل = شدة الجهد × المدة. الشدة من صفر لعشرة زي ما اللاعب حسّها، والمدة بالدقايق، والناتج بوحدة حمل (AU) بتتجمع على الأسبوع.</p>';
     h += playerBar(p);
     h += '<div class="card">';
-    h += '<div class="lax-form"><div><label for="lax-d">التاريخ (يوم/شهر/سنة)</label>' +
-      '<div style="display:flex;gap:6px;align-items:center;position:relative"><input id="lax-d" type="text" inputmode="numeric" dir="ltr" style="text-align:center" value="' + dInput(d) + '" oninput="LAX.calcLive()" placeholder="١٥/١٢/٢٠٢٦" aria-label="تاريخ الحصة">' +
+    h += '<div class="lax-form"><div><label for="lax-d">التاريخ</label>' +
+      '<div style="display:flex;gap:6px;align-items:center;position:relative"><input id="lax-d" type="text" style="text-align:center" value="' + dInput(d) + '" oninput="LAX.calcLive()" placeholder="١٥ ديسمبر ٢٠٢٦" aria-label="تاريخ الحصة">' +
       '<button type="button" class="btn ghost sm" aria-label="اختار من التقويم" onclick="LAX.pickDate()" style="padding:9px 10px;flex:none"><svg class="ico sm"><use href="#i-clock"/></svg></button>' +
       '<input id="lax-dp" type="date" value="' + d + '" onchange="LAX.datePicked(this.value)" aria-hidden="true" tabindex="-1" style="position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></div></div>' +
       '<div><label for="lax-kind">نوع الحصة</label><select id="lax-kind" onchange="LAX.calcLive()">' +
@@ -549,7 +553,7 @@
     var h = back('#/load') + '<h1>خطة الموسم والتقسيم</h1>' +
       '<p class="mut">الخطة بتقسّم الموسم لفترات، وكل أسبوع له حمل مستهدف بوحدة الحمل اللي بتسجّلها. الأرقام هنا <b>أهداف تخطيط</b> مش قياسات، والافتراضات مكتوبة في آخر الصفحة.</p>';
     h += '<div class="card"><div class="lax-form">' +
-      '<div><label>بداية الموسم (يوم/شهر/سنة)</label><input type="text" inputmode="numeric" dir="ltr" style="text-align:center" value="' + dInput(cfg.start) + '" onchange="LAX.planSet(\'start\',this.value)" aria-label="بداية الموسم"></div>' +
+      '<div><label>بداية الموسم</label><input type="text" style="text-align:center" value="' + dInput(cfg.start) + '" onchange="LAX.planSet(\'start\',this.value)" aria-label="بداية الموسم" placeholder="١٥ ديسمبر ٢٠٢٦"></div>' +
       '<div><label>عدد الأسابيع</label><input type="text" inputmode="numeric" style="text-align:center" value="' + ar(cfg.weeks) + '" oninput="LAX.planSet(\'weeks\',this.value)" aria-label="عدد الأسابيع"></div>' +
       '<div><label>أسابيع الإعداد</label><input type="text" inputmode="numeric" style="text-align:center" value="' + ar(cfg.prep) + '" oninput="LAX.planSet(\'prep\',this.value)" aria-label="أسابيع الإعداد"></div>' +
       '<div><label>أسابيع المنافسة</label><input type="text" inputmode="numeric" style="text-align:center" value="' + ar(cfg.comp) + '" oninput="LAX.planSet(\'comp\',this.value)" aria-label="أسابيع المنافسة"></div>' +
@@ -662,12 +666,14 @@
     var v = $('view'); if (!v) return;
     var y = window.scrollY;
     v.innerHTML = '<div class="page">' + LAX.page(CUR.a, CUR.b) + '</div>';
+    if (CUR.a === 'calc') setTimeout(function () { try { calcPreview(); } catch (e) { } }, 40);
     if (window.arabize) { try { arabize(v); } catch (e) { } }
     window.scrollTo(0, y);
   }
   LAX.page = function (a, b) {
     CUR = { a: a || '', b: b || '' };
     injectCSS();
+    if (CUR.a === 'calc') setTimeout(function () { try { calcPreview(); } catch (e) { } }, 40);
     switch (CUR.a) {
       case 'calc': return vCalc();
       case 'acwr': return vAcwr();
