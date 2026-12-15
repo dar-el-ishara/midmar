@@ -1415,7 +1415,7 @@ function vLesson(lid){
   h+='<div class="lmeta">'+stageBadge(st)+'<span class="badge">'+esc(STAGES[st].t)+'</span>'+(l.seed?'<span class="badge gold">تأسيسي</span>':'')+(l.tp?'<span class="badge blu">'+esc(l.tp)+'</span>':'')+'</div>';
   if(l.obj&&l.obj.length)h+='<div class="card glass"><b>أهداف الدرس</b><ul style="padding-right:18px;margin:8px 0 0">'+l.obj.map(o=>'<li style="font-size:13.5px">'+esc(o)+'</li>').join('')+'</ul></div>';
   var _mm=(window.mmHTML?mmHTML(l.id):'');var _vv=(window.videoHTML?videoHTML(l.id):'');var _ii=(window.imgHTML?imgHTML(l.id):'');if(_mm)h+=_mm;
-  var _gl=((GNAME[l.s]||[])[GRP[l.id]])||'';var _sv=(window.secVideoHTML?secVideoHTML(l.tp||'',_gl,l.s):'');if(_sv)h+=_sv;
+  var _gl=((GNAME[l.s]||[])[GRP[l.id]])||'';var _sv=(window.secVideoHTML?secVideoHTML(l.tp||'',_gl,l.s,'lesson'):'');if(_sv)h+=_sv;
   if(_vv)h+=_vv;var _dv=(window.dayVideoHTML?dayVideoHTML(l.id):'');if(_dv)h+=_dv;
   if(_ii)h+=_ii;
   if(l.s==='injury'&&typeof midmarInjuryStillForLesson==='function')h+=midmarInjuryStillForLesson(l.id);

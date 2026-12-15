@@ -47,9 +47,9 @@
     h+='</div></div>';
     return h;
   }
-  window.secVideoHTML=function(tp,gl,secId){
+  window.secVideoHTML=function(tp,gl,secId,mode){
     var p=pick(tp,gl,secId); if(!p)return '';
-    if(!p.v)return notice();
+    if(!p.v)return mode==='lesson'?'':notice();
     var v=p.v;
     var h='<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">يوتيوب — محتاج إنترنت</span></div>';
     h+=block(v);
