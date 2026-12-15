@@ -22128,9 +22128,9 @@ MDM.dayYtCard = dayYtCard;
  h += '<div class="section-title"><h2>الفئات العمرية</h2><span class="muted">' + cntNum(shownBands().filter(function (b) { return bandDrills(b.id).length; }).length) + ' فئات</span></div>';
  h += shownBands().map(function (b) {
  var list = bandDrills(b.id);
- if (!list.length) return '';
+ if (!list.length && !(state.stage && state.stage.id === b.id)) return '';
  var dn = list.filter(function (d) { return drillIsDone(d.id); }).length;
- var pct = Math.round(dn * 100 / list.length);
+ var pct = list.length ? Math.round(dn * 100 / list.length) : 0;
  return '<div class="row" onclick="MDM.openDrillBand(\'' + b.id + '\')" style="padding:16px 14px;align-items:center">' +
  '<div style="flex:1;min-width:0"><div class="ttl" style="font-size:calc(var(--base)*1.08)">' + b.name + '</div>' +
  '<div class="sub">' + nDrill(list.length) + (dn ? ' · خلصت ' + toAr(dn) + ' (' + cntNum(pct) + '%)' : '') + '</div>' +
@@ -24769,7 +24769,7 @@ function library() {
     h += '<div class="xd-sect">التمارين بالفئات العمرية</div>';
     h += shownBands().map(function (b) {
       var list = bandDrills(b.id);
-      if (!list.length) return '';
+      if (!list.length && !(state.stage && state.stage.id === b.id)) return '';
       var done = list.filter(function (d) { return drillIsDone(d.id); }).length;
       var prog = done ? 'خلصت ' + toAr(done) + ' من ' + toAr(list.length) : '';
       return '<div class="xd-item" onclick="MDM.openDrillBand(\'' + b.id + '\')">' +
@@ -24898,10 +24898,18 @@ function leadNum(v) {
  return [0, 99];
  }
  function drillBandIds(e) {
- var r = drillAges(e), mid = (r[0] + r[1]) / 2;
- if (mid < 9) return ["b1"];
- if (mid < 12) return ["b2"];
- return ["b3"];
+ if (e && e.age_bands && e.age_bands.length) return e.age_bands.slice();
+ var r = drillAges(e), mid = (r[0] + r[1]) / 2, out = [], i, b, best, bd;
+ for (i = 0; i < AGE_BANDS.length; i++) { b = AGE_BANDS[i]; if (mid >= b.lo && mid <= b.hi) out.push(b.id); }
+ if (!out.length) {
+  best = AGE_BANDS[0]; bd = Math.abs((best.lo + best.hi) / 2 - mid);
+  for (i = 1; i < AGE_BANDS.length; i++) {
+   b = AGE_BANDS[i]; var d2 = Math.abs((b.lo + b.hi) / 2 - mid);
+   if (d2 < bd) { bd = d2; best = b; }
+  }
+  out = [best.id];
+ }
+ return out;
  }
  /* فلترة السن الحقيقية: age_min/age_max بس. التمرين اللي مالوش مدى مسجل مابيدخلش في فلتر سن. */
  function drillFitsAge(e, age) {
@@ -24998,10 +25006,17 @@ function drillBand(bid) {
  if (!AGE_BANDS.some(function (x) { return x.id === bid; })) {
    return '<button class="back" onclick="MDM.back()">' + backLabel() + '</button>' +
      '<h1>الفئة مش موجودة</h1>' +
-     '<div class="card"><div style="line-height:1.95">فئات التمارين المتاحة: التأسيس · البراعم · الشباب.</div>' +
+     '<div class="card"><div style="line-height:1.95">فئات التمارين المتاحة: ' + AGE_BANDS.map(function (x) { return x.name; }).join(' · ') + '.</div>' +
      '<button class="btn wide" style="margin-top:10px" onclick="MDM.openLibrary()">افتح المكتبة</button></div>';
  }
  var b = bandById(bid), list = bandDrills(bid);
+ if (!list.length) {
+  return '<button class="back" onclick="MDM.back()">' + backLabel() + '</button><h1>' + b.name + '</h1>' +
+   '<div class="card" style="padding:16px;line-height:1.95">' +
+   '<div style="font-weight:700;margin-bottom:6px">بنك التمارين مفيهوش تمارين للفئة دي</div>' +
+   '<div class="muted">تمارين الفئة دي موجودة جوه وحدات الخطة: ١٠ أسابيع × حصتين، ٤٠ تمرين.</div>' +
+   '<button class="btn wide" style="margin-top:10px" onclick="MDM.openUnits()">افتح وحدات الفئة</button></div>';
+ }
  var done = list.filter(function (d) { return drillIsDone(d.id); }).length;
  var q = String(state.drillQ || "").trim();
  var pf = state.drillPart || "all";
@@ -25355,7 +25370,7 @@ function clessQuiz(id) {
  h += shownBands().map(function (b) {
  var list = bandDrills(b.id);
  var done = list.filter(function (d) { return drillIsDone(d.id); }).length;
- if (!list.length) return '';
+ if (!list.length && !(state.stage && state.stage.id === b.id)) return '';
  var next = list.filter(function (d) { return !drillIsDone(d.id); })[0];
  return '<div class="row" onclick="MDM.openDrillBand(\'' + b.id + '\')"><div><div class="ttl">' + b.name + ' · ' + toAr(list.length) + ' تمرين</div>' +
  '<div class="sub">' + (done ? 'خلصت ' + toAr(done) + ' من ' + toAr(list.length) : nDrill(list.length)) + '</div></div><span>‹</span></div>';
