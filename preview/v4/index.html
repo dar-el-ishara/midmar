@@ -231,6 +231,15 @@ footer{color:var(--dim2);font-size:11.5px;text-align:center;margin:28px 0 10px;l
 .ldock{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:44;background:rgba(251,247,240,.97);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 12px}
 .ldock .in{max-width:820px;margin:0 auto;display:flex;gap:8px;align-items:center}
 .ldock .btn{flex:1;justify-content:center}
+
+/* Blueprint library and drill cards */
+.bp-cats,.bp-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.bp-cats button{font:inherit;font-size:13px;text-align:start;cursor:pointer;min-height:58px;padding:9px 10px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--text);display:grid;align-content:center;gap:2px}
+.bp-cats button span,.bp-filter{font-size:11.5px;color:var(--dim)}
+.bp-cats button[aria-pressed=true]{background:var(--card2);border-color:var(--org);box-shadow:inset 0 0 0 1px var(--org)}
+.bp-filters{margin-top:9px}.bp-filter select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:9px;display:block;width:100%;max-width:100%;min-height:44px;padding:5px 7px}
+.bp-fields{margin-bottom:14px}.bp-field{display:grid;grid-template-columns:minmax(85px,29%) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.bp-field:last-child{border-bottom:0}.bp-field dt{font-weight:700}.bp-field dd{margin:0;overflow-wrap:anywhere;color:var(--dim)}.bp-field ul{padding-inline-start:17px;margin:0}.bp-steps{padding-inline-start:36px;line-height:1.85}.bp-row .t{overflow-wrap:anywhere}
+
 </style>
 </head>
 <body>
@@ -1026,8 +1035,8 @@ function render(){
   else if(page==='unit')html=vUnit(parts[1]);
   else if(page==='band')html=vBand();
   else if(page==='drills')html=vDrills();
-  else if(page==='drill')html=vDrill(parts[1]);
-  else if(page==='library')html=vLibrary();
+  else if(page==='drill')html=typeof bpDrill==='function'?bpDrill(parts[1]):vDrill(parts[1]);
+  else if(page==='library')html=typeof bpLibrary==='function'?bpLibrary():vLibrary();
   else if(page==='book')html=vBook(parts[1]);
   else if(page==='glossary')html=vGlossary();
   else if(page==='review')html=vReview();
@@ -1189,7 +1198,7 @@ function vHome(){
 
   h+='<div class="split" style="margin-top:16px">'
    +'<a class="tile" href="#/drills"><svg class="ico"><use href="#i-ball"/></svg><b>مكتبة التمارين</b><span>'+DATA.drills.length+' تمرينًا عمليًا</span></a>'
-   +'<a class="tile" href="#/library"><svg class="ico"><use href="#i-lib"/></svg><b>المكتبة</b><span>'+DATA.library.length+' مرجعًا</span></a>'
+   +'<a class="tile" href="#/library"><svg class="ico"><use href="#i-lib"/></svg><b>المكتبة الرياضية</b><span>دروس وتمارين ومراجع</span></a>'
    +'<a class="tile" href="#/glossary"><svg class="ico"><use href="#i-globe"/></svg><b>المعجم</b><span>مصطلحات علمية</span></a>'
    +'<a class="tile" href="#/search"><svg class="ico"><use href="#i-search"/></svg><b>بحث شامل</b><span>في كل المحتوى</span></a>'
    +'</div>';
@@ -1744,6 +1753,8 @@ try{render()}catch(e){
   setTimeout(function(){try{render()}catch(e2){if(window.console&&console.warn)console.warn('boot render retry',e2)}},400);
 }
 </script>
+<script src="drill-details.js"></script>
+<script src="blueprint.js"></script>
 <script src="secvid-data.js"></script>
 <script src="secvid-alias.js"></script>
 <script src="secvid.js"></script>

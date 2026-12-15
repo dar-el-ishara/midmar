@@ -1,7 +1,7 @@
 /* مِضمار v4 — أوفلاين: كاش أولاً مع تحديث في الخلفية */
-const CACHE = 'midmar-v4-2';
+const CACHE = 'midmar-v4-3';
 const SCOPE = '/midmar/preview/';
-const SHELL = ['./', './index.html'];
+const SHELL = ['./', './index.html', './blueprint.js', './drill-details.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil((async function () {
