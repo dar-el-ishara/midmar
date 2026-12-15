@@ -4177,7 +4177,7 @@ function vAccount(){
   h+='<h2><svg class="ico"><use href="#i-target"/></svg>اختبار تحديد المستوى</h2><div class="card">'+placeHTML()+'</div>';
   h+='<h2><svg class="ico"><use href="#i-trophy"/></svg>الإنجازات</h2><div>';
   const ach=[['أول درس',dr>=1],['١٠ دروس',dr>=10],['٢٥ درسًا',dr>=25],['٥٠ درسًا',dr>=50],['١٠٠ درس',dr>=100],['٢٥٠ درسًا',dr>=250],['٥٠٠ درس',dr>=500],['كل المنهج',dr>=REALN],['أول اختبار',qDone>=1],['١٠ اختبارات',qDone>=10],['أول مفضلة',favs.length>=1],['٥ ملاحظات',notes.length>=5]];
-  ach.forEach(a=>{h+='<span class="ach '+(a[1]?'':'lock')+'"><b>'+(a[1]?'🏆':'🔒')+'</b>'+a[0]+'</span>'});
+  ach.forEach(a=>{h+='<span class="ach '+(a[1]?'':'lock')+'"><b>'+(a[1]?'🏆':'☆')+'</b>'+a[0]+'</span>'});
   h+='</div>';
   h+='<h2><svg class="ico"><use href="#i-star"/></svg>المفضلة</h2><a class="card tight" href="#/favs" style="display:block"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">المفضلة</b><span class="badge org">'+favs.length+'</span><svg class="ico chev" style="margin-right:auto"><use href="#i-chev"/></svg></div><span class="mut" style="display:block;margin-top:4px;font-size:12.5px">كل الدروس اللي حفظتها في صفحة واحدة — تفتحها أو تشيلها</span></a>';
   if(notes.length){h+='<h2><svg class="ico"><use href="#i-note"/></svg>ملاحظاتي</h2>'+notes.map(id=>'<a class="card tight" href="#/lesson/'+id+'" style="display:block"><b style="font-size:13.5px">'+esc(LBYID[id].t)+'</b><p class="mut" style="margin:4px 0 0">'+esc(String(S.notes[id]).slice(0,160))+'</p></a>').join('')}
