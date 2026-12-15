@@ -1464,7 +1464,8 @@ function vCenters(){
   const KEY={'U2–U3':'b2024','U4–U5':'b2022','U6–U7':'b2020','U7–U8':'b2019','U9–U10':'b2017','U11–U12':'b2015','U13–U14':'b2013'};
   const bands=(window.MDM_BAND||[]).map(b=>b.g);
   let h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button><h1>دروس المراكز</h1><p class="mut">مسار البراعم والناشئين — الدرس بيتعرض في الفئة اللي نطاقه السنّي بيغطيها.</p>';
-  h+=(window.secVideoHTML?secVideoHTML('','','centers'):'');
+  const cv=(window.secVideoHTML?secVideoHTML('','','centers'):'');
+  h+=cv||'<p class="hint">مفيش فيديو من جهة معترف بها للفئة دي لسه — مش بنحط قناة شخصية كبديل.</p>';
   const empty=[];
   bands.forEach(g=>{
     const k=KEY[g];const rows=ls.filter(l=>Array.isArray(l.bnd)&&k&&l.bnd.includes(k));
