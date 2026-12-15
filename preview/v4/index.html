@@ -240,6 +240,9 @@ footer{color:var(--dim2);font-size:11.5px;text-align:center;margin:28px 0 10px;l
 .bp-filters{margin-top:9px}.bp-filter select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:9px;display:block;width:100%;max-width:100%;min-height:44px;padding:5px 7px}
 .bp-fields{margin-bottom:14px}.bp-field{display:grid;grid-template-columns:minmax(85px,29%) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.bp-field:last-child{border-bottom:0}.bp-field dt{font-weight:700}.bp-field dd{margin:0;overflow-wrap:anywhere;color:var(--dim)}.bp-field ul{padding-inline-start:17px;margin:0}.bp-steps{padding-inline-start:36px;line-height:1.85}.bp-row .t{overflow-wrap:anywhere}
 
+
+.mr-actions,.mr-strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mr-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.mr-pill{font:inherit;min-height:68px;border:1px solid var(--line2);border-radius:12px;background:var(--card);display:grid;place-content:center;text-align:center;color:inherit;cursor:pointer;padding:5px}.mr-pill span{font-size:12px;color:var(--dim)}.mr-gate{scroll-margin-top:72px}.mr-gate h2{margin-top:0}.mr-check{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;min-height:44px;cursor:pointer}.mr-check:last-child{border-bottom:0}.mr-check input[type=checkbox]{flex:0 0 auto;min-width:20px;width:20px;height:20px;accent-color:var(--org);margin:0}.mr-phase summary{cursor:pointer;min-height:44px}.mr-phase summary span{display:block}.mr-actions .btn{font-size:12px}.mr-actions a{flex:1 1 auto;text-align:center}.mr-phase[open] summary,.mr-strip{margin-bottom:8px}.mr-audit{margin:0 0 13px}.mr-reading{padding-inline-start:22px}.mr-reading li{margin:0 0 7px}#mr-report{margin-top:12px}#mr-report textarea{display:block;width:100%;margin:4px 0 8px;resize:vertical}
+
 </style>
 </head>
 <body>
@@ -1003,7 +1006,7 @@ const pctOf=(a,b)=>b?Math.round(a/b*100):0;
 
 /* ================= nav ================= */
 const NAV=[['#/home','i-home','الرئيسية'],['#/path','i-path','المسار'],['#/learn','i-book','تعلّم'],['#/train','i-ball','درّب'],['#/account','i-user','أنا']];
-function renderNav(page){const map={section:'learn',lesson:'learn',centers:'learn',stage:'learn',glossary:'learn',library:'library',book:'library',unit:'train',drills:'train',drill:'train',search:'home'};const act=map[page]||page;$('nav').innerHTML=NAV.map(n=>'<a href="'+n[0]+'" class="'+(cur(n[0])===act?'on':'')+'"><svg class="ico"><use href="#'+n[1]+'"/></svg>'+n[2]+'</a>').join('')}
+function renderNav(page){const map={section:'learn',lesson:'learn',centers:'learn',stage:'learn',glossary:'learn',library:'library',book:'library',rehab:'learn',rts:'learn',unit:'train',drills:'train',drill:'train',search:'home'};const act=map[page]||page;$('nav').innerHTML=NAV.map(n=>'<a href="'+n[0]+'" class="'+(cur(n[0])===act?'on':'')+'"><svg class="ico"><use href="#'+n[1]+'"/></svg>'+n[2]+'</a>').join('')}
 function cur(h){return h.slice(2)}
 
 /* ================= router ================= */
@@ -1038,6 +1041,8 @@ function render(){
   else if(page==='drill')html=typeof bpDrill==='function'?bpDrill(parts[1]):vDrill(parts[1]);
   else if(page==='library')html=typeof bpLibrary==='function'?bpLibrary():vLibrary();
   else if(page==='book')html=vBook(parts[1]);
+  else if(page==='rehab'&&typeof mrRehab==='function')html=parts[1]?mrClinical(parts[1]):mrRehab();
+  else if(page==='rts'&&typeof mrRTS==='function')html=mrRTS();
   else if(page==='glossary')html=vGlossary();
   else if(page==='review')html=vReview();
   else if(page==='account')html=vAccount();
@@ -1368,6 +1373,7 @@ function vSection(sid){
   let h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button>';
   h+='<h1>'+esc(sec.name)+'</h1>';
   h+='<p class="mut">'+esc(sec.desc||'')+'</p>';
+  if(sid==='injury'&&typeof mrSectionLinks==='function')h+=mrSectionLinks();
   h+='<div class="card tight"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge">'+ids.length+' درسًا</span><span class="badge grn">'+dn+' مكتمل</span><span class="badge org">'+pctOf(dn,ids.length)+'٪</span></div><div class="pbar" style="margin-top:9px"><i style="width:'+pctOf(dn,ids.length)+'%"></i></div></div>';
   h+=''+(window.secVideoHTML?(secVideoHTML('','',sid)||''):'')+'<input type="search" placeholder="ابحث داخل هذا الفرع…" oninput="filterRows(this)" style="margin:10px 0">';
   // group by ORD group
@@ -1416,6 +1422,7 @@ function vLesson(lid){
     h+='<h2><svg class="ico"><use href="#i-target"/></svg>سؤال مفتوح</h2><div class="card"><b style="font-size:14px">'+esc(l.open.q)+'</b><br><button class="btn ghost sm" style="margin-top:9px" onclick="revealOpen(this)" data-m="'+esc(l.open.model)+'">اكشف الإجابة النموذجية</button></div>';
   }
   h+=srcHTML(l);
+  if(l.s==='injury'&&typeof mrClinicalLinks==='function')h+=mrClinicalLinks(l.id);
   h+='<div class="card"><b style="font-size:14px"><svg class="ico sm" style="vertical-align:-3px"><use href="#i-note"/></svg> ملاحظتك على الدرس</b><textarea id="note" onchange="saveNote(\''+l.id+'\',this.value)" placeholder="اكتب هنا…">'+esc(S.notes[lid]||'')+'</textarea></div>';
   h+='<div class="btnrow"><button class="btn ghost" onclick="toggleFav(\''+l.id+'\')"><svg class="ico sm"><use href="#i-star"/></svg>'+(fav?'في المفضلة':'أضف للمفضلة')+'</button></div>';
   h+='<div class="split" style="margin-top:8px"><button class="btn ghost sm" onclick="shareLesson(\''+l.id+'\')">مشاركة الدرس</button><button class="btn ghost sm" onclick="window.print()">طباعة / PDF</button></div>';
@@ -1755,6 +1762,9 @@ try{render()}catch(e){
 </script>
 <script src="drill-details.js"></script>
 <script src="blueprint.js"></script>
+<script src="rehab-phases.js"></script>
+<script src="rehab-tools.js"></script>
+<script src="rehab-references.js"></script>
 <script src="secvid-data.js"></script>
 <script src="secvid-alias.js"></script>
 <script src="secvid.js"></script>
