@@ -26,6 +26,10 @@ window.mvClose=function(){
   if(w){var vid=w.querySelector('video');if(vid&&CUR)posSet(CUR,vid.currentTime);w.remove()}
   CUR=null;
 };
+window.addEventListener('hashchange',function(){
+  var w=document.querySelector('[data-mvp]');
+  if(w){var vid=w.querySelector('video');if(vid&&CUR)posSet(CUR,vid.currentTime);w.remove();CUR=null}
+});
 window.mvRate=function(btn,r){
   var w=document.querySelector('[data-mvp]');if(!w)return;
   var vid=w.querySelector('video');if(vid)vid.playbackRate=parseFloat(r);
