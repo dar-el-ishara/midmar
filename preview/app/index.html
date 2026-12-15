@@ -3070,7 +3070,7 @@ function render(){
   else if(page==='train')html=vTrain();
   else if(page==='unit')html=vUnit(parts[1]);
   else if(page==='drills')html=vDrills();
-  else if(page==='drill')html=vDrill(parts[1]);
+  else if(page==='drill'||page==='exercise'||page==='ex')html=vDrill(parts[1]);
   else if(page==='norms')html=parts[1]?vNorm(parts[1]):vNorms();
   else if(page==='forms')html=parts[1]?vForm(parts[1]):vForms();
   else if(page==='library')html=vLibrary();
