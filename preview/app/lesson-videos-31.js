@@ -78,6 +78,14 @@ window.mvPlay=function(f){
   vid.addEventListener('ended',function(){posSet(f,0)});
   vid.addEventListener('error',function(){st.textContent='الفيديو مش راضي يفتح — اتأكد من النت وجرّب تاني'});
 };
+/* 4b) مكتبة الوسائط بتستخدم vmPlay بتاع التطبيق — وجّه فيديوهاتنا للمشغّل بتاعنا */
+var _vmPlay=window.vmPlay;
+if(typeof _vmPlay==='function'){
+  window.vmPlay=function(f){
+    if(BY[f])return window.mvPlay(f);
+    return _vmPlay.apply(null,arguments);
+  };
+}
 /* 5) كارت الفيديو + بلوك الدرس */
 function card(v){
   return '<div class="vitem" onclick="mvPlay(\''+v.f+'\')">'
