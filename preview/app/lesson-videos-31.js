@@ -102,6 +102,14 @@ window.lessonMediaHTML=function(lid){
   var o='';try{o=_lm?_lm(lid):''}catch(e){o=''}
   return b?b+o:o;
 };
+/* 5b) لو الصفحة اتعملت قبل تحميل الملف، أعد الرسم مرة عشان البلوك يظهر */
+function mvEnsure(){
+  try{
+    if(/^#\/lesson\//.test(location.hash||'')&&!document.getElementById('mv31')&&typeof render==='function')render();
+  }catch(e){}
+}
+setTimeout(mvEnsure,0);
+window.addEventListener('load',function(){setTimeout(mvEnsure,0);setTimeout(mvEnsure,700)});
 /* 6) علامة صغيرة في القوائم إن الدرس ليه فيديو */
 var _lr=window.lessonRow;
 if(typeof _lr==='function'){
