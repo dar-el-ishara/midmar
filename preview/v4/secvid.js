@@ -8,7 +8,9 @@
     return k&&T[k]?{key:k,v:T[k]}:null;
   }
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function offlineNotice(id){return '<div class="card secvid-off" style="padding:14px"><b>الفيديو محتاج إنترنت — افتحه وانت متصل</b><p class="hint" style="margin:6px 0 0">الفيديو ده مش محفوظ على الجهاز، فمش بيشتغل من غير نت.</p><a class="btn ghost sm" style="margin-top:8px;display:inline-block" href="https://www.youtube.com/watch?v='+esc(id)+'" target="_blank" rel="noopener">افتحه على يوتيوب</a></div>'}
   function player(id,title){
+    if(navigator.onLine===false)return offlineNotice(id);
     var src='https://www.youtube.com/embed/'+id+'?rel=0&modestbranding=1&playsinline=1&hl=ar';
     return '<div class="secvid-box" style="position:relative;z-index:0;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden">'
       +'<iframe src="'+src+'" title="'+esc(title)+'" allowfullscreen '
@@ -31,7 +33,7 @@
       h+='<div style="display:inline-block;background:#FDF1E4;border:1px solid #EBC9A6;color:#8A4A17;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;margin-bottom:9px">الفيديو إنجليزي — الخلاصة تحت بالمصري</div>';
     }
     h+='<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap"><span class="badge org" style="flex:none">يوتيوب</span><b class="dg" style="font-size:13.5px;line-height:1.55;direction:ltr;text-align:right">'+esc(v.t)+'</b></div>';
-    h+='<p class="hint" style="margin:5px 0 0">'+esc(v.ch)+' · الفيديو مدمج جوه التطبيق</p>';
+    h+='<p class="hint" style="margin:5px 0 0">'+esc(v.ch)+' · الفيديو محتاج إنترنت — افتحه وانت متصل</p>';
     h+=lines(v);
     h+='<a class="hint" style="display:inline-block;margin-top:11px" href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener">لو الإمبيد اتمنع، افتحه على يوتيوب</a>';
     h+='</div></div>';
@@ -40,7 +42,7 @@
   window.secVideoHTML=function(tp,gl,secId){
     var p=pick(tp,gl,secId); if(!p)return '';
     var v=p.v;
-    var h='<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">يوتيوب — بيشتغل هنا</span></div>';
+    var h='<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">يوتيوب — محتاج إنترنت</span></div>';
     h+=block(v);
     if(v.extra&&v.extra.length){
       for(var i=0;i<v.extra.length;i++){
