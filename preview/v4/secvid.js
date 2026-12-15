@@ -5,9 +5,16 @@
     if(secId==='injury'&&['الطرف السفلي','الطرف العلوي والجذع','الفحص والتقييم'].indexOf(gl)!==-1)return null;
     var A=window.MDM_SUBJ2TOPIC||{}, T=window.MDM_TOPICVID||{};
     var k=A[gl]||A[tp]||A[secId];
-    return k&&T[k]?{key:k,v:T[k]}:null;
+    if(!k||k==='centers')return null;
+    return {key:k,v:T[k]||null};
   }
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  /* السطر الصريح: مكان كان فيه فيديو اتشال ومفيش بديل معتمد لسه */
+  function notice(){
+    return '<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">مفيش بديل معتمد</span></div>'
+      +'<div class="card secvid-none" style="padding:14px"><b>مفيش فيديو من جهة معترف بها لسه</b>'
+      +'<p class="hint" style="margin:6px 0 0">الفيديو اللي كان هنا اتشال — مش بنحط قناة شخصية ولا فيديو من غير اسم ومؤهل واضح. أول ما نلاقي بديل من جهة معترف بها هنحطه مكانه.</p></div>';
+  }
   function offlineNotice(id){return '<div class="card secvid-off" style="padding:14px"><b>الفيديو محتاج إنترنت — افتحه وانت متصل</b><p class="hint" style="margin:6px 0 0">الفيديو ده مش محفوظ على الجهاز، فمش بيشتغل من غير نت.</p><a class="btn ghost sm" style="margin-top:8px;display:inline-block" href="https://www.youtube.com/watch?v='+esc(id)+'" target="_blank" rel="noopener">افتحه على يوتيوب</a></div>'}
   function player(id,title){
     if(navigator.onLine===false)return offlineNotice(id);
@@ -34,6 +41,7 @@
     }
     h+='<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap"><span class="badge org" style="flex:none">يوتيوب</span><b class="dg" style="font-size:13.5px;line-height:1.55;direction:ltr;text-align:right">'+esc(v.t)+'</b></div>';
     h+='<p class="hint" style="margin:5px 0 0">'+esc(v.ch)+' · الفيديو محتاج إنترنت — افتحه وانت متصل</p>';
+    if(v.by)h+='<p class="hint" style="margin:3px 0 0"><b>'+esc(v.by)+'</b></p>';
     h+=lines(v);
     h+='<a class="hint" style="display:inline-block;margin-top:11px" href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener">لو الإمبيد اتمنع، افتحه على يوتيوب</a>';
     h+='</div></div>';
@@ -41,6 +49,7 @@
   }
   window.secVideoHTML=function(tp,gl,secId){
     var p=pick(tp,gl,secId); if(!p)return '';
+    if(!p.v)return notice();
     var v=p.v;
     var h='<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">يوتيوب — محتاج إنترنت</span></div>';
     h+=block(v);
