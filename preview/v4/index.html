@@ -1003,7 +1003,7 @@ const pctOf=(a,b)=>b?Math.round(a/b*100):0;
 
 /* ================= nav ================= */
 const NAV=[['#/home','i-home','الرئيسية'],['#/path','i-path','المسار'],['#/learn','i-book','تعلّم'],['#/train','i-ball','درّب'],['#/account','i-user','أنا']];
-function renderNav(page){const map={section:'learn',lesson:'learn',centers:'learn',stage:'learn',glossary:'learn',library:'library',book:'library',unit:'train',drills:'train',drill:'train',search:'home'};const act=map[page]||page;$('nav').innerHTML=NAV.map(n=>'<a href="'+n[0]+'" class="'+(cur(n[0])===act?'on':'')+'"><svg class="ico"><use href="#'+n[1]+'"/></svg>'+n[2]+'</a>').join('')}
+function renderNav(page){const map={section:'learn',lesson:'learn',centers:'learn',stage:'learn',glossary:'learn',library:'library',book:'library',unit:'train',drills:'train',drill:'train',search:'home',load:'train'};const act=map[page]||page;$('nav').innerHTML=NAV.map(n=>'<a href="'+n[0]+'" class="'+(cur(n[0])===act?'on':'')+'"><svg class="ico"><use href="#'+n[1]+'"/></svg>'+n[2]+'</a>').join('')}
 function cur(h){return h.slice(2)}
 
 /* ================= router ================= */
@@ -1037,6 +1037,7 @@ function render(){
   else if(page==='drills')html=vDrills();
   else if(page==='drill')html=typeof bpDrill==='function'?bpDrill(parts[1]):vDrill(parts[1]);
   else if(page==='library')html=typeof bpLibrary==='function'?bpLibrary():vLibrary();
+  else if(page==='load')html=(window.LAX&&LAX.page)?LAX.page(parts[1],parts[2]):vHome();
   else if(page==='book')html=vBook(parts[1]);
   else if(page==='glossary')html=vGlossary();
   else if(page==='review')html=vReview();
@@ -1199,6 +1200,7 @@ function vHome(){
   h+='<div class="split" style="margin-top:16px">'
    +'<a class="tile" href="#/drills"><svg class="ico"><use href="#i-ball"/></svg><b>مكتبة التمارين</b><span>'+DATA.drills.length+' تمرينًا عمليًا</span></a>'
    +'<a class="tile" href="#/library"><svg class="ico"><use href="#i-lib"/></svg><b>المكتبة الرياضية</b><span>دروس وتمارين ومراجع</span></a>'
+   +'<a class="tile" href="#/load"><svg class="ico"><use href="#i-chart"/></svg><b>الحمل والتقسيم</b><span>حاسبة · ACWR · خطة موسم</span></a>'
    +'<a class="tile" href="#/glossary"><svg class="ico"><use href="#i-globe"/></svg><b>المعجم</b><span>مصطلحات علمية</span></a>'
    +'<a class="tile" href="#/search"><svg class="ico"><use href="#i-search"/></svg><b>بحث شامل</b><span>في كل المحتوى</span></a>'
    +'</div>';
@@ -1755,6 +1757,7 @@ try{render()}catch(e){
 </script>
 <script src="drill-details.js"></script>
 <script src="blueprint.js"></script>
+<script src="load-axis.js"></script>
 <script src="secvid-data.js"></script>
 <script src="secvid-alias.js"></script>
 <script src="secvid.js"></script>
