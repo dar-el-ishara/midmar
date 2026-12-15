@@ -1,6 +1,8 @@
 /* مِضمار v4 — كارت فيديو القسم: البلاير فوق، وتحته السطور، وبعدين لينك يوتيوب. الإمبيد جوه الصفحة. */
 (function(){
   function pick(tp,gl,secId){
+    // Keep the general injury video at the branch and general group only.
+    if(secId==='injury'&&['الطرف السفلي','الطرف العلوي والجذع','الفحص والتقييم'].indexOf(gl)!==-1)return null;
     var A=window.MDM_SUBJ2TOPIC||{}, T=window.MDM_TOPICVID||{};
     var k=A[gl]||A[tp]||A[secId];
     return k&&T[k]?{key:k,v:T[k]}:null;

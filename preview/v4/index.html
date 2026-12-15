@@ -1385,7 +1385,7 @@ function vSection(sid){
     const l=LBYID[id];if(!l)return;
     const g=GRP[id];
     const label=(GNAME[sid]&&GNAME[sid][g])||'';
-    if(label&&label!==lastG){lastG=label;h+='<h2 class="grp" style="font-size:14px;color:var(--dim);margin:18px 0 4px">'+esc(label)+'</h2>'}
+    if(label&&label!==lastG){lastG=label;h+='<h2 class="grp" style="font-size:14px;color:var(--dim);margin:18px 0 4px">'+esc(label)+'</h2>';if(sid==='injury'&&typeof midmarInjuryStillForGroup==='function'){const pic=midmarInjuryStillForGroup(label);if(pic)h+='<div class="grp">'+pic+'</div>'}}
     h+=lessonRow(l,i+1);
   });
   h+='</div>';
@@ -1416,6 +1416,7 @@ function vLesson(lid){
   var _gl=((GNAME[l.s]||[])[GRP[l.id]])||'';var _sv=(window.secVideoHTML?secVideoHTML(l.tp||'',_gl,l.s):'');if(_sv)h+=_sv;
   if(_vv)h+=_vv;var _dv=(window.dayVideoHTML?dayVideoHTML(l.id):'');if(_dv)h+=_dv;
   if(_ii)h+=_ii;
+  if(l.s==='injury'&&typeof midmarInjuryStillForLesson==='function')h+=midmarInjuryStillForLesson(l.id);
   var _bd=((window.MDM_V4_BODY||{})[l.id])||bodyHTML(l);
   if(_mm){h+='<details class="txtfold"><summary><svg class="ico sm"><use href="#i-book"/></svg>النص الكامل للدرس</summary><div class="body">'+_bd+'</div></details>';}else{h+='<div class="body">'+_bd+'</div>';}
   h+=glossHTML(l.g);
@@ -1767,6 +1768,7 @@ try{render()}catch(e){
 <script src="rehab-phases.js"></script>
 <script src="rehab-tools.js"></script>
 <script src="rehab-references.js"></script>
+<script src="injury-media.js"></script>
 <script src="secvid-data.js"></script>
 <script src="secvid-alias.js"></script>
 <script src="secvid.js"></script>
