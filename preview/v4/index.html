@@ -1030,6 +1030,7 @@ function render(){
   else html=vHome();
   V.innerHTML='<div class="page">'+html+'</div>';
   if(page==='lesson')try{addTOC()}catch(e){if(window.console&&console.warn)console.warn('toc',e)}
+  if(page==='search')try{restoreSearchScroll()}catch(e){if(window.console&&console.warn)console.warn('ssCall',e)}
   try{document.documentElement.style.setProperty('--fsz',String([1,1.08,1.16][S.fs||0]||1))}catch(e){if(window.console&&console.warn)console.warn('fsz',e)}
   if(window.arabize)try{arabize(V)}catch(e){if(window.console&&console.warn)console.warn('arabize',e)}
   const _restore=_backNav&&_scrollMem[location.hash]!=null;
@@ -1319,7 +1320,7 @@ function vStage(n){
   if(!STAGES[n])return '<h1>المرحلة غير موجودة</h1>';
   const s=STAGES[n],ids=lessonsOfStage(n);
   const bySec={};ids.forEach(id=>{const l=LBYID[id];(bySec[l.s]=bySec[l.s]||[]).push(id)});
-  let h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>كل المراحل</button>';
+  let h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button>';
   h+='<h1>'+s.t+'</h1><p class="mut">'+s.d+'</p>';
   h+='<div class="card"><div style="display:flex;align-items:center;gap:12px">'+ring(pctOf(ids.filter(id=>S.done[id]).length,ids.length),56,6,s.c)+'<div><b>'+ids.filter(id=>S.done[id]).length+' / '+ids.length+'</b><p class="hint" style="margin:0">درسًا في هذه المرحلة</p></div></div></div>';
   h+='<h2><svg class="ico"><use href="#i-book"/></svg>الفروع في هذه المرحلة</h2>';
@@ -1343,7 +1344,7 @@ function vSection(sid){
   const sec=SEC[sid];
   if(!sec&&sid!=='centers')return '<h1>القسم غير موجود</h1>';
   const ids=secLessons(sid),dn=ids.filter(id=>S.done[id]).length;
-  let h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>كل الفروع</button>';
+  let h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button>';
   h+='<h1>'+esc(sec.name)+'</h1>';
   h+='<p class="mut">'+esc(sec.desc||'')+'</p>';
   h+='<div class="card tight"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge">'+ids.length+' درسًا</span><span class="badge grn">'+dn+' مكتمل</span><span class="badge org">'+pctOf(dn,ids.length)+'٪</span></div><div class="pbar" style="margin-top:9px"><i style="width:'+pctOf(dn,ids.length)+'%"></i></div></div>';
@@ -1377,7 +1378,7 @@ function vLesson(lid){
   const i=ORDIDX[lid];
   const prev=i>0?LBYID[ORD.order[i-1]]:null;
   const next=i>=0&&i<ORD.order.length-1?LBYID[ORD.order[i+1]]:null;
-  let h='<button class="backbtn" onclick="go(\''+(l.s==='centers'?'#/centers':'#/section/'+l.s)+'\')"><svg class="ico sm"><use href="#i-chev"/></svg>'+(sec?esc(sec.name):'رجوع')+'</button>';
+  let h='<button class="backbtn" onclick="go(\''+(l.s==='centers'?'#/centers':'#/section/'+l.s)+'\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button>';
   h+='<h1 class="lesson-h">'+esc(l.t)+'</h1>';
   if(l.en)h+='<p class="mut" style="direction:ltr;text-align:right;margin:0 0 6px">'+esc(l.en)+'</p>';
   h+='<div class="lmeta">'+stageBadge(st)+'<span class="badge">'+esc(STAGES[st].t)+'</span>'+(l.seed?'<span class="badge gold">تأسيسي</span>':'')+(l.tp?'<span class="badge blu">'+esc(l.tp)+'</span>':'')+'</div>';
@@ -1427,7 +1428,7 @@ function onAfterRender(page){
 function vCenters(){
   const ls=DATA.lessons.filter(l=>l.s==='centers');
   const groups={};ls.forEach(l=>{const k=l.cat||'عام';(groups[k]=groups[k]||[]).push(l)});
-  let h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>تعلّم</button><h1>دروس المراكز</h1><p class="mut">مسار البراعم والناشئين — بترتيب عمري.</p>';
+  let h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button><h1>دروس المراكز</h1><p class="mut">مسار البراعم والناشئين — بترتيب عمري.</p>';
   Object.keys(groups).forEach((cat,i)=>{
     h+='<h2>'+esc(cat)+'</h2>'+groups[cat].map((l,j)=>lessonRow(l,j+1)).join('');
   });
@@ -1448,7 +1449,7 @@ function vTrain(){
 }
 function vUnit(uid){
   const u=UBYID[uid];if(!u)return '<h1>الوحدة غير موجودة</h1>';
-  let h='<button class="backbtn" onclick="go(\'#/train\')"><svg class="ico sm"><use href="#i-chev"/></svg>كل الوحدات</button><h1>'+esc(u.title)+'</h1>';
+  let h='<button class="backbtn" onclick="go(\'#/train\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button><h1>'+esc(u.title)+'</h1>';
   h+='<div class="card"><div class="kv"><b>الهدف</b><span>'+esc(u.goal||'')+'</span></div><div class="kv"><b>المقياس</b><span>'+esc(u.measure||'')+'</span></div></div>';
   h+='<h2><svg class="ico"><use href="#i-clock"/></svg>بلوكات الوحدة</h2><div class="timeline">';
   (u.blocks||[]).forEach(b=>{h+='<div class="tl" style="--dot:var(--org)"><div class="card tight" style="margin:0"><b>'+esc(b.name)+' — '+b.minutes+' د</b><p class="mut" style="margin:4px 0 0">'+esc(b.desc||'')+'</p></div></div>'});
@@ -1521,7 +1522,7 @@ function _drillWatch(){
 }
 function vDrill(did){
   const d=DBYID[did];if(!d)return '<h1>التمرين غير موجود</h1>';
-  let h='<button class="backbtn" onclick="go(\'#/drills\')"><svg class="ico sm"><use href="#i-chev"/></svg>مكتبة التمارين</button><h1>'+esc(d.n)+'</h1>';
+  let h='<button class="backbtn" onclick="go(\'#/drills\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button><h1>'+esc(d.n)+'</h1>';
   if(d.name_en)h+='<p class="mut" style="direction:ltr;text-align:right">'+esc(d.name_en)+'</p>';
   h+='<div class="card">';
   const kv=(k,v)=>{if(v)h+='<div class="kv"><b>'+k+'</b><span>'+esc(v)+'</span></div>'};
@@ -1554,7 +1555,7 @@ function filterBooks(){
 }
 function vBook(bid){
   const b=BBYID[bid];if(!b)return '<h1>المرجع غير موجود</h1>';
-  let h='<button class="backbtn" onclick="go(\'#/library\')"><svg class="ico sm"><use href="#i-chev"/></svg>المكتبة</button><h1>'+esc(b.t)+'</h1>';
+  let h='<button class="backbtn" onclick="go(\'#/library\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button><h1>'+esc(b.t)+'</h1>';
   h+='<p class="mut">'+esc(b.au)+' · '+esc(b.pub||'')+' · '+esc(b.y||'')+'</p>';
   h+='<div class="card"><b>عن المرجع</b><p>'+esc(b.desc||'')+'</p></div>';
   if(b.points&&b.points.length)h+='<div class="card"><b>أهم النقاط</b><ul style="padding-right:18px;margin:8px 0 0">'+b.points.map(p=>'<li style="font-size:13.5px">'+esc(p)+'</li>').join('')+'</ul></div>';
@@ -1677,6 +1678,16 @@ function buildIndex(){
   SIDX=idx;return idx;
 }
 function hrefFor(e){return e.k==='lesson'?'#/lesson/'+e.id:e.k==='drill'?'#/drill/'+e.id:e.k==='unit'?'#/unit/'+e.id:e.k==='book'?'#/book/'+e.id:'#/glossary'}
+function saveSearchScroll(){try{window.__ssY=window.scrollY;window.__ssQ=(location.hash.match(/q=([^&]*)/)||[])[1]||''}catch(e){if(window.console&&console.warn)console.warn('ssSave',e)}}
+function restoreSearchScroll(){
+  try{
+    if(window.__ssY==null)return;
+    var q=(location.hash.match(/q=([^&]*)/)||[])[1]||'';
+    if(q!==window.__ssQ)return;
+    var y=window.__ssY;window.__ssY=null;
+    setTimeout(function(){window.scrollTo(0,y)},80);
+  }catch(e){if(window.console&&console.warn)console.warn('ssRestore',e)}
+}
 function searchResults(q,only){
   const nq=norm(q);if(!nq)return '';
   const idx=buildIndex();
@@ -1694,7 +1705,7 @@ function searchResults(q,only){
     if(only&&only!==k)return;
     if(k==='lesson')arr.sort((a,b)=>a.st-b.st);
     const shown=arr.slice(0,caps[k]);
-    h+='<h2>'+names[k]+' ('+arr.length+')</h2>'+shown.map(e=>'<a class="row" href="'+hrefFor(e)+'"><span class="n"><span class="t">'+esc(e.title)+'</span>'+(e.sub?'<span class="s">'+esc(e.sub)+'</span>':'')+'</span><svg class="ico chev"><use href="#i-chev"/></svg></a>').join('');
+    h+='<h2>'+names[k]+' ('+arr.length+')</h2>'+shown.map(e=>'<a class="row" href="'+hrefFor(e)+'" onclick="saveSearchScroll()"><span class="n"><span class="t">'+esc(e.title)+'</span>'+(e.sub?'<span class="s">'+esc(e.sub)+'</span>':'')+'</span><svg class="ico chev"><use href="#i-chev"/></svg></a>').join('');
     if(arr.length>shown.length)h+='<p class="hint">تظهر أول '+shown.length+' — ضيّق البحث.</p>';
   });
   return h;
@@ -1837,7 +1848,7 @@ window.vBand=function(){
   for(var j=0;j<B.length;j++) if(B[j].g===g) band=B[j];
   if(band&&S.band!==band.g){S.band=band.g;try{save()}catch(e){if(window.console&&console.warn)console.warn('saveBand',e)}}
   if(!band) return '<button class="backbtn" onclick="go(\'#/band\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button><h1>الفئة مش موجودة</h1>';
-  h+='<button class="backbtn" onclick="go(\'#/band\')"><svg class="ico sm"><use href="#i-chev"/></svg>كل الفئات</button>';
+  h+='<button class="backbtn" onclick="go(\'#/band\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button>';
   h+='<h1 class="lesson-h">فئة <span dir="ltr" class="noar">'+band.g+'</span></h1>';
   h+='<p class="mut">'+arN(band.nw)+' أسبوع · '+arN(band.ns)+' حصة · '+arN(band.nd)+' تمرين</p>';
   var _bs=S.bandS||{}, _nxt=null;
