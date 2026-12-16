@@ -3623,7 +3623,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
   let h='<div class="hero">';
   h+='<h1>أهلًا يا كابتن'+(S.name?' '+esc(S.name):'')+'</h1>';
   h+='<p class="sub">منصة مضمار — علوم الرياضة والأداء، من الصفر للاحتراف</p>';
-  h+='<div class="hero-row"><div class="ring">'+ring(pct,92,8,'var(--org)')+'<div class="rt"><b>'+(pct?'<bdi>'+pctTxt(pct)+'%</bdi>':'—')+'</b><i>من المنهج</i></div></div>';
+  h+='<div class="hero-row"><div class="ring">'+ring(pct,92,8,'var(--org)')+'<div class="rt"><b>'+(pct?'<bdi>'+arNum(pctTxt(pct))+'٪</bdi>':'—')+'</b><i>من المنهج</i></div></div>';
   h+='<div class="hero-stats">'+(dr?'<div class="mstat"><b>'+dr+'</b><span>درسًا مكتملًا</span></div>':'<div class="mstat"><b>—</b><span>لسه ما بدأتش</span></div>')+'<div class="mstat"><b>'+TOT.lessons+'</b><span>درسًا في المنهج</span></div><div class="mstat"><b>'+TOT.drills+'</b><span>تمرينًا</span></div><div class="mstat"><b>'+TOT.units+'</b><span>وحدة تدريبية</span></div></div>';
   h+='</div>';
   const _sk=streakInfo();
@@ -3720,13 +3720,13 @@ function vStage(n){
   const bySec={};ids.forEach(id=>{const l=LBYID[id];(bySec[l.s]=bySec[l.s]||[]).push(id)});
   let h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>كل المراحل</button>';
   h+='<h1>'+s.t+'</h1><p class="mut">'+s.d+'</p>';
-  h+='<div class="card"><div style="display:flex;align-items:center;gap:12px">'+ring(pctOf(ids.filter(id=>S.done[id]).length,ids.length),56,6,s.c)+'<div><b>'+ids.filter(id=>S.done[id]).length+' / '+ids.length+'</b><p class="hint" style="margin:0">درسًا في هذه المرحلة</p></div></div></div>';
+  h+='<div class="card"><div style="display:flex;align-items:center;gap:12px">'+ring(pctOf(ids.filter(id=>S.done[id]).length,ids.length),56,6,s.c)+'<div><b>'+arNum(ids.filter(id=>S.done[id]).length)+' / '+arNum(ids.length)+'</b><p class="hint" style="margin:0">درسًا في هذه المرحلة</p></div></div></div>';
   h+='<h2><svg class="ico"><use href="#i-book"/></svg>الفروع في هذه المرحلة</h2>';
   SECALL.forEach(sid=>{
     const arr=bySec[sid];if(!arr)return;
     const sec=SEC[sid];if(!sec)return;
     const dn=arr.filter(id=>S.done[id]).length;
-    h+='<a class="scard" href="#/section/'+sid+'"><div class="hd"><b>'+esc(sec.name)+'</b><span class="en">'+dn+'/'+arr.length+'</span></div><div class="pbar" style="margin-top:8px"><i style="width:'+pctOf(dn,arr.length)+'%;background:'+s.c+'"></i></div></a>';
+    h+='<a class="scard" href="#/section/'+sid+'"><div class="hd"><b>'+esc(sec.name)+'</b><span class="en">'+arNum(dn)+'/'+arNum(arr.length)+'</span></div><div class="pbar" style="margin-top:8px"><i style="width:'+pctOf(dn,arr.length)+'%;background:'+s.c+'"></i></div></a>';
   });
   h+='<h2><svg class="ico"><use href="#i-play"/></svg>ابدأ من هنا</h2>';
   h+=ids.slice(0,12).map((id,i)=>lessonRow(LBYID[id],i+1)).join('');
