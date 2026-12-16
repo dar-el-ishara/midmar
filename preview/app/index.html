@@ -3215,7 +3215,7 @@ function vSeasonPlayer(id){
   const rows=spRows(p);
   let h='<button class="backbtn" onclick="go(\'#/season\')"><svg class="ico sm"><use href="#i-chev"/></svg>سجل الموسم</button>';
   h+='<h1>'+esc(p.name)+'</h1><p class="mut">'+(p.cat?esc(p.cat)+' · ':'')+(p.yob?esc(p.yob)+' · ':'')+arNum(p.ms.length)+' قياس</p>';
-  h+='<a class="btn org block" href="#/season/'+p.id+'/report">تقرير اللاعب والوالد</a>';
+  h+='<a class="btn org block" href="#/season/'+p.id+'/report">تقرير اللاعب والوالد</a>';   h+='<a class="btn ghost block" style="margin-top:8px" href="#/season/'+p.id+'/matches">ماتشات الفيديو والملاحظات</a>';
   h+='<h2>تسجيل قياس</h2><div class="card">'
     +'<label class="hint">النوع</label><select id="mt" style="width:100%;margin:6px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-weight:700">'
     +MTYPES.map(function(t){return '<option value="'+t[0]+'">'+t[1]+' ('+t[2]+')</option>'}).join('')+'</select>'
@@ -6847,5 +6847,190 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 </script>
 <script src="lesson-videos-31.js?v=9"></script>
 <script src="load-axis.js?v=1"></script>
+<script>
+/* ===== ماتشات الفيديو والملاحظات — كله محلي على الجهاز (IndexedDB) ===== */
+(function(){
+  var MAXMB = 300;
+  function an(v){ return String(v==null?'':v).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
+  function e(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function secs(t){ t=Math.max(0,Math.floor(t||0)); var m=Math.floor(t/60), s=t%60; return an(m)+':'+an(s<10?'0'+s:s); }
+  var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function fmtDate(v){
+    var raw=String(v==null?'':v).trim();
+    var n=raw.replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-0x0660)}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-0x06F0)});
+    var m=n.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+    if(m){ var d=+m[3],mo=+m[2],y=+m[1]; if(mo>=1&&mo<=12&&d>=1&&d<=31) return an(d)+' '+MON[mo-1]+' '+an(y); }
+    m=n.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+    if(m){ var d2=+m[1],mo2=+m[2],y2=+m[3]; if(mo2>=1&&mo2<=12&&d2>=1&&d2<=31) return an(d2)+' '+MON[mo2-1]+' '+an(y2); }
+    return raw;
+  }
+  var DB=null;
+  function db(){
+    if(DB) return DB;
+    DB=new Promise(function(res,rej){
+      var r=indexedDB.open('midmar_matches',1);
+      r.onupgradeneeded=function(){
+        var d=r.result;
+        if(!d.objectStoreNames.contains('matches')){ var m=d.createObjectStore('matches',{keyPath:'id'}); m.createIndex('playerId','playerId'); }
+        if(!d.objectStoreNames.contains('videos')){ d.createObjectStore('videos',{keyPath:'matchId'}); }
+        if(!d.objectStoreNames.contains('notes')){ var n=d.createObjectStore('notes',{keyPath:'id'}); n.createIndex('matchId','matchId'); }
+      };
+      r.onsuccess=function(){res(r.result)}; r.onerror=function(){rej(r.error)};
+    });
+    return DB;
+  }
+  function tx(store,mode){ return db().then(function(d){ return d.transaction(store,mode).objectStore(store); }); }
+  function req(r){ return new Promise(function(res,rej){ r.onsuccess=function(){res(r.result)}; r.onerror=function(){rej(r.error)}; }); }
+  var MV={
+    addMatch:function(playerId,date,opponent){
+      var id='mt-'+Date.now()+'-'+Math.floor(Math.random()*1000);
+      return tx('matches','readwrite').then(function(st){ return req(st.add({id:id,playerId:playerId,date:date,opponent:opponent,createdAt:Date.now()})).then(function(){return id}) });
+    },
+    listMatches:function(playerId){
+      return tx('matches','readonly').then(function(st){ return req(st.index('playerId').getAll(playerId)); })
+        .then(function(a){ return (a||[]).sort(function(x,y){ return String(y.date).localeCompare(String(x.date)); }); });
+    },
+    getMatch:function(id){ return tx('matches','readonly').then(function(st){ return req(st.get(id)); }); },
+    delMatch:function(id){
+      return Promise.all([tx('matches','readwrite').then(function(st){return req(st.delete(id))}),
+                          tx('videos','readwrite').then(function(st){return req(st.delete(id))})]);
+    },
+    putVideo:function(matchId,file){
+      return tx('videos','readwrite').then(function(st){ return req(st.put({matchId:matchId,blob:file,mime:file.type||'video/mp4',size:file.size,savedAt:Date.now()})); });
+    },
+    getVideo:function(matchId){ return tx('videos','readonly').then(function(st){ return req(st.get(matchId)); }); },
+    addNote:function(matchId,t,text,cat){
+      var id='nt-'+Date.now()+'-'+Math.floor(Math.random()*1000);
+      return tx('notes','readwrite').then(function(st){ return req(st.add({id:id,matchId:matchId,t:Math.max(0,Math.round(t||0)),text:text,cat:cat,createdAt:Date.now()})); });
+    },
+    listNotes:function(matchId){
+      return tx('notes','readonly').then(function(st){ return req(st.index('matchId').getAll(matchId)); })
+        .then(function(a){ return (a||[]).sort(function(x,y){ return x.t-y.t; }); });
+    },
+    notesForPlayer:function(playerId){
+      return MV.listMatches(playerId).then(function(ms){
+        return Promise.all(ms.map(function(m){ return MV.listNotes(m.id).then(function(ns){ return {m:m,notes:ns}; }); }));
+      });
+    },
+    estimate:function(){ return (navigator.storage&&navigator.storage.estimate)?navigator.storage.estimate():Promise.resolve({}); }
+  };
+  window.MV=MV;
+  var CATS=['هجومي','دفاعي','تحول','فردي'];
+  function view(){ return document.getElementById('view'); }
+  function head(title,back){
+    return '<button class="backbtn" onclick="go(\''+back+'\')"><svg class="ico sm"><use href="#i-chev"/></svg>رجوع</button><h1>'+title+'</h1>';
+  }
+  function renderMatches(pid){
+    var V=view(); if(!V) return;
+    var p=(window.spById?spById(pid):null);
+    V.innerHTML='<div class="page">'+head('ماتشات الفيديو'+(p?' — '+e(p.name):''),'#/season/'+pid)
+      +'<div class="card"><b>أضف ماتش</b>'
+      +'<input id="mvd" placeholder="التاريخ (٢٠٢٦-١٢-٠١)" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)">'
+      +'<input id="mvo" placeholder="الخصم" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)">'
+      +'<label class="hint" style="display:block;margin-top:8px">فيديو الماتش (من الجهاز)</label>'
+      +'<input id="mvf" type="file" accept="video/*" style="width:100%;margin-top:6px;font-size:12px">'
+      +'<button class="btn org block" style="margin-top:10px" onclick="MVUI.add(\''+pid+'\')">أضف الماتش</button>'
+      +'<p class="hint" id="mvmsg" style="margin:8px 0 0;line-height:1.8">الفيديو بيتخزن على الجهاز بس — مفيش أي رفع على النت. الحد الأقصى '+an(MAXMB)+' ميجا.</p></div>'
+      +'<div id="mvlist"><p class="mut">بيحمّل…</p></div></div>';
+    MV.listMatches(pid).then(function(ms){
+      var el=document.getElementById('mvlist'); if(!el) return;
+      if(!ms.length){ el.innerHTML='<p class="mut">لسه مفيش ماتشات.</p>'; return; }
+      el.innerHTML='<h2>الماتشات ('+an(ms.length)+')</h2>'+ms.map(function(m){
+        return '<a class="card glass" href="#/match/'+m.id+'" style="display:block;margin-bottom:8px"><b style="display:block"><bdi dir="ltr">'+e(m.date||'')+'</bdi>'+(m.opponent?' — '+e(m.opponent):'')+'</b><span class="mut" style="font-size:12px">اضغط للمشاهدة وتسجيل الملاحظات</span></a>';
+      }).join('');
+    }).catch(function(err){ var el=document.getElementById('mvlist'); if(el) el.innerHTML='<p class="mut">مش قادر أقرا الماتشات: '+e(err&&err.message||'')+'</p>'; });
+  }
+  function renderMatch(mid){
+    var V=view(); if(!V) return;
+    V.innerHTML='<div class="page">'+head('الماتش','#/season')
+      +'<div id="mvstage"><p class="mut">بيحمّل…</p></div></div>';
+    Promise.all([MV.getMatch(mid),MV.getVideo(mid),MV.listNotes(mid)]).then(function(r){
+      var m=r[0],v=r[1],notes=r[2];
+      if(!m){ document.getElementById('mvstage').innerHTML='<div class="card"><b>الماتش مش موجود</b></div>'; return; }
+      var st=document.getElementById('mvstage');
+      var player=v&&v.blob?('<video id="mvvid" controls playsinline preload="metadata" style="width:100%;border-radius:14px;background:#000"></video>'):'<div class="card" style="border-color:rgba(232,92,8,.4)"><b>الفيديو مش موجود</b><p class="mut" style="margin:6px 0 0">الملاحظات محفوظة وشغالة عادي — الفيديو بس هو اللي مش على الجهاز.</p></div>';
+      st.innerHTML='<div class="card"><b style="display:block"><bdi dir="ltr">'+e(m.date||'')+'</bdi>'+(m.opponent?' — '+e(m.opponent):'')+'</b>'+player+'</div>'
+        +'<div class="card"><b>سجّل ملاحظة</b>'
+        +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="mvcat">'+CATS.map(function(c,i){return '<button class="chip" data-cat="'+c+'" onclick="MVUI.cat(this)" style="min-height:44px;'+(i===0?'border-color:var(--org);color:var(--org)':'')+'">'+c+'</button>';}).join('')+'</div>'
+        +'<input id="mvtxt" placeholder="الملاحظة" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)">'
+        +'<button class="btn org block" style="margin-top:8px" onclick="MVUI.note(\''+mid+'\')">احفظ الملاحظة عند اللحظة الحالية</button>'
+        +'<p class="hint" id="mvmsg2" style="margin:6px 0 0"></p></div>'
+        +'<h2>الملاحظات (<span id="mvcount">'+an(notes.length)+'</span>)</h2><div id="mvnotes"></div>';
+      if(v&&v.blob){ var el=document.getElementById('mvvid'); el.src=URL.createObjectURL(v.blob); }
+      MVUI._mid=mid; MVUI._notes=notes;
+      MVUI.paintNotes();
+    }).catch(function(err){ var st=document.getElementById('mvstage'); if(st) st.innerHTML='<div class="card"><b>حصل خطأ</b><p class="mut">'+e(err&&err.message||'')+'</p></div>'; });
+  }
+  var MVUI={
+    _mid:null,_notes:[],_cat:CATS[0],
+    cat:function(btn){ MVUI._cat=btn.getAttribute('data-cat'); [].slice.call(document.querySelectorAll('#mvcat .chip')).forEach(function(b){ b.style.borderColor=''; b.style.color=''; }); btn.style.borderColor='var(--org)'; btn.style.color='var(--org)'; },
+    paintNotes:function(){
+      var el=document.getElementById('mvnotes'); if(!el) return;
+      if(!MVUI._notes.length){ el.innerHTML='<p class="mut">لسه مفيش ملاحظات.</p>'; return; }
+      var c=document.getElementById('mvcount'); if(c) c.textContent=an(MVUI._notes.length);
+      el.innerHTML=MVUI._notes.map(function(n){
+        return '<button class="card glass" style="display:block;width:100%;text-align:right;margin-bottom:8px" onclick="MVUI.seek('+n.t+')">'
+          +'<b style="display:block;font-size:13px"><bdi dir="ltr">'+secs(n.t)+'</bdi> · '+e(n.cat||'')+'</b>'
+          +'<span class="mut" style="font-size:12.5px">'+e(n.text||'')+'</span></button>';
+      }).join('');
+    },
+    seek:function(t){ var v=document.getElementById('mvvid'); if(!v){ showMsg&&showMsg('الفيديو مش موجود — الملاحظة محفوظة'); return; } v.currentTime=Math.max(0,t); v.play&&v.play(); v.scrollIntoView({block:'center'}); },
+    note:function(mid){
+      var t=document.getElementById('mvtxt'), msg=document.getElementById('mvmsg2');
+      var txt=(t&&t.value||'').trim();
+      if(!txt){ if(msg) msg.textContent='اكتب الملاحظة الأول.'; return; }
+      var v=document.getElementById('mvvid'); var at=v?v.currentTime:0;
+      MV.addNote(mid,at,txt,MVUI._cat).then(function(){ t.value=''; return MV.listNotes(mid); }).then(function(ns){ MVUI._notes=ns; MVUI.paintNotes(); if(msg) msg.textContent='اتحفظت عند '+secs(at); })
+        .catch(function(err){ if(msg) msg.textContent='مش قادر أحفظ: '+e(err&&err.message||''); });
+    },
+    add:function(pid){
+      var d=document.getElementById('mvd'), o=document.getElementById('mvo'), f=document.getElementById('mvf'), msg=document.getElementById('mvmsg');
+      var date=(d&&d.value||'').trim(), opp=(o&&o.value||'').trim(), file=f&&f.files&&f.files[0];
+      if(!date){ if(msg) msg.textContent='اكتب التاريخ الأول.'; return; }
+      if(!file){ if(msg) msg.textContent='اختار فيديو من الجهاز.'; return; }
+      if(file.size > MAXMB*1024*1024){ if(msg) msg.textContent='الفيديو '+an(Math.round(file.size/1048576))+' ميجا — أكبر من الحد ('+an(MAXMB)+' ميجا). جرّب فيديو أصغر.'; return; }
+      MV.estimate().then(function(est){
+        var free=(est&&est.quota&&est.usage!=null)?(est.quota-est.usage):null;
+        if(free!=null && free < file.size*1.2){ throw new Error('مساحة الجهاز مش كافية للفيديو ده (المتاح حوالي '+an(Math.round(free/1048576))+' ميجا). جرّب فيديو أصغر.'); }
+        return MV.addMatch(pid,date,opp);
+      }).then(function(id){ return MV.putVideo(id,file).then(function(){ return id; }); })
+        .then(function(id){ location.hash='#/match/'+id; })
+        .catch(function(err){ if(msg) msg.textContent=(err&&err.message)||'مش قادر أحفظ الفيديو.'; });
+    }
+  };
+  window.MVUI=MVUI;
+  /* تقرير اللاعب: قسم ملاحظات الماتش */
+  function appendReportNotes(pid){
+    var V=view(); if(!V||!pid) return;
+    MV.notesForPlayer(pid).then(function(all){
+      var notes=[]; all.forEach(function(x){ x.notes.forEach(function(n){ notes.push(n); }); });
+      if(!notes.length) return;
+      var counts={}; notes.forEach(function(n){ counts[n.cat||'']=(counts[n.cat||'']||0)+1; });
+      var top=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]})[0]||'';
+      var box=document.createElement('div');
+      box.innerHTML='<h2>ملاحظات الماتش</h2><div class="card">'
+        +'<div class="kv"><b>عدد الملاحظات</b><span>'+an(notes.length)+'</span></div>'
+        +CATS.map(function(c){ return '<div class="kv"><b>'+c+'</b><span>'+an(counts[c]||0)+'</span></div>'; }).join('')
+        +'<div class="kv"><b>الخطوة الجاية</b><span>أكتر حاجة متكررة: '+e(top||'—')+'</span></div></div>'
+        +'<div class="card">'+notes.sort(function(a,b){return a.t-b.t}).slice(0,20).map(function(n){
+            return '<a href="#/match/'+n.matchId+'" style="display:block;margin-bottom:6px;font-size:12.5px"><b>'+secs(n.t)+'</b> · '+e(n.cat||'')+' — '+e(n.text||'')+'</a>';
+          }).join('')+'</div>';
+      V.querySelector('.page').appendChild(box);
+    }).catch(function(){});
+  }
+  var _render=window.render;
+  if(typeof _render==='function'){
+    window.render=function(){
+      var h=(location.hash||'').replace(/^#\//,''); var parts=h.split('/').filter(Boolean);
+      if(parts[0]==='match'&&parts[1]){ renderMatch(parts[1]); return; }
+      if(parts[0]==='season'&&parts[1]&&parts[2]==='matches'){ renderMatches(parts[1]); return; }
+      var out=_render.apply(this,arguments);
+      if(parts[0]==='season'&&parts[1]&&parts[2]==='report'){ setTimeout(function(){ appendReportNotes(parts[1]); },0); }
+      return out;
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
