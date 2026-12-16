@@ -132,6 +132,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 /* ---------- chips ---------- */
 .chips{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:3px 0 8px;scrollbar-width:none;margin:0;max-width:100%;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
+.chips[data-more="1"]{-webkit-mask-image:linear-gradient(to left,#000 78%,rgba(0,0,0,.12));mask-image:linear-gradient(to left,#000 78%,rgba(0,0,0,.12))}
 .chip{flex:none;background:var(--surface);border:1px solid var(--line2);color:var(--dim);border-radius:20px;padding:8px 14px;font-size:12.5px;font-weight:700;min-height:38px;display:inline-flex;align-items:center}
 .chip.on{background:var(--org);border-color:var(--org);color:#fff}
 
@@ -2945,7 +2946,7 @@ function srcMatches(){
 }
 function srcChipHTML(id){
   var t=(LBYID[id]&&LBYID[id].t)||'';
-  return '<a class="badge" href="#/lesson/'+esc(id)+'" title="'+esc(t)+'" style="font-size:10.5px;padding:1px 8px">'+esc(arNum(id))+'</a>';
+  return '<a class="badge" href="#/lesson/'+esc(id)+'" title="'+esc(t)+'" style="font-size:11px;padding:0 10px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center">'+esc(arNum(id))+'</a>';
 }
 function srcCardHTML(g){
   var en=srcEnClean(g.en),ar=g.ar||'',ids=SRCSEC?(g.secs[SRCSEC]||[]):g.ids;
@@ -3851,7 +3852,19 @@ document.addEventListener('error',function(ev){
   },60);
 },true);
 
+function chipsScan(){
+  document.querySelectorAll('.chips').forEach(function(c){
+    var max=c.scrollWidth-c.clientWidth;
+    if(max>4){
+      var pos=Math.abs(c.scrollLeft||0);
+      c.setAttribute('data-more', pos>=max-6 ? '0':'1');
+    }else{c.setAttribute('data-more','0')}
+    if(!c._chipsBound){c._chipsBound=1;c.addEventListener('scroll',chipsScan,{passive:true})}
+  });
+}
+window.addEventListener('resize',function(){try{chipsScan()}catch(e){}});
 function onAfterRender(page){
+  try{chipsScan()}catch(e){}
   const rp=$('rprog');
   if(page==='lesson'){
     window.__rp=()=>{const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;rp.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+'%'};
