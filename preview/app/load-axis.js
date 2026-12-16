@@ -279,7 +279,7 @@
   /* ---------- ستايل المحور (جوه نفس هوية v4) ---------- */
   var CSS = '.lax-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}' +
     '.lax-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}' +
-    '.lax-kpi b{font-size:19px;display:block;line-height:1.3;unicode-bidi:isolate}' +
+    '.lax-kpi b{font-size:24px;display:block;line-height:1.3;unicode-bidi:isolate}' +
     '.lax-kpi b bdi,.lax-hint bdi,.lax-leg bdi{unicode-bidi:isolate;direction:ltr;display:inline-block}' +
     '.lax-kpi span{font-size:11.5px;color:var(--dim)}' +
     '.lax-svg{max-width:100%}' +
