@@ -405,15 +405,30 @@ function loadText(text, name, chunkTexts) {
   });
   if (!pending.length) { finishLoad(text, name, r, chunkNote(Object.keys(chunks).length, mergeChunksIntoLessons(r.data, chunks)), t0); return; }
   toast('بقرا متون الدروس (' + pending.length + ' قسم)…');
-  Promise.all(pending.map(function (sec) {
+  function fetchChunk(sec, tries) {
     return fetch('app/data/lessons/' + sec + '.js', { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); })
       .then(function (t) { var p = parseChunkText(t, sec); if (!p) throw new Error('شانك مش مفهوم'); chunks[sec] = p; })
-      .catch(function () { failed.push(sec); });
-  })).then(function () {
+      .catch(function () {
+        if (tries > 1) return fetchChunk(sec, tries - 1);
+        failed.push(sec);
+      });
+  }
+  var queue = pending.slice(), active = 0, finished = false;
+  function finalize() {
+    if (finished) return;
+    finished = true;
     const st = mergeChunksIntoLessons(r.data, chunks);
     finishLoad(text, name, r, chunkNote(Object.keys(chunks).length, st, failed), t0);
-  });
+  }
+  function pump() {
+    while (active < 4 && queue.length) {
+      active++;
+      fetchChunk(queue.shift(), 2).then(function () { active--; pump(); });
+    }
+    if (!queue.length && !active) finalize();
+  }
+  pump();
 }
 
 function finishLoad(text, name, r, note, t0) {
