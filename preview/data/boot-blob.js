@@ -25026,10 +25026,13 @@ function drillBand(bid) {
  }
  var b = bandById(bid), list = bandDrills(bid);
  if (!list.length) {
+  /* فئة ٢٠٢٤ (٢–٣ سنين): مفيش تمارين بنك بالسن ده — بنقول السبب والمصدر بدل كارت فاضي */
+  var _why = (bid === "b2024")
+   ? '<div class="muted">شغل السن ده حركي ولعب حر مع الأهل، مش تمارين منظمة. إرشادات منظمة الصحة العالمية للأطفال تحت ٥ سنين (٢٠١٩): ١٨٠ دقيقة نشاط حركي في اليوم، منهم لعب حر نشيط. تمارين خطة ٢٠٢٤ (٤٠) موجودة جوه الوحدات.</div>'
+   : '<div class="muted">شوف تمارين خطة ' + toAr(String(bid || "").replace(/^b/, "")) + ' (٤٠) جوه الوحدات.</div>';
   return '<button class="back" onclick="MDM.back()">' + backLabel() + '</button><h1>' + b.name + '</h1>' +
    '<div class="card" style="padding:16px;line-height:1.95">' +
-   '<div style="font-weight:700;margin-bottom:6px">الفئة دي مفيهاش تمارين في البنك</div>' +
-   '<div class="muted">شوف تمارين خطة ' + toAr(String(bid || "").replace(/^b/, "")) + ' (٤٠) جوه الوحدات.</div>' +
+   '<div style="font-weight:700;margin-bottom:6px">الفئة دي مفيهاش تمارين في البنك</div>' + _why +
    '<button class="btn wide" style="margin-top:10px" onclick="MDM.openUnits()">افتح وحدات الفئة</button></div>';
  }
  var done = list.filter(function (d) { return drillIsDone(d.id); }).length;
