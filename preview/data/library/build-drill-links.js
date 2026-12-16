@@ -20,7 +20,7 @@ for(const d of (P.centers&&P.centers.c1&&P.centers.c1.drills)||[]){
   const ls=(d.lesson_ids||[]).slice();
   if(!appId||!appDrillIds.has(appId)){ report.unmapped++; report.unmappedLinks+=ls.length; continue; }
   if(!ls.length) continue;
-  d2l[appId]=ls; report.linkedDrills++; report.links+=ls.length;
+  d2l[appId]=Array.from(new Set((d2l[appId]||[]).concat(ls))); report.linkedDrills++; report.links+=ls.length;
 }
 for(const u of (P.centers&&P.centers.c1&&P.centers.c1.units)||[]){
   if(!appUnitIds.has(u.id)) continue;
