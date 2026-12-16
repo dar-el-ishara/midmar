@@ -716,8 +716,10 @@ window.arDigitsIn = function (root) {
     tn = list[i]; var el = tn.parentNode; if (!el) continue;
     var tag = (el.tagName || '').toUpperCase();
     if (tag === 'CODE' || tag === 'PRE' || tag === 'SCRIPT' || tag === 'STYLE') continue;
-    if (el.closest && el.closest('[dir="ltr"],.en,.mono,bdi')) continue;
+    if (el.closest && el.closest('[dir="ltr"],.en,.mono,bdi,[data-latin],[style*="direction:ltr"],[style*="direction: ltr"]')) continue;
     var v = tn.nodeValue; if (!/[0-9]/.test(v)) continue;
+    /* الاستثناء المتفق عليه: أي نص لاتيني أو رقمي خالص (عناوين إنجليزية، مراجع، أرقام صفحات) مايتلمسش */
+    if (!/[\u0600-\u06FF]/.test(v)) continue;
     var nv = arNum(v); if (nv !== v) tn.nodeValue = nv;
   }
 };
