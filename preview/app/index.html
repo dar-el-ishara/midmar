@@ -632,6 +632,8 @@ mark.hl{background:rgba(255,122,24,.32);color:inherit;border-radius:4px;padding:
 .urow span{flex:1}
 </style>
 <style>.lesson-page .badge{min-height:44px;display:inline-flex;align-items:center;padding:0 10px}.btn.sm{min-height:44px}</style>
+<script src="data/lib-facets.js"></script>
+<script src="data/lib12-views.js"></script>
 </head>
 <body>
 <svg style="display:none" aria-hidden="true">
@@ -6700,6 +6702,10 @@ function evDel(ts){
   showMsg('التقييم اتمسح'); render();
 }
 
+</script>
+<script src="data/lib-units.js"></script>
+<script>if(typeof lib12MergeUnits==='function')lib12MergeUnits();</script>
+<script>
 /* ================= boot ================= */
 S.stage=S.stage||0;
 render();
@@ -7124,233 +7130,6 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 })();
 </script>
 
-<script src="data/lib-facets.js"></script>
-<script src="data/lib-units.js"></script>
-<script>
-/* ================= المكتبة: ١٢ تخصصًا + فلاتر العمر والمستوى والهدف والنوع =================
-   المصدر: preview/data/lib-facets.js (شريحة مولّدة وقت البناء من حزمة المكتبة)
-   لو الشريحة مش موجودة: التطبيق بيفضل شغال، والفلاتر بتقول إنها محتاجة الملف. مفيش كسر.
-*/
-var LIB12=[
-  {id:'football',n:'كرة القدم',d:'التمرين والخطط وتأسيس البراعم.',secs:['football','centers'],drills:1},
-  {id:'sport',n:'علوم الرياضة',d:'التغذية وعلم النفس والاجتماع والنمو وقوانين اللعبة.',secs:['nutrition','psych','socio','growth','laws']},
-  {id:'anatomy',n:'التشريح',d:'العظام والمفاصل والعضلات، وبنية الجسم اللي بتتحرك.',secs:['anatomy']},
-  {id:'physio',n:'الفسيولوجيا',d:'الطاقة والقلب والتنفس، وإزاي الجسم يتكيّف مع الجهد.',secs:['physio']},
-  {id:'motor',n:'علم الحركة والميكانيكا الحيوية',d:'إزاي الحركة بتحصل، والقوى اللي وراها.',secs:['motor','biomech']},
-  {id:'fitness',n:'الإعداد البدني',d:'القوة والسرعة والتحمل واللياقة والمرونة.',secs:['fitness']},
-  {id:'injury',n:'الإصابات والتأهيل',d:'الوقاية والإسعاف والتأهيل والرجوع للملعب.',secs:['injury']},
-  {id:'training',n:'التدريب الرياضي',d:'تخطيط الأحمال والموسم والحصص.',secs:['training']},
-  {id:'analysis',n:'التحليل والأداء',d:'القياس والاختبارات وتقييم الأداء.',secs:['measure']},
-  {id:'coached',n:'تعليم المدربين',d:'مسار المدرب وأدواته.',secs:[]},
-  {id:'academy',n:'إدارة الأكاديميات',d:'التنظيم والإدارة وتشغيل الأكاديمية.',secs:['manage']},
-  {id:'others',n:'الألعاب الرياضية الأخرى',d:'رياضات غير كرة القدم.',secs:[]}
-];
-var LV_AR={1:'مبتدئ',2:'متوسط',3:'متقدم'};
-var L12={age:0,lv:0,g:'',b:'',t:'',shown:40};
-function lib12Spec(id){for(var i=0;i<LIB12.length;i++)if(LIB12[i].id===id)return LIB12[i];return null}
-function lib12Facets(){var F=window.MIDMAR_DRILL_FACETS;return (F&&F.drills)?F.drills:null}
-function lib12Goals(){var F=window.MIDMAR_DRILL_FACETS;return (F&&F.meta&&F.meta.goals)?F.meta.goals:[]}
-function lib12Lessons(sp){if(!sp||!sp.secs.length)return 0;var seen={},n=0;for(var i=0;i<DATA.lessons.length;i++){var l=DATA.lessons[i];if(sp.secs.indexOf(l.s)>=0&&!seen[l.id]){seen[l.id]=1;n++}}return n}
-function lib12Drills(sp){if(!sp||!sp.drills)return 0;var F=lib12Facets();return F?Object.keys(F).length:DATA.drills.length}
-/* عدد الدروس في الـ١٢ تخصص بمعرّفات فريدة — مش مجموع صفوف ومش رقم مكتوب بالإيد */
-function lib12LessonsUnique(){var seen={},n=0;for(var i=0;i<LIB12.length;i++){var sp=LIB12[i];for(var j=0;j<DATA.lessons.length;j++){var l=DATA.lessons[j];if(sp.secs.indexOf(l.s)>=0&&!seen[l.id]){seen[l.id]=1;n++}}}return n}
-/* تدقيق: أي درس في التطبيق مش تابع لأي تخصص من الـ١٢ (المفروض صفر) */
-function lib12Orphans(){var seen={},out=[];for(var i=0;i<LIB12.length;i++){var sp=LIB12[i];for(var j=0;j<DATA.lessons.length;j++){if(sp.secs.indexOf(DATA.lessons[j].s)>=0)seen[DATA.lessons[j].id]=1}}for(var k=0;k<DATA.lessons.length;k++)if(!seen[DATA.lessons[k].id])out.push(DATA.lessons[k].id);return out}
-function lib12Reset(){L12.age=0;L12.lv=0;L12.g='';L12.b='';L12.t='';L12.shown=40}
-
-function vLib12(){
-  var F=lib12Facets(),nd=F?Object.keys(F).length:0,h='';
-  h+='<h1>المكتبة</h1>';
-  h+='<p class="mut">'+arNum(LIB12.length)+' تخصصًا · '+arNum(lib12LessonsUnique())+' درسًا · '+arNum(nd)+' تمرينًا</p>';
-  for(var i=0;i<LIB12.length;i++){
-    var sp=LIB12[i],ls=lib12Lessons(sp),dr=lib12Drills(sp),sub='';
-    if(ls)sub=arNum(ls)+' درسًا';
-    if(dr)sub+=(sub?' · ':'')+arNum(dr)+' تمرينًا';
-    h+='<a class="row" href="#/lib/'+sp.id+'"><span class="n"><span class="t">'+esc(sp.n)+'</span><span class="s">'+(sub?sub:'مفيش دروس ولا تمارين')+'</span></span>';
-    if(!sub)h+='<span class="badge" style="align-self:center">لسه</span>';
-    h+='<svg class="ico chev"><use href="#i-chev"/></svg></a>';
-  }
-  h+='<p class="hint" style="margin-top:14px">التمارين كلها في كرة القدم. باقي التخصصات دروس علمية، ومفيش عليها تمارين مسجّلة.</p>';
-  return h;
-}
-
-function vLibSpec(id){
-  var sp=lib12Spec(id);if(!sp)return '<h1>التخصص غير موجود</h1>';
-  var ls=lib12Lessons(sp),dr=lib12Drills(sp);
-  var h='<button class="backbtn" onclick="go(\'#/lib\')"><svg class="ico sm"><use href="#i-chev"/></svg>المكتبة</button>';
-  h+='<h1>'+esc(sp.n)+'</h1>';
-  if(sp.d)h+='<p class="mut">'+esc(sp.d)+'</p>';
-  h+='<div class="card tight"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
-  h+='<span class="badge">'+arNum(ls)+' درسًا</span>';
-  if(dr)h+='<span class="badge org">'+arNum(dr)+' تمرينًا</span>';
-  h+='</div></div>';
-  if(!sp.secs.length){
-    h+='<div class="card"><p style="margin:0">التخصص ده موجود في البلوبرنت باسمه، ومحتواه لسه ما اتعملش. مفيش دروس ولا تمارين مسجّلة عليه دلوقتي، ومش هنعرض حاجة مش موجودة.</p></div>';
-    return h;
-  }
-  h+='<h2>الأقسام</h2>';
-  for(var i=0;i<sp.secs.length;i++){
-    var sid=sp.secs[i],sec=(typeof SEC!=='undefined'&&SEC[sid])?SEC[sid]:null;
-    if(!sec)continue;
-    var n=0;for(var j=0;j<DATA.lessons.length;j++)if(DATA.lessons[j].s===sid)n++;
-    h+='<a class="row" href="#/section/'+sid+'"><span class="n"><span class="t">'+esc(sec.name)+'</span><span class="s">'+arNum(n)+' درسًا</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
-  }
-  if(sp.drills)h+=lib12DrillBlock(sp);
-  return h;
-}
-
-function lib12DrillBlock(sp){
-  var F=lib12Facets(),h='';
-  h+='<h2>التمارين</h2>';
-  if(!F){
-    h+='<div class="card"><p style="margin:0">ملف فلاتر التمارين مش محمّل، فالتمارين بتظهر كلها من غير فلترة. الفلاتر بترجع أول ما الملف يوصل.</p></div>';
-    h+='<div id="l12rows"></div>';
-    h+='<p class="hint" id="l12more" style="text-align:center;margin:14px 0"></p>';
-    return h;
-  }
-  var h2='';
-  h2+='<input type="search" id="l12q" placeholder="ابحث باسم التمرين…" oninput="lib12Filter()" style="min-height:44px">';
-  h2+=lib12Chips('العمر',ageItems(),'age');
-  h2+=lib12Chips('المستوى',[{v:1,t:'مبتدئ'},{v:2,t:'متوسط'},{v:3,t:'متقدم'}],'lv');
-  h2+=lib12Chips('الهدف',goalItems(),'g');
-  h2+=lib12Chips('النوع',blockItems(F),'b');
-  h2+=lib12Chips('الموضوع',topicItems(F),'t');
-  h2+='<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><p class="hint" id="l12count" style="margin:0;flex:1"></p><button class="btn ghost sm" onclick="lib12Clear()" style="min-height:44px">مسح الفلاتر</button></div>';
-  h+='<div class="card">'+h2+'</div>';
-  h+='<div id="l12rows"></div>';
-  h+='<p class="hint" id="l12more" style="text-align:center;margin:14px 0"></p>';
-  return h;
-}
-
-function ageItems(){var a=[];for(var i=4;i<=14;i++)a.push({v:i,t:arNum(i)});return a}
-function goalItems(){
-  var gs=lib12Goals(),a=[];
-  for(var i=0;i<gs.length;i++)a.push({v:gs[i].id,t:gs[i].name});
-  a.push({v:'__none__',t:'بدون هدف'});
-  return a;
-}
-function blockItems(F){
-  var m={},k;for(k in F){var b=F[k].b;if(b)m[b]=(m[b]||0)+1}
-  var a=[];for(k in m)a.push({v:k,t:k,n:m[k]});
-  a.sort(function(x,y){return y.n-x.n});
-  return a;
-}
-function topicItems(F){
-  var m={},k,n=0;for(k in F){var t=F[k].t;if(t)m[t]=(m[t]||0)+1;else n++}
-  var a=[{v:'__none__',t:'غير مصنّف',n:n}];
-  for(k in m)a.push({v:k,t:k,n:m[k]});
-  a.sort(function(x,y){return y.n-x.n});
-  return a;
-}
-function lib12Chips(label,items,kind){
-  var cur=L12[kind],h='';
-  var short=(kind==='age'||kind==='lv'||kind==='b');
-  h+='<div class="hint" style="margin:10px 0 0">'+esc(label)+'</div>';
-  h+='<div class="chips"'+(short?' style="flex-wrap:wrap;overflow:visible"':'')+'>';
-  h+='<span class="chip'+(!cur?' on':'')+'" data-k="'+kind+'" data-v="" onclick="lib12Pick(this)" style="min-height:44px">الكل</span>';
-  for(var i=0;i<items.length;i++){
-    var it=items[i],on=(String(cur)===String(it.v)&&cur!=='');
-    h+='<span class="chip'+(on?' on':'')+'" data-k="'+kind+'" data-v="'+esc(String(it.v))+'" onclick="lib12Pick(this)" style="min-height:44px">'+esc(it.t)+'</span>';
-  }
-  return h+'</div>';
-}
-function lib12Pick(el){
-  var k=el.dataset.k,v=el.dataset.v||'';
-  if(k==='age'||k==='lv')L12[k]=v?+v:0;else L12[k]=v;
-  L12.shown=40;
-  var box=el.parentNode;box.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});
-  el.classList.add('on');
-  lib12Filter();
-}
-function lib12Clear(){
-  lib12Reset();
-  var box=$('l12rows');
-  if(box)box.innerHTML='';
-  render();
-}
-function lib12Row(d){
-  var F=lib12Facets(),f=(F&&F[d.id])||{};
-  var nm=norm(d.n+' '+(d.name_en||'')+' '+(d.goal||''));
-  var sub=[];
-  sub.push(f.t?f.t:'غير مصنّف');
-  if(f.lv&&LV_AR[f.lv])sub.push(LV_AR[f.lv]);
-  if(d.minutes)sub.push(arNum(d.minutes)+' د');
-  return '<a class="row drillrow" data-a0="'+(f.a0==null?'':f.a0)+'" data-a1="'+(f.a1==null?'':f.a1)+'" data-lv="'+(f.lv==null?'':f.lv)+'" data-g="'+(f.g||'')+'" data-b="'+(f.b||'')+'" data-t="'+(f.t||'')+'" data-name="'+esc(nm)+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(sub.join(' · '))+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
-}
-function lib12Load(n){
-  var box=$('l12rows');if(!box)return;
-  var have=box.querySelectorAll('.drillrow').length;
-  if(n>have){
-    var html='',i=have;
-    for(;i<n&&i<DATA.drills.length;i++)html+=lib12Row(DATA.drills[i]);
-    box.insertAdjacentHTML('beforeend',html);
-  }
-}
-function lib12Filter(){
-  var box=$('l12rows');if(!box)return;
-  var q=norm(($('l12q')||{value:''}).value);
-  var anyFilter=(L12.age||L12.lv||L12.g||L12.b||L12.t);
-  var paginate=!q&&!anyFilter;
-  lib12Load(paginate?Math.max(40,L12.shown):DATA.drills.length);
-  var rows=box.querySelectorAll('.drillrow'),vis=0,i,r,d,ok;
-  for(i=0;i<rows.length;i++){
-    r=rows[i];d=r.dataset;ok=true;
-    if(L12.age&&ok){var a0=+d.a0,a1=+d.a1;ok=(d.a0!==''&&a0<=L12.age&&a1>=L12.age)}
-    if(L12.lv&&ok)ok=(+d.lv===L12.lv);
-    if(L12.g&&ok)ok=(L12.g==='__none__')?(!d.g):(d.g===L12.g);
-    if(L12.b&&ok)ok=(d.b===L12.b);
-    if(L12.t&&ok)ok=(L12.t==='__none__')?(!d.t):(d.t===L12.t);
-    if(q&&ok)ok=(d.name||'').indexOf(q)>=0;
-    var show=ok&&(!paginate||i<L12.shown);
-    r.style.display=show?'':'none';
-    if(ok)vis++;
-  }
-  var c=$('l12count');
-  if(c)c.textContent=anyFilter||q?('النتائج: '+arNum(vis)+' من '+arNum(DATA.drills.length)+' تمرينًا'):('كل التمارين: '+arNum(DATA.drills.length)+' تمرينًا');
-  var m=$('l12more');
-  if(m){
-    var left=paginate?Math.max(0,DATA.drills.length-L12.shown):0;
-    m.innerHTML=left?'<button class="btn ghost sm" onclick="lib12More()" style="min-height:44px">عرض المزيد ('+arNum(left)+' متبقي)</button>':'';
-  }
-}
-function lib12More(){L12.shown+=40;lib12Filter()}
-/* ترتيب الوحدات: وحدات المراكز (order ١..٣٥) ثم الوحدات العمرية من الأصغر للأكبر */
-function unitsSorted(){
-  /* الترتيب المحفوظ: وحدات المراكز الـ٣٥ بترتيبها الأصلي، وبعدها الوحدات العمرية
-     من الأصغر للأكبر (الدمج بيضيفهم في الآخر بالترتيب ده). مفيش فرز بيعيد خلط المراكز. */
-  return DATA.units.slice();
-}
-function lib12Init(){try{lib12Load(L12.shown);lib12Filter()}catch(e){}}
-
-/* ===== دمج الوحدات العمرية (data/lib-units.js) — الملف داتا خالصة، والدمج هنا =====
-   بيقبل الوحدة بس لو شكلها مطابق لوحدات التطبيق الحالية، وغير كده بيتخطاها ويسجّل. */
-(function(){
-  window.__LIB_UNITS={state:'absent'};
-  try{
-    var S=window.MIDMAR_UNITS_SLICE;
-    if(!S||Object.prototype.toString.call(S.units)!=='[object Array]'||!S.units.length){window.__LIB_UNITS={state:'absent'};return}
-    var appIds=S.appDrillIds||{},need=['id','title','goal','total_minutes','split','blocks'];
-    var added=0,skipped=[],i,k,ok,u;
-    for(i=0;i<S.units.length;i++){
-      u=S.units[i];
-      if(!u||!u.id){skipped.push('(بلا معرّف)');continue}
-      if(UBYID[u.id]){skipped.push(u.id+':موجودة');continue}
-      ok=true;
-      for(k=0;k<need.length;k++){if(u[need[k]]==null){ok=false;break}}
-      if(!ok){skipped.push(u.id+':شكل مختلف');continue}
-      if(appIds[u.id]&&appIds[u.id].length)u.drillIds=appIds[u.id];
-      DATA.units.push(u);UBYID[u.id]=u;added++;
-    }
-    try{TOT.units=DATA.units.length}catch(e){}
-    /* روابط الوحدة → تمارينها (MIDMAR_LINKS.u2d) — من غيرها قسم «تمارينها» ما يظهرش */
-    window.MIDMAR_LINKS=window.MIDMAR_LINKS||{d2l:{},u2d:{}};
-    var u2d=window.MIDMAR_LINKS.u2d=window.MIDMAR_LINKS.u2d||{};
-    for(var k2 in S.appDrillIds) if(!u2d[k2]) u2d[k2]=S.appDrillIds[k2];
-    window.__LIB_UNITS={state:added?'merged':'shape-mismatch',added:added,skipped:skipped.length,why:skipped.slice(0,3)};
-  }catch(e){window.__LIB_UNITS={state:'error',error:String((e&&e.message)||e)}}
-})();
-
-if(typeof render==='function'){try{render()}catch(e){}}
-</script>
+<script>if(typeof lib12PatchU2D==='function'){lib12PatchU2D();if(typeof render==='function'){try{render()}catch(e){}}}</script>
 </body>
 </html>
