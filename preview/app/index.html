@@ -2945,8 +2945,12 @@ function srcMatches(){
   return out;
 }
 function srcChipHTML(id){
-  var t=(LBYID[id]&&LBYID[id].t)||'';
-  return '<a class="badge" href="#/lesson/'+esc(id)+'" title="'+esc(t)+'" style="font-size:11px;padding:0 10px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center">'+esc(arNum(id))+'</a>';
+  var L=LBYID[id]||{}, t=String(L.t||'').trim();
+  var std=/^\d{2}-\d{3}$/.test(String(id));
+  var inner = std
+    ? '<bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">'+esc(arNum(id))+'</bdi>'
+    : '<bdi dir="auto">'+esc(t? (t.length>18? t.slice(0,17)+'…' : t) : 'درس')+'</bdi>';
+  return '<a class="badge" href="#/lesson/'+esc(id)+'" title="'+esc(t||id)+'" style="font-size:11px;padding:0 10px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center">'+inner+'</a>';
 }
 function srcCardHTML(g){
   var en=srcEnClean(g.en),ar=g.ar||'',ids=SRCSEC?(g.secs[SRCSEC]||[]):g.ids;
