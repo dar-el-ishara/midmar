@@ -3250,7 +3250,7 @@ function spStep(id,v){
 /* ================= المتطلبات السابقة ================= */
 function preReqHTML(l){
   var pre=(l&&Array.isArray(l.pre))?l.pre:[];
-  if(!pre.length)return '';
+  if(!pre.length)return '<div class="card glass" style="margin-top:10px"><b style="display:block;font-size:14px">ابدأ من هنا</b><p class="mut" style="margin:6px 0 0;font-size:12.5px">الدرس ده مش بيطلب درس قبله — نقطة بداية مناسبة في المسار.</p></div>';
   var why=(l.pwhy&&typeof l.pwhy==='object')?l.pwhy:{};
   var known=pre.filter(function(id){return !!LBYID[id]});
   if(!known.length)return '';
