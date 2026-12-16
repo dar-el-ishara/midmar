@@ -6925,10 +6925,12 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
     var p=(window.spById?spById(pid):null);
     V.innerHTML='<div class="page">'+head('ماتشات الفيديو'+(p?' — '+e(p.name):''),'#/season/'+pid)
       +'<div class="card"><b>أضف ماتش</b>'
-      +'<input id="mvd" placeholder="التاريخ (٢٠٢٦-١٢-٠١)" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)">'
+      +'<input id="mvd" dir="ltr" value="'+an(new Date().toISOString().slice(0,10))+'" placeholder="التاريخ" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)">'
       +'<input id="mvo" placeholder="الخصم" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)">'
       +'<label class="hint" style="display:block;margin-top:8px">فيديو الماتش (من الجهاز)</label>'
-      +'<input id="mvf" type="file" accept="video/*" style="width:100%;margin-top:6px;font-size:12px">'
+      +'<input id="mvf" type="file" accept="video/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="MVUI.picked()">'
+      +'<button class="btn ghost block" style="margin-top:6px" onclick="document.getElementById(\'mvf\').click()">اختار فيديو من الجهاز</button>'
+      +'<p class="hint" id="mvname" style="margin:6px 0 0">مافيش فيديو مختار</p>'
       +'<button class="btn org block" style="margin-top:10px" onclick="MVUI.add(\''+pid+'\')">أضف الماتش</button>'
       +'<p class="hint" id="mvmsg" style="margin:8px 0 0;line-height:1.8">الفيديو بيتخزن على الجهاز بس — مفيش أي رفع على النت. الحد الأقصى '+an(MAXMB)+' ميجا.</p></div>'
       +'<div id="mvlist"><p class="mut">بيحمّل…</p></div></div>';
@@ -6963,6 +6965,12 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   }
   var MVUI={
     _mid:null,_notes:[],_cat:CATS[0],
+    picked:function(){
+      var f=document.getElementById('mvf'), n=document.getElementById('mvname');
+      if(!n) return;
+      if(f&&f.files&&f.files[0]){ n.textContent=f.files[0].name+' · '+an(Math.max(1,Math.round(f.files[0].size/1048576)))+' ميجا'; }
+      else { n.textContent='مافيش فيديو مختار'; }
+    },
     cat:function(btn){ MVUI._cat=btn.getAttribute('data-cat'); [].slice.call(document.querySelectorAll('#mvcat .chip')).forEach(function(b){ b.style.borderColor=''; b.style.color=''; }); btn.style.borderColor='var(--org)'; btn.style.color='var(--org)'; },
     paintNotes:function(){
       var el=document.getElementById('mvnotes'); if(!el) return;
