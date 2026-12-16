@@ -1,5 +1,5 @@
 /* مِضمار — service worker: الصفحة والأصول الأساسية أوفلاين، والصور والفيديو كاش أول استخدام */
-const V = 'midmar-v7';
+const V = 'midmar-v8';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.ico', './data/terms-index.js', './data/lib-facets.js', './data/lib-units.js', './data/lib12-views.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
@@ -7,12 +7,40 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+/* نوع المحتوى المتوقع لكل امتداد — عشان نرفض HTML بستاتوس ٢٠٠ جاي من CDN مكان سكربت */
+function expectedType(p) {
+  if (/\.js$/.test(p)) return /javascript|ecmascript/i;
+  if (/\.json$/.test(p)) return /json/i;
+  if (/\.css$/.test(p)) return /css/i;
+  if (/\.svg$/.test(p)) return /svg/i;
+  if (/\.webmanifest$|manifest\.json$/.test(p)) return /json|manifest/i;
+  return null;
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   const p = url.pathname;
+
+  /* (أ) طلبات التنقل: شبكة أولًا → كاش → index.html أوفلاين */
+  if (req.mode === 'navigate' || req.destination === 'document') {
+    e.respondWith((async () => {
+      try {
+        const r = await fetch(req);
+        if (r && r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)); }
+        return r;
+      } catch (err) {
+        const hit = await caches.match(req);
+        if (hit) return hit;
+        const idx = await caches.match('./index.html');
+        return idx || Response.error();
+      }
+    })());
+    return;
+  }
+
+  /* (ب) الميديا: كاش أولًا زي ما هي */
   const isMedia = /\/(media|videos|thumbs)\//.test(p) || /\.(webp|jpg|jpeg|png|mp4|ico)$/.test(p);
   if (isMedia) {
     e.respondWith((async () => {
@@ -33,8 +61,22 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
-  e.respondWith(fetch(req).then(r => {
-    if (r && r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)); }
-    return r;
-  }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
+
+  /* (ج) أي حاجة تانية (دروس · JSON · سكربتات): شبكة → تحقق نوع المحتوى → كاش → كاش → خطأ.
+     ممنوع نرجّع index.html هنا: بيرجع HTML مكان JS وده اللي بيعمل SyntaxError. */
+  e.respondWith((async () => {
+    try {
+      const r = await fetch(req);
+      if (!r || !r.ok) return r;
+      const ct = (r.headers.get('content-type') || '').toLowerCase();
+      const want = expectedType(p);
+      const bad = want ? !want.test(ct) : /text\/html/.test(ct);
+      if (bad) return Response.error();
+      const cp = r.clone(); caches.open(V).then(c => c.put(req, cp));
+      return r;
+    } catch (err) {
+      const hit = await caches.match(req);
+      return hit || Response.error();
+    }
+  })());
 });
