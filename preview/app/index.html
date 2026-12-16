@@ -551,7 +551,7 @@ html[data-theme="light"] .body p,html[data-theme="light"] .body li{opacity:1}
 .ask-src{font-size:11px;color:var(--dim2);margin-top:6px;direction:ltr;text-align:right}
 .ask-an{border-right:3px solid var(--org);background:var(--card2);border-radius:0 12px 12px 0;padding:11px 13px;margin:9px 0;font-size:14.3px;line-height:1.9}
 .ask-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.ask-chip{font-size:12px;padding:7px 11px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--dim)}
+.ask-chip{font-size:12px;padding:7px 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--dim)}
 .tch-note{font-size:11.5px;color:var(--dim2);line-height:1.7;margin-top:10px}
 
 
@@ -2820,7 +2820,7 @@ function vSciLib(){
     h+='<div class="card" style="margin-bottom:10px">';
     h+='<div class="row" style="align-items:center"><span class="n"><span class="t">'+esc(s.name)+'</span>'
       +'<span class="s">'+arNum(s.lessons)+' درسًا · '+arNum(s.words)+' كلمة · '+arNum(s.terms)+' مصطلحًا · '+arNum(s.questions)+' سؤالًا</span></span>'
-      +'<a class="badge org" href="#/section/'+s.id+'">افتح القسم</a></div>';
+      +'<a class="badge org" href="#/section/'+s.id+'" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px">افتح القسم</a></div>';
     if(s.refs&&s.refs.length){
       h+='<details class="mdet" style="margin-top:8px"><summary>المصادر ('+arNum(s.refs.length)+')</summary><ul data-latin="1" style="margin:8px 0 0;padding-right:16px">'
         +s.refs.map(function(r){
@@ -3155,8 +3155,8 @@ function vSeason(){
   h+='<div class="card"><b>إضافة لاعب</b>'
     +'<input id="spn" placeholder="اسم اللاعب" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-weight:700">'
     +'<div style="display:flex;gap:8px;margin-top:8px">'
-    +'<input id="spy" placeholder="سنة الميلاد" inputmode="numeric" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)">'
-    +'<input id="spc" placeholder="الفئة" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)"></div>'
+    +'<input id="spy" placeholder="سنة الميلاد" inputmode="numeric" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)">'
+    +'<input id="spc" placeholder="الفئة" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt)"></div>'
     +'<button class="btn org block" style="margin-top:10px" onclick="spAddPlayer()">أضف اللاعب</button></div>';
   if(!s.players.length){
     h+='<p class="mut" style="margin-top:14px">مفيش لاعبين في السجل بعد.</p>';
@@ -3357,16 +3357,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){try{
 /* ================= shared bits ================= */
 function stageName(n){return (+n||0)===0?'المرحلة الأساسية':'مرحلة '+n}
 function stageBadge(n){const s=STAGES[n]||STAGES[2];return '<span class="badge" style="color:'+s.h+';border-color:'+s.h+'55;background:'+s.h+'18">'+stageName(n)+'</span>'}
-function lessonRow(l,idx){
-  const d=S.done[l.id];
-  return '<a class="row" href="#/lesson/'+l.id+'">'+
-   (idx!=null?'<span class="num'+(d?' done':'')+'">'+(d?'✓':idx)+'</span>':'')+
-   '<span class="n"><span class="t">'+esc(l.t)+'</span>'+
-   (l.en?'<span class="s" style="direction:ltr;text-align:right">'+esc(l.en)+'</span>':'')+
-   '<span class="hint" style="font-size:10.5px;display:inline-block;margin-top:2px">'+diffLabel(l.difficulty)+'</span>'+
-   '</span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
-}
-function bodyHTML(l){
+function lessonRow(l,idx,withSec){   const d=S.done[l.id];   const secN=(withSec&&l.s&&SEC[l.s])?SEC[l.s].name:'';   return '<a class="row" href="#/lesson/'+l.id+'">'+    (idx!=null?'<span class="num'+(d?' done':'')+'">'+(d?'✓':idx)+'</span>':'')+    '<span class="n"><span class="t">'+esc(l.t)+'</span>'+    (l.en?'<span class="s" style="direction:ltr;text-align:right">'+esc(l.en)+'</span>':'')+    '<span class="hint" style="font-size:10.5px;display:inline-block;margin-top:2px">'+(secN?'<span style="display:inline-block;padding:2px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line2);margin-inline-end:6px;font-size:10.5px;line-height:1.6">'+esc(secN)+'</span>':'')+diffLabel(l.difficulty)+'</span>'+    '</span><svg class="ico chev"><use href="#i-chev"/></svg></a>'; } function bodyHTML(l){
   if(!l.b)return '<div class="card"><p class="mut">جارٍ تحميل نص الدرس…</p></div>';
   let h='';
   (l.b||[]).forEach(bl=>{
@@ -3729,7 +3720,7 @@ function vStage(n){
     h+='<a class="scard" href="#/section/'+sid+'"><div class="hd"><b>'+esc(sec.name)+'</b><span class="en">'+arNum(dn)+'/'+arNum(arr.length)+'</span></div><div class="pbar" style="margin-top:8px"><i style="width:'+pctOf(dn,arr.length)+'%;background:'+s.c+'"></i></div></a>';
   });
   h+='<h2><svg class="ico"><use href="#i-play"/></svg>ابدأ من هنا</h2>';
-  h+=ids.slice(0,12).map((id,i)=>lessonRow(LBYID[id],i+1)).join('');
+  h+=ids.slice(0,12).map((id,i)=>lessonRow(LBYID[id],i+1,true)).join('');
   if(ids.length>12)h+='<p class="hint" style="text-align:center">افتح الفرع لعرض باقي الدروس بترتيبها</p>';
   return h;
 }
