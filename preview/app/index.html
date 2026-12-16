@@ -719,7 +719,7 @@ window.arDigitsIn = function (root) {
     if (el.closest && el.closest('[dir="ltr"],.en,.mono,bdi,[data-latin],[style*="direction:ltr"],[style*="direction: ltr"]')) continue;
     var v = tn.nodeValue; if (!/[0-9]/.test(v)) continue;
     /* الاستثناء المتفق عليه: أي نص لاتيني أو رقمي خالص (عناوين إنجليزية، مراجع، أرقام صفحات) مايتلمسش */
-    if (!/[\u0600-\u06FF]/.test(v)) continue;
+    if (!/[\u0621-\u064A]/.test(v)) continue;
     var nv = arNum(v); if (nv !== v) tn.nodeValue = nv;
   }
 };
@@ -731,7 +731,7 @@ window.arDigitsIn = function (root) {
   function esc(s) {
     var _v = String(s == null ? '' : s);
     /* الاستثناء المتفق عليه: نص بلا حروف عربية (إنجليزي/مرجع/رقم صفحة) أرقامه تفضل لاتينية */
-    if (!/[\u0600-\u06FF]/.test(_v)) return escL(_v);
+    if (!/[\u0621-\u064A]/.test(_v)) return escL(_v);
     return arNum(_v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -2972,8 +2972,8 @@ function srcCardHTML(g){
   if(en)h+='<b dir="auto" style="display:block;font-size:13.5px;line-height:1.6">'+esc(en)+'</b>';
   if(ar)h+='<p style="font-size:12.5px;margin:4px 0 0">'+esc(ar)+'</p>';
   if(g.locs.length){
-    var L=g.locs.slice(0,2).map(function(x){return esc(x)}).join(' · ');
-    h+='<p class="hint" dir="auto" style="margin:4px 0 0">'+L+(g.locs.length>2?' +'+arNum(g.locs.length-2):'')+'</p>';
+    var L=g.locs.slice(0,2).map(function(x){return escL(x)}).join(' · ');
+    h+='<p class="hint" dir="auto" style="margin:4px 0 0"><bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">'+L+'</bdi>'+(g.locs.length>2?'<span dir="rtl" style="margin-inline-start:6px">+'+arNum(g.locs.length-2)+'</span>':'')+'</p>';
   }
   if(g.cites.length)h+='<p class="hint" dir="auto" style="margin:4px 0 0;font-size:11px">'+esc(g.cites[0])+'</p>';
   g.urls.slice(0,3).forEach(function(u){
