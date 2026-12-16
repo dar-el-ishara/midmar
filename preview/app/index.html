@@ -3692,7 +3692,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
    +'<a class="tile" href="#/lib"><svg class="ico"><use href="#i-ball"/></svg><b>مكتبة التمارين</b><span>'+DATA.drills.length+' تمرينًا عمليًا</span></a>'
       +'<a class="tile" href="#/glossary"><svg class="ico"><use href="#i-globe"/></svg><b>المعجم</b><span>مصطلحات علمية</span></a>'
    +'<a class="tile" href="#/search"><svg class="ico"><use href="#i-search"/></svg><b>بحث شامل</b><span>في كل المحتوى</span></a>'
-   +'<a class="tile" href="#/scilib"><svg class="ico"><use href="#i-globe"/></svg><b>المكتبة العلمية</b><span>'+arNum(LIB12.length)+' تخصصًا بالأرقام</span></a>'
+   +'<a class="tile" href="#/scilib"><svg class="ico"><use href="#i-globe"/></svg><b>المكتبة العلمية</b><span>'+arNum(typeof LIB12!=='undefined'?LIB12.length:12)+' تخصصًا بالأرقام</span></a>'
    +'<a class="tile" href="#/sources" style="grid-column:1/-1"><svg class="ico"><use href="#i-book"/></svg><b>فهرس المصادر</b><span>كل مرجع في التطبيق مرة واحدة، والدروس اللي بترجعله</span></a>'
    +'</div>';
   if(needBackup())h+='<h2><svg class="ico"><use href="#i-lock"/></svg>نسخة احتياطية</h2><div class="card tight" style="border-color:rgba(255,92,92,.45)"><b style="font-size:13.5px">تقدّمك محفوظ على الجهاز بس</b><p class="mut" style="margin:5px 0 9px;font-size:12.5px">مسح بيانات المتصفح أو تغيير الموبايل بيضيّع كل التقدم والملاحظات. نزّل نسخة كل فترة — دوسة واحدة.</p><button class="btn ghost sm" onclick="exportData()">نزّل نسخة احتياطية الآن</button> <a class="btn ghost sm" href="#/settings">الإعدادات</a></div>';
