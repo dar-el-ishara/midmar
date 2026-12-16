@@ -669,6 +669,7 @@
     v.innerHTML = '<div class="page">' + LAX.page(CUR.a, CUR.b) + '</div>';
     if (CUR.a === 'calc') setTimeout(function () { try { calcPreview(); } catch (e) { } }, 40);
     if (window.arabize) { try { arabize(v); } catch (e) { } }
+    if (window.arDigitsIn) { try { window.arDigitsIn(v); } catch (e) { } }
     window.scrollTo(0, y);
   }
   LAX.page = function (a, b) {
