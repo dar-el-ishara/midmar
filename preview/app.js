@@ -9293,6 +9293,22 @@ function currScreen(moduleId) {
 }
 
 /* ---------- شاشة اليوم المبسّطة: ٣ كروت، وكل عنوان بيفتح ---------- */
+function dayMajorSection(d) {
+  /* القسم الغالب في اليوم: أكتر بنود اليوم من نفس القسم، ولو تعادل ناخد الأول */
+  var counts = {}, order = [];
+  (d.blocks || []).forEach(function (b) {
+    var nm = '';
+    if (b.lesson_id) { var L = (typeof planLessonById === 'function') ? planLessonById(b.lesson_id) : null; if (L && L.subjAr) nm = String(L.subjAr).trim(); }
+    if (!nm && b.section) nm = String(b.section).trim();
+    if (!nm) return;
+    if (!(nm in counts)) { counts[nm] = 0; order.push(nm); }
+    counts[nm]++;
+  });
+  if (!order.length) return '';
+  var best = order[0], bn = counts[best];
+  order.forEach(function (nm) { if (counts[nm] > bn) { best = nm; bn = counts[nm]; } });
+  return best;
+}
 function d50DayCardStats(day) {
   var bs = day.blocks || [];
   function pick(t) { for (var i = 0; i < bs.length; i++) if (String(bs[i].type || '') === t) return bs[i]; return null; }
@@ -9579,7 +9595,8 @@ function d50Screen(dayNo) {
     h += '<button class="btn wide" style="margin-bottom:10px" onclick="MDM.openCurr()">المنهج الكامل · ' + cntNum((currDoc().modules || []).length) + ' موديول في ' + cntNum((currDoc().track_plan || []).length) + ' أسبوع</button>';
     h += days.map(function (d) {
       var st = d50DayState(d), cs = d50DayCardStats(d);
-      return '<div class="row" onclick="MDM.openD50Day(' + d.day + ')"><div><div class="ttl">يوم ' + cntNum(d.day) + '</div>' +
+      var _msec = dayMajorSection(d);
+      return '<div class="row" onclick="MDM.openD50Day(' + d.day + ')"><div><div class="ttl">يوم ' + cntNum(d.day) + (_msec ? ' <span style="font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(232,66,47,.10);color:var(--org2,#C9520A);border:1px solid rgba(232,66,47,.25);vertical-align:middle">' + histAr(_msec) + '</span>' : '') + '</div>' +
         '<div class="sub">' + histAr(d.focus || '') + ' · خلّصت ' + cntNum(cs.done) + ' من ' + cntNum(cs.total) + ' مهام</div></div>' +
         '<span>' + d50Chip('جاهز', st.total > 0 && d50MyDone(d) === st.total) + '</span></div>';
     }).join('');
