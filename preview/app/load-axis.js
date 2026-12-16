@@ -31,11 +31,11 @@
     return arD(a) + ' لـ ' + arD(b);
   }
   /* العلامة العشرية العربية الموحّدة */
-  function dec(v, d) { return ar((+v).toFixed(d == null ? 2 : d)).replace('.', '\u066B'); }
+  function dec(v, d) { return '<bdi dir="ltr">' + ar((+v).toFixed(d == null ? 2 : d)).replace('.', '\u066B') + '</bdi>'; }
   function uid(p) { return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pct1(x) { return Math.round(x * 10) / 10; }
   /* رقم بفواصل آلاف + أرقام عربية: ٢,٦٠٨ */
-  function nf(n) { var v = String(Math.round(+n || 0)); return ar(v.replace(/\B(?=(\d{3})+(?!\d))/g, ',')); }
+  function nf(n) { var v = String(Math.round(+n || 0)); return '<bdi dir="ltr">' + ar(v.replace(/\B(?=(\d{3})+(?!\d))/g, '\u066C')) + '</bdi>'; }
   function numOf(str) {
     var t = String(str == null ? '' : str).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); }).replace(/[^\d.\-]/g, '');
     var v = parseFloat(t); return isFinite(v) ? v : 0;
@@ -279,7 +279,8 @@
   /* ---------- ستايل المحور (جوه نفس هوية v4) ---------- */
   var CSS = '.lax-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}' +
     '.lax-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}' +
-    '.lax-kpi b{font-size:19px;display:block;line-height:1.3;font-family:Tahoma,"Segoe UI",Arial,sans-serif}' +
+    '.lax-kpi b{font-size:19px;display:block;line-height:1.3;unicode-bidi:isolate}' +
+    '.lax-kpi b bdi,.lax-hint bdi,.lax-leg bdi{unicode-bidi:isolate;direction:ltr;display:inline-block}' +
     '.lax-kpi span{font-size:11.5px;color:var(--dim)}' +
     '.lax-svg{max-width:100%}' +
     '.lax-leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:6px}' +
@@ -297,7 +298,7 @@
     '.lax-form input,.lax-form select{width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:11px;padding:9px 10px;font-size:14px;color:var(--txt)}' +
     '.lax-range{width:100%;accent-color:#D9531E;height:28px}' +
     '.lax-rpe{display:flex;align-items:center;gap:8px;margin-top:2px}' +
-    '.lax-rpe b{font-size:22px;min-width:36px;text-align:center;font-family:Tahoma,Arial,sans-serif}' +
+    '.lax-rpe b{font-size:22px;min-width:36px;text-align:center;}' +
     '.lax-alert{border-right:4px solid var(--org);background:rgba(217,83,30,.07);border-radius:12px;padding:11px 13px;margin:10px 0}' +
     '.lax-alert.g{background:rgba(23,138,76,.08);border-color:var(--grn)}' +
     '.lax-alert.b{background:rgba(31,111,178,.07);border-color:var(--blu)}' +
@@ -570,7 +571,7 @@
           '<span style="flex:1;min-width:0"><b style="font-size:12.5px">' + esc(w.phase) + '</b>' +
           '<span class="hint" style="display:block;font-size:10.5px">' + esc(w.focus) + '</span>' +
           '<span style="display:block;height:8px;border-radius:4px;background:#EDE4D5;margin-top:3px"><i style="display:block;height:8px;border-radius:4px;width:' + pct + '%;background:' + phaseColor(w.phase) + '"></i></span></span>' +
-          '<span style="width:66px;text-align:left"><b class="dg" style="font-family:Tahoma,Arial,sans-serif">' + nf(w.target) + '</b>' +
+          '<span style="width:66px;text-align:left"><b class="dg" style="">' + nf(w.target) + '</b>' +
           '<span class="hint" style="display:block;font-size:10px">' + (w.delta >= 0 ? 'زيادة ' : 'نقص ') + ar(Math.abs(Math.round(w.delta * 100))) + '٪</span></span></div>';
       }).join('') + '</div>';
     h += '<h2><svg class="ico"><use href="#i-path"/></svg>أسابيع الموسم بالتاريخ</h2><div class="card" style="overflow-x:auto"><table class="lax-tbl"><tr><th>أسبوع</th><th>الأيام</th><th>الفترة</th><th>الهدف</th></tr>' +
