@@ -6987,7 +6987,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
       var c=document.getElementById('mvcount'); if(c) c.textContent=an(MVUI._notes.length);
       el.innerHTML=MVUI._notes.map(function(n){
         return '<button class="card glass" style="display:block;width:100%;text-align:right;margin-bottom:8px" onclick="MVUI.seek('+n.t+')">'
-          +'<b style="display:block;font-size:13px"><bdi dir="ltr" style="display:inline-block;unicode-bidi:isolate">'+secs(n.t)+'</bdi> · '+e(n.cat||'')+'</b>'
+          +'<b style="display:block;font-size:13px"><bdi dir="ltr" style="display:inline-block;unicode-bidi:isolate;font-size:13.5px;letter-spacing:.3px">'+secs(n.t)+'</bdi> · '+e(n.cat||'')+'</b>'
           +'<span class="mut" style="font-size:12.5px">'+e(n.text||'')+'</span></button>';
       }).join('');
     },
@@ -7030,7 +7030,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
         +CATS.map(function(c){ return '<div class="kv"><b>'+c+'</b><span>'+an(counts[c]||0)+'</span></div>'; }).join('')
         +'<div class="kv"><b>الخطوة الجاية</b><span>أكتر حاجة متكررة: '+e(top||'—')+'</span></div></div>'
         +'<div class="card">'+notes.sort(function(a,b){return a.t-b.t}).slice(0,20).map(function(n){
-            return '<a href="#/match/'+n.matchId+'" style="display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 2px;margin-bottom:2px;font-size:12.5px"><b style="flex:0 0 auto"><bdi dir="ltr" style="display:inline-block;unicode-bidi:isolate">'+secs(n.t)+'</bdi></b> · '+e(n.cat||'')+' — '+e(n.text||'')+'</a>';
+            return '<a href="#/match/'+n.matchId+'" style="display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 2px;margin-bottom:2px;font-size:12.5px"><b style="flex:0 0 auto"><bdi dir="ltr" style="display:inline-block;unicode-bidi:isolate;font-size:13.5px;letter-spacing:.3px">'+secs(n.t)+'</bdi></b> · '+e(n.cat||'')+' — '+e(n.text||'')+'</a>';
           }).join('')+'</div>';
       V.querySelector('.page').appendChild(box);
     }).catch(function(){});
