@@ -2966,16 +2966,24 @@ function srcChipHTML(id){
   }
   return '<a class="badge" href="#/lesson/'+esc(id)+'" title="'+esc(t||id)+'" style="font-size:11px;padding:0 10px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center">'+inner+'</a>';
 }
+function escAuto(s){
+  /* نص لاتيني غالب: أرقامه لاتينية (ويُحوَّل أي عربي-هندي دخل من الداتا) · نص عربي: عربي-هندي */
+  var v=String(s==null?'':s);
+  var a=(v.match(/[\u0621-\u064A]/g)||[]).length, e=(v.match(/[A-Za-z]/g)||[]).length;
+  if(e>a) return escL(v.replace(/[\u0660-\u0669]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}));
+  return esc(v);
+}
+function isLatinish(s){ var v=String(s==null?'':s); return (v.match(/[A-Za-z]/g)||[]).length > (v.match(/[\u0621-\u064A]/g)||[]).length; }
 function srcCardHTML(g){
   var en=srcEnClean(g.en),ar=g.ar||'',ids=SRCSEC?(g.secs[SRCSEC]||[]):g.ids;
   var h='<div class="term">';
-  if(en)h+='<b dir="auto" style="display:block;font-size:13.5px;line-height:1.6">'+esc(en)+'</b>';
+  if(en)h+='<b dir="auto" style="display:block;font-size:13.5px;line-height:1.6">'+(isLatinish(en)?'<bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">'+escAuto(en)+'</bdi>':escAuto(en))+'</b>';
   if(ar)h+='<p style="font-size:12.5px;margin:4px 0 0">'+esc(ar)+'</p>';
   if(g.locs.length){
-    var L=g.locs.slice(0,2).map(function(x){return escL(x)}).join(' · ');
-    h+='<p class="hint" dir="auto" style="margin:4px 0 0"><bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">'+L+'</bdi>'+(g.locs.length>2?'<span dir="rtl" style="margin-inline-start:6px">+'+arNum(g.locs.length-2)+'</span>':'')+'</p>';
+    var L=g.locs.slice(0,2).map(function(x){ return isLatinish(x)? '<bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">'+escAuto(x)+'</bdi>' : escAuto(x); }).join(' · ');
+    h+='<p class="hint" dir="auto" style="margin:4px 0 0">'+L+(g.locs.length>2?'<span style="margin-inline-start:6px">+'+arNum(g.locs.length-2)+'</span>':'')+'</p>';
   }
-  if(g.cites.length)h+='<p class="hint" dir="auto" style="margin:4px 0 0;font-size:11px">'+esc(g.cites[0])+'</p>';
+  if(g.cites.length)h+='<p class="hint" dir="auto" style="margin:4px 0 0;font-size:11px">'+(isLatinish(g.cites[0])?'<bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">'+escAuto(g.cites[0])+'</bdi>':escAuto(g.cites[0]))+'</p>';
   g.urls.slice(0,3).forEach(function(u){
     var _u=String(u).replace(/^https?:\/\//,'').replace(/\/+$/,'');
     if(_u.length>44)_u=_u.slice(0,42)+'…';
