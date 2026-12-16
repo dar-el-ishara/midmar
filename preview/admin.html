@@ -143,7 +143,7 @@ kbd{font-family:ui-monospace,monospace;background:var(--bg2);border:1px solid va
   </div>
   <div class="actions">
     <label class="btn" for="fileInput">افتح ملف التطبيق</label>
-    <input type="file" id="fileInput" accept=".html,.htm,text/html" hidden>
+    <input type="file" id="fileInput" accept=".html,.htm,text/html,.js,text/javascript,application/javascript" multiple hidden>
     <button class="btn ghost" id="btnImport" disabled>استيراد دروس JSON</button>
     <input type="file" id="importInput" accept=".json,application/json" hidden>
     <button class="btn ghost" id="btnCsv" disabled>CSV للتقرير</button>
@@ -291,8 +291,21 @@ function toast(msg) {
 
 /* ================= قراءة DATA من ملف التطبيق ================= */
 function extractData(text) {
-  const m = /(?:const|let|var)\s+DATA\s*=\s*/.exec(text);
-  if (!m) throw new Error('مش لاقي "const DATA" في الملف. اتأكد إن ده ملف التطبيق الصح.');
+  // (١) صيغة التطبيق الحالية: بلوك JSON بمعرّف D40 + متون في شانكات data/lessons/*.js
+  var d40 = /<script[^>]*id=["']D40["'][^>]*>([\s\S]*?)<\/script>/i.exec(text);
+  if (d40) {
+    var inner = d40[1];
+    var openAt = d40[0].indexOf('>') + 1;
+    var start0 = d40.index + openAt;
+    var data0;
+    try { data0 = JSON.parse(inner); }
+    catch (e) { throw new Error('بلوك D40 مش JSON صالح: ' + e.message); }
+    if (!data0 || !Array.isArray(data0.lessons)) throw new Error('بلوك D40 مفيهوش lessons — اتأكد إن ده ملف التطبيق.');
+    return { start: start0, end: start0 + inner.length - 1, data: data0, d40: true };
+  }
+  // (٢) الصيغة القديمة: const DATA = { … }
+  const m = /(?:const|let|var)\s+DATA\s*=/.exec(text);
+  if (!m) throw new Error('مش لاقي بيانات التطبيق (D40 أو const DATA) في الملف. اتأكد إن ده ملف التطبيق الصح.');
   const i = text.indexOf('{', m.index + m[0].length);
   if (i < 0) throw new Error('مش لاقي بداية كائن DATA.');
   let depth = 0, k = i, q = null, es = false;
@@ -313,7 +326,7 @@ function extractData(text) {
   let data;
   try { data = JSON.parse(raw); }
   catch (e) { throw new Error('DATA مش JSON صالح: ' + e.message); }
-  return { start: i, end: k, data: data };
+  return { start: i, end: k, data: data, d40: false };
 }
 
 function sectionName(id) {
@@ -355,10 +368,56 @@ function lessonIssues(l) {
 }
 
 /* ================= تحميل الملف ================= */
-function loadText(text, name) {
-  const t0 = performance.now();
+function chunkPrefix(sec) {
+  return 'window.MIDMAR_LESSON_CHUNK=window.MIDMAR_LESSON_CHUNK||{};window.MIDMAR_LESSON_CHUNK["' + sec + '"]=';
+}
+function parseChunkText(text, sec) {
+  var p = chunkPrefix(sec), t = String(text || '').trim();
+  if (t.indexOf(p) !== 0) return null;
+  var body = t.slice(p.length);
+  if (body.slice(-1) === ';') body = body.slice(0, -1);
+  try { return JSON.parse(body); } catch (e) { return null; }
+}
+function mergeChunksIntoLessons(data, chunks) {
+  var merged = 0;
+  (data.lessons || []).forEach(function (l) {
+    for (var s in chunks) { var o = chunks[s][l.id]; if (o) { for (var k in o) l[k] = o[k]; merged++; break; } }
+  });
+  var noBody = (data.lessons || []).filter(function (l) { return !(l.b && l.b.length); }).length;
+  return { merged: merged, noBody: noBody };
+}
+function chunkNote(n, st, failed) {
+  var s = ' · متون ' + fmt(st.merged) + ' درس من ' + fmt(n) + ' شانك';
+  if (st.noBody) s += ' · ' + fmt(st.noBody) + ' درس من غير متن';
+  if (failed && failed.length) s += ' · تعذّر تحميل: ' + failed.join('، ');
+  return s;
+}
+
+function loadText(text, name, chunkTexts) {
   const r = extractData(text);
-  state.text = text; state.name = name || 'app.html';
+  if (!r.d40) { finishLoad(text, name, r, '', performance.now()); return; }
+  const t0 = performance.now();
+  const provided = chunkTexts || {};
+  const chunks = {}, failed = [], pending = [];
+  (r.data.sections || []).forEach(function (sec) {
+    if (provided[sec.id]) { var p = parseChunkText(provided[sec.id], sec.id); if (p) { chunks[sec.id] = p; return; } }
+    pending.push(sec.id);
+  });
+  if (!pending.length) { finishLoad(text, name, r, chunkNote(Object.keys(chunks).length, mergeChunksIntoLessons(r.data, chunks)), t0); return; }
+  toast('بقرا متون الدروس (' + pending.length + ' قسم)…');
+  Promise.all(pending.map(function (sec) {
+    return fetch('app/data/lessons/' + sec + '.js', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); })
+      .then(function (t) { var p = parseChunkText(t, sec); if (!p) throw new Error('شانك مش مفهوم'); chunks[sec] = p; })
+      .catch(function () { failed.push(sec); });
+  })).then(function () {
+    const st = mergeChunksIntoLessons(r.data, chunks);
+    finishLoad(text, name, r, chunkNote(Object.keys(chunks).length, st, failed), t0);
+  });
+}
+
+function finishLoad(text, name, r, note, t0) {
+  state.text = text; state.name = name || 'app.html'; state.d40 = !!r.d40;
   state.start = r.start; state.end = r.end; state.data = r.data;
   state.byId = new Map();
   state.origLessons = new Map();
@@ -369,7 +428,7 @@ function loadText(text, name) {
   state.edits = new Set(); state.cur = null; state.qc = null; state.dirty = false;
   $('#fileInfo').textContent = state.name + ' · ' + fmt(state.data.lessons.length) + ' درس · ' +
     fmt(state.data.sections.length) + ' قسم · ' + fmt((state.data.drills || []).length) + ' تمرين · ' +
-    fmt((state.data.units || []).length) + ' وحدة · DATA ' + (Math.round((state.end - state.start) / 1048576 * 10) / 10) + ' م.حرف';
+    fmt((state.data.units || []).length) + ' وحدة · DATA ' + (Math.round((state.end - state.start) / 1048576 * 10) / 10) + ' م.حرف' + (note || '');
   ['#btnExport', '#btnCsv', '#btnImport'].forEach(s => { $(s).disabled = false; });
   const sel = $('#filterSection');
   sel.innerHTML = '<option value="">كل الأقسام</option>' + sectionList().map(s =>
@@ -380,13 +439,32 @@ function loadText(text, name) {
   showTab('lessons');
 }
 
-function readFile(file) {
-  if (!file) return;
-  if (file.size > 80 * 1024 * 1024) { alert('الملف كبير أكتر من ٨٠ ميجا.'); return; }
-  const fr = new FileReader();
+function readFiles(files) {
+  files = files || [];
+  var appFile = files.filter(function (f) { return /\.html?$/i.test(f.name); })[0];
+  if (!appFile) { alert('اختار ملف التطبيق (html) الأول.'); return; }
+  if (appFile.size > 80 * 1024 * 1024) { alert('الملف كبير أكتر من ٨٠ ميجا.'); return; }
+  var jsFiles = files.filter(function (f) { return /\.js$/i.test(f.name); });
+  var chunkTexts = {}, pend = jsFiles.length;
+  if (!pend) { readAppFile(appFile, chunkTexts); return; }
+  jsFiles.forEach(function (f) {
+    var fr = new FileReader();
+    var done = function () { if (--pend === 0) readAppFile(appFile, chunkTexts); };
+    fr.onerror = done;
+    fr.onload = function () {
+      var sec = String(f.name).replace(/^.*[\\\/]/, '').replace(/\.js$/i, '');
+      chunkTexts[sec] = String(fr.result);
+      done();
+    };
+    fr.readAsText(f, 'utf-8');
+  });
+}
+
+function readAppFile(file, chunkTexts) {
+  var fr = new FileReader();
   fr.onerror = () => alert('مش قادر أقرا الملف.');
   fr.onload = () => {
-    try { loadText(String(fr.result), file.name); }
+    try { loadText(String(fr.result), file.name, chunkTexts); }
     catch (e) { alert('خطأ: ' + e.message); }
   };
   fr.readAsText(file, 'utf-8');
@@ -1035,6 +1113,33 @@ function syncMeta() {
 
 function buildFile() {
   const metaChg = syncMeta();
+  if (state.d40) {
+    // بنسيب بلوك D40 زي ما هو، وبنحط التعديلات في سكربت صغير في آخر الملف
+    // بيعيد تطبيقها بعد أي دمج شانك، عشان متضيعش.
+    const edits = {};
+    (state.data.lessons || []).forEach(function (l) {
+      const orig = state.origLessons.get(l.id);
+      if (orig === undefined) { edits[l.id] = l; return; }
+      if (JSON.stringify(l) === orig) return;
+      const o = JSON.parse(orig), diff = {};
+      for (const k in l) if (JSON.stringify(l[k]) !== JSON.stringify(o[k])) diff[k] = l[k];
+      if (Object.keys(diff).length) edits[l.id] = diff;
+    });
+    const payload = JSON.stringify(edits).replace(/<\//g, '<\\/');
+    const inject = '\n<script>window.MDM_EDITS=' + payload + ';' +
+      '(function(){var E=window.MDM_EDITS||{};if(!E||!Object.keys(E).length)return;' +
+      'function ap(){Object.keys(E).forEach(function(id){var t=(typeof LBYID!=="undefined")?LBYID[id]:null;if(!t)return;var d=E[id];for(var k in d)t[k]=d[k];});' +
+      'try{SIDX=null;GLOSS=null}catch(e){}}' +
+      'if(typeof mergeChunk==="function"){var old=mergeChunk;mergeChunk=function(s){old(s);ap();};}' +
+      'ap();})();<\/script>\n';
+    let base = state.text;
+    if (metaChg.length) {
+      const json = JSON.stringify(state.data).replace(/<\//g, '<\\/');
+      base = base.slice(0, state.start) + json + base.slice(state.end + 1);
+    }
+    const text = base.indexOf('</body>') >= 0 ? base.replace('</body>', inject + '</body>') : base + inject;
+    return { text: text, metaChg: metaChg, jsonLen: payload.length };
+  }
   const json = JSON.stringify(state.data).replace(/<\//g, '<\\/');
   const text = state.text.slice(0, state.start) + json + state.text.slice(state.end + 1);
   return { text: text, metaChg: metaChg, jsonLen: json.length };
@@ -1070,7 +1175,7 @@ function doExport() {
   const msg = 'اتصدّر: ' + fmt(check.l) + ' درس · ' + fmt(check.s) + ' قسم · ' + fmt(check.d) + ' تمرين · ' + fmt(check.u) + ' وحدة · ' +
     fmt(state.edits.size) + ' درس متعدّل' + (out.metaChg.length ? ' · meta: ' + out.metaChg.join('، ') : '');
   toast(msg);
-  modal('تم التصدير', '<div class="warnline">الملف اتصدّر بالاسم <b>' + esc(baseName() + '-edited.html') + '</b> — نفس الملف الأصلي بالبايت، والـ DATA بس اللي اتغيّر.</div>' +
+  modal('تم التصدير', '<div class="warnline">الملف اتصدّر بالاسم <b>' + esc(baseName() + '-edited.html') + '</b> — الملف الأصلي نفسه، والتعديلات متسجّلة جوّاه وبس.</div>' +
     '<table style="width:100%"><tbody>' +
     '<tr><td>الدروس</td><td class="num">' + fmt(check.l) + '</td></tr>' +
     '<tr><td>الأقسام</td><td class="num">' + fmt(check.s) + '</td></tr>' +
@@ -1286,7 +1391,7 @@ $('#btnRevertAll').addEventListener('click', () => {
   if (confirm('ترجع ' + state.edits.size + ' درس لأصلهم؟')) revertAll();
 });
 $('#btnQcRefresh').addEventListener('click', () => { renderQuality(); toast('اتعمل الفحص من جديد'); });
-$('#fileInput').addEventListener('change', e => { readFile(e.target.files[0]); e.target.value = ''; });
+$('#fileInput').addEventListener('change', e => { readFiles([].slice.call(e.target.files)); e.target.value = ''; });
 $('#importInput').addEventListener('change', e => { doImport(e.target.files[0]); e.target.value = ''; });
 $('#btnExport').addEventListener('click', doExport);
 $('#btnCsv').addEventListener('click', doCsv);
