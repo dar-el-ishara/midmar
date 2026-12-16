@@ -2955,15 +2955,9 @@ function srcMatches(){
   return out;
 }
 function srcChipHTML(id){
-  var L=LBYID[id]||{}, t=String(L.t||'').trim();
-  var std=/^\d{2}-\d{3}$/.test(String(id));
-  var inner;
-  if(std){
-    var p=String(id).split('-');
-    inner='<span style="display:inline-flex;direction:ltr;unicode-bidi:isolate;align-items:center"><span>'+esc(arNum(p[0]))+'</span><span>-</span><span>'+esc(arNum(p[1]))+'</span></span>';
-  } else {
-    inner='<bdi dir="auto">'+esc(t?(t.length>18?t.slice(0,17)+'…':t):'درس')+'</bdi>';
-  }
+  if(!/^\d{2}-\d{3}$/.test(String(id))) return '';
+  var L=LBYID[id]||{}, t=String(L.t||'').trim(), p=String(id).split('-');
+  var inner='<span style="display:inline-flex;direction:ltr;unicode-bidi:isolate;align-items:center"><span>'+esc(arNum(p[0]))+'</span><span>-</span><span>'+esc(arNum(p[1]))+'</span></span>';
   return '<a class="badge" href="#/lesson/'+esc(id)+'" title="'+esc(t||id)+'" style="font-size:11px;padding:0 10px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center">'+inner+'</a>';
 }
 function escAuto(s){
@@ -2977,13 +2971,25 @@ function isLatinish(s){ var v=String(s==null?'':s); return (v.match(/[A-Za-z]/g)
 function srcCardHTML(g){
   var en=srcEnClean(g.en),ar=g.ar||'',ids=SRCSEC?(g.secs[SRCSEC]||[]):g.ids;
   var h='<div class="term">';
-  if(en)h+='<b dir="auto" style="display:block;font-size:13.5px;line-height:1.6">'+(isLatinish(en)?'<bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">'+escAuto(en)+'</bdi>':escAuto(en))+'</b>';
-  if(ar)h+='<p style="font-size:12.5px;margin:4px 0 0">'+esc(ar)+'</p>';
+  /* سطر ١: العنوان الإنجليزي — LTR لوحده */
+  if(en) h+='<div dir="ltr" style="display:block;unicode-bidi:isolate;direction:ltr;text-align:left;font-size:13.5px;line-height:1.6;font-weight:700;margin:0 0 6px">'+escAuto(en)+'</div>';
+  /* سطر ٢: العربي — RTL لوحده */
+  if(ar) h+='<div dir="rtl" style="display:block;font-size:12.5px;line-height:1.85;margin:0 0 8px">'+escAuto(ar)+'</div>';
+  /* سطر ٣+: كل locator في bdi مستقل باتجاهه + عدّاد شريحة منفصلة */
   if(g.locs.length){
-    var L=g.locs.slice(0,2).map(function(x){ return isLatinish(x)? '<bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">'+escAuto(x)+'</bdi>' : escAuto(x); }).join(' · ');
-    h+='<p class="hint" dir="auto" style="margin:4px 0 0">'+L+(g.locs.length>2?'<span style="margin-inline-start:6px">+'+arNum(g.locs.length-2)+'</span>':'')+'</p>';
+    var _locs=g.locs.map(function(x){
+      var isL=isLatinish(x);
+      return '<bdi dir="'+(isL?'ltr':'rtl')+'" style="display:inline-block;unicode-bidi:isolate;direction:'+(isL?'ltr':'rtl')+';text-align:start;font-size:11.5px;color:var(--dim);padding:3px 9px;border-radius:9px;background:var(--card2);border:1px solid var(--line2)">'+escAuto(x)+'</bdi>';
+    }).join('');
+    h+='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px">'+_locs
+      +(g.locs.length>2?'<span style="display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:0 10px;border-radius:99px;background:var(--card2);border:1px solid var(--line2);font-size:11px;font-weight:800;color:var(--dim)">+'+arNum(g.locs.length-2)+'</span>':'')
+      +'</div>';
   }
-  if(g.cites.length)h+='<p class="hint" dir="auto" style="margin:4px 0 0;font-size:11px">'+(isLatinish(g.cites[0])?'<bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">'+escAuto(g.cites[0])+'</bdi>':escAuto(g.cites[0]))+'</p>';
+  /* اقتباس: عقدة مستقلة باتجاهه */
+  if(g.cites.length){
+    var _c=g.cites[0], _cl=isLatinish(_c);
+    h+='<div dir="'+(_cl?'ltr':'rtl')+'" style="display:block;unicode-bidi:isolate;direction:'+(_cl?'ltr':'rtl')+';text-align:start;font-size:11px;color:var(--dim);margin:0 0 8px">'+escAuto(_c)+'</div>';
+  }
   g.urls.slice(0,3).forEach(function(u){
     var _u=String(u).replace(/^https?:\/\//,'').replace(/\/+$/,'');
     if(_u.length>44)_u=_u.slice(0,42)+'…';
