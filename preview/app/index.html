@@ -723,8 +723,16 @@ window.arDigitsIn = function (root) {
     var nv = arNum(v); if (nv !== v) tn.nodeValue = nv;
   }
 };
+  function escL(s) {
+    /* هروب بلا تحويل أرقام — للنصوص اللاتينية (عناوين إنجليزية، مراجع، أرقام صفحات) */
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
   function esc(s) {
-    return arNum(String(s == null ? '' : s))
+    var _v = String(s == null ? '' : s);
+    /* الاستثناء المتفق عليه: نص بلا حروف عربية (إنجليزي/مرجع/رقم صفحة) أرقامه تفضل لاتينية */
+    if (!/[\u0600-\u06FF]/.test(_v)) return escL(_v);
+    return arNum(_v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function n(v) { return Math.round(v * 1000) / 1000; }
