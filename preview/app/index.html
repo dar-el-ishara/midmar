@@ -104,10 +104,10 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 /* ---------- badges ---------- */
 .badge{display:inline-flex;align-items:center;gap:5px;background:var(--surface);color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:2px 10px;font-size:11.5px;margin:2px 0 2px 0;white-space:nowrap}
 .badge.org{background:rgba(255,122,24,.14);color:var(--org2);border-color:#5A3418}
-.badge.grn{background:rgba(46,212,122,.12);color:#6FE0A6;border-color:#1E5B3C}
-.badge.blu{background:rgba(88,166,255,.12);color:#8FC4FF;border-color:#22456E}
+.badge.grn{background:rgba(46,212,122,.12);color:var(--grn);border-color:#1E5B3C}
+.badge.blu{background:rgba(88,166,255,.12);color:var(--blu);border-color:#22456E}
 .badge.gold{background:rgba(255,194,75,.13);color:var(--gold);border-color:#5B4519}
-.badge.vio{background:rgba(167,139,250,.13);color:#C4B4FF;border-color:#453A6E}
+.badge.vio{background:rgba(167,139,250,.13);color:var(--vio);border-color:#453A6E}
 
 /* ---------- stage ---------- */
 .stage-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:9px 0}
@@ -170,7 +170,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:45;background:rgba(12,15,20,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.bottom .inner{max-width:820px;margin:0 auto;display:flex;justify-content:space-around;padding:7px 6px 9px}
 nav.bottom a{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim2);font-size:10.5px;padding:5px 10px;border-radius:12px;min-width:58px;font-weight:700}
-nav.bottom a.on{color:var(--org)}
+nav.bottom a.on{color:var(--org2)}
 nav.bottom a.on .ico{filter:drop-shadow(0 0 10px rgba(255,122,24,.5))}
 nav.bottom a:active{background:rgba(255,255,255,.04)}
 
@@ -296,8 +296,9 @@ html[data-theme="dark"],html:not([data-theme]){
 html[data-theme="light"]{
   --bg:#F7F5F0; --bg2:#FFFFFF; --surface:#FFFFFF; --card:#FFFFFF; --card2:#F3F5F1;
   --line:rgba(12,22,30,.085); --line2:rgba(12,22,30,.16);
-  --txt:#0A1317; --dim:#4E5A61; --dim2:#87929A;
-  --org:#E85C08; --org2:#AC4703; --gold:#8A6A12;
+  --txt:#0A1317; --dim:#4E5A61; --dim2:#5C686F;
+  --org:#E85C08; --org2:#AC4703; --gold:#7A5C0E;
+  --s0:#1B57C7; --s1:#0E7C57; --s2:#7A5C0E; --s3:#AC4703; --s4:#5F41BF;
   --grn:#0E7C57; --blu:#1B57C7; --vio:#5F41BF; --red:#C43A3A;
   --sh-s:0 1px 2px rgba(12,22,30,.06);
   --sh-m:0 2px 4px rgba(12,22,30,.05),0 16px 34px -20px rgba(12,22,30,.32);
@@ -369,7 +370,7 @@ html[data-theme="light"] .hero{border-color:rgba(12,22,30,.10)}
 /* ---- bottom nav ---- */
 nav.bottom{background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(22px) saturate(160%);border-top:1px solid var(--line);box-shadow:0 -12px 30px -22px rgba(0,0,0,.6)}
 nav.bottom a{font-weight:800}
-nav.bottom a.on{color:var(--org)}
+nav.bottom a.on{color:var(--org2)}
 nav.bottom a.on .ico{filter:drop-shadow(0 3px 10px rgba(232,92,8,.5))}
 
 /* ---- numbers, progress ---- */
@@ -3427,7 +3428,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){try{
 
 /* ================= shared bits ================= */
 function stageName(n){return (+n||0)===0?'المرحلة الأساسية':'مرحلة '+n}
-function stageBadge(n){const s=STAGES[n]||STAGES[2];return '<span class="badge" style="color:'+s.h+';border-color:'+s.h+'55;background:'+s.h+'18">'+stageName(n)+'</span>'}
+function stageBadge(n){const s=STAGES[n]||STAGES[2];return '<span class="badge" style="color:'+s.c+';border-color:'+s.h+'55;background:'+s.h+'18">'+stageName(n)+'</span>'}
 function lessonRow(l,idx,withSec){   const d=S.done[l.id];   const secN=(withSec&&l.s&&SEC[l.s])?SEC[l.s].name:'';   return '<a class="row" href="#/lesson/'+l.id+'">'+    (idx!=null?'<span class="num'+(d?' done':'')+'">'+(d?'✓':idx)+'</span>':'')+    '<span class="n"><span class="t">'+esc(l.t)+'</span>'+    (l.en?'<span class="s" style="direction:ltr;text-align:right">'+esc(l.en)+'</span>':'')+    '<span class="hint" style="font-size:10.5px;display:inline-block;margin-top:2px">'+(secN?'<span style="display:inline-block;padding:2px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line2);margin-inline-end:6px;font-size:10.5px;line-height:1.6">'+esc(secN)+'</span>':'')+diffLabel(l.difficulty)+'</span>'+    '</span><svg class="ico chev"><use href="#i-chev"/></svg></a>'; } function bodyHTML(l){
   if(!l.b)return '<div class="card"><p class="mut">جارٍ تحميل نص الدرس…</p></div>';
   let h='';
@@ -4605,7 +4606,7 @@ function vAccount(){
   h+='</div>';
   h+='<h2><svg class="ico"><use href="#i-star"/></svg>المفضلة</h2><a class="card tight" href="#/favs" style="display:block"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">المفضلة</b><span class="badge org">'+favs.length+'</span><svg class="ico chev" style="margin-right:auto"><use href="#i-chev"/></svg></div><span class="mut" style="display:block;margin-top:4px;font-size:12.5px">كل الدروس اللي حفظتها في صفحة واحدة — تفتحها أو تشيلها</span></a>';
   if(notes.length){h+='<h2><svg class="ico"><use href="#i-note"/></svg>ملاحظاتي</h2>'+notes.map(id=>'<a class="card tight" href="#/lesson/'+id+'" style="display:block"><b style="font-size:13.5px">'+esc(LBYID[id].t)+'</b><p class="mut" style="margin:4px 0 0">'+esc(String(S.notes[id]).slice(0,160))+'</p></a>').join('')}
-  h+='<h2><svg class="ico"><use href="#i-lock"/></svg>بياناتي</h2><div class="card"><p class="mut">كل بياناتك محفوظة على جهازك فقط — بدون حساب ولا إنترنت.</p><button class="btn ghost sm" onclick="exportData()">تصدير نسخة (JSON)</button> <button class="btn ghost sm" onclick="$(\'imp\').click()">استيراد</button><input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)"><br><br><button class="btn ghost sm" onclick="confirmDelete(this)" style="color:#FF9A9C;border-color:#5A2A2C">مسح كل البيانات</button></div>';
+  h+='<h2><svg class="ico"><use href="#i-lock"/></svg>بياناتي</h2><div class="card"><p class="mut">كل بياناتك محفوظة على جهازك فقط — بدون حساب ولا إنترنت.</p><button class="btn ghost sm" onclick="exportData()">تصدير نسخة (JSON)</button> <button class="btn ghost sm" onclick="$(\'imp\').click()">استيراد</button><input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)"><br><br><button class="btn ghost sm" onclick="confirmDelete(this)" style="color:var(--red);border-color:var(--line2)">مسح كل البيانات</button></div>';
   return h;
 }
 /* ================= favorites ================= */
@@ -4640,7 +4641,7 @@ function vSettings(){
   h+='<h2>المظهر</h2><div class="card"><div class="kv"><b>الوضع الحالي</b><span>'+theme+'</span></div><button class="btn ghost sm" onclick="toggleTheme();render()">بدّل الفاتح/الغامق</button></div>';
   h+='<h2>سلسلة الأيام</h2><div class="card"><div class="kv"><b>السلسلة الحالية</b><span>'+sk.now+' يوم</span></div><div class="kv"><b>أفضل سلسلة</b><span>'+sk.best+' يوم</span></div><div class="kv"><b>أيام فيها نشاط</b><span>'+sk.days+'</span></div><p class="hint" style="margin:8px 0 0">بتزيد يوم لما تخلّص درس أو تحل سؤال أو تخلّص جلسة اليوم.</p></div>';
   h+='<h2>النسخة الاحتياطية</h2><div class="card"><p class="mut" style="margin:0 0 8px">كل بياناتك على الجهاز. آخر نسخة: '+esc(lastB)+'.</p><button class="btn ghost sm" onclick="exportData()">تصدير نسخة (JSON)</button> <button class="btn ghost sm" onclick="$(\'imp2\').click()">استيراد</button><input type="file" id="imp2" accept=".json" style="display:none" onchange="importData(this)"><p class="hint" style="margin:8px 0 0">تنبيه النسخة الاحتياطية بيظهر على الرئيسية كل '+BACKUP_DAYS+' يوم لو مفيش نسخة جديدة.</p></div>';
-  h+='<h2>بياناتي</h2><div class="card"><p class="mut" style="margin:0 0 8px">مسح كل البيانات بيرجّع التطبيق زي أول مرة — من غير رجعة.</p><button class="btn ghost sm" onclick="confirmDelete(this)" style="color:#FF9A9C;border-color:#5A2A2C">مسح كل البيانات</button></div>';
+  h+='<h2>بياناتي</h2><div class="card"><p class="mut" style="margin:0 0 8px">مسح كل البيانات بيرجّع التطبيق زي أول مرة — من غير رجعة.</p><button class="btn ghost sm" onclick="confirmDelete(this)" style="color:var(--red);border-color:var(--line2)">مسح كل البيانات</button></div>';
   h+='<h2>عن التطبيق</h2><div class="card"><div class="kv"><b>الدروس</b><span>'+REALN+'</span></div><div class="kv"><b>التمارين</b><span>'+DATA.drills.length+'</span></div><div class="kv"><b>المراجع</b><span>'+DATA.library.length+'</span></div><p class="hint" style="margin:8px 0 0">يعمل بالكامل بدون إنترنت بعد أول فتح — البيانات محفوظة على جهازك.</p></div>';
   return h;
 }
