@@ -12,7 +12,7 @@ var LIB12=[
   {id:'injury',n:'الإصابات والتأهيل',d:'الوقاية والإسعاف والتأهيل والرجوع للملعب.',secs:['injury']},
   {id:'training',n:'التدريب الرياضي',d:'تخطيط الأحمال والموسم والحصص.',secs:['training']},
   {id:'analysis',n:'التحليل والأداء',d:'القياس والاختبارات وتقييم الأداء.',secs:['measure']},
-  {id:'coached',n:'تعليم المدربين',d:'مسار المدرب وأدواته.',secs:[]},
+  {id:'coached',n:'تعليم المدربين',d:'مسار المدرب وأدواته.',secs:['coached']},
   {id:'academy',n:'إدارة الأكاديميات',d:'التنظيم والإدارة وتشغيل الأكاديمية.',secs:['manage']},
   {id:'others',n:'الألعاب الرياضية الأخرى',d:'رياضات غير كرة القدم.',secs:[]}
 ];
@@ -45,6 +45,28 @@ function vLib12(){
   return h;
 }
 
+/* روابط تخصص «تعليم المدربين»: دروس موجودة في أقسام تانية بتخدم المدرب — روابط بالمعرّف، مفيش نسخ */
+var LIB12_COACHED=[
+  {t:'إدارة المكان',ids:['15-016','15-017','15-018','15-019','15-020','15-021']},
+  {t:'التعامل مع اللاعب والعاملين',ids:['15-004','15-009','15-011','15-013','15-014','17-016']},
+  {t:'نفسية اللاعب',ids:['17-007','17-010','17-013','17-017']},
+  {t:'حساب الشدة',ids:['13-014','13-016','13-017','13-018']},
+  {t:'تحليل الماتش',ids:['21-001','21-002','21-005','21-008']}
+];
+function lib12CoachedLinks(){
+  var h='',n=0;
+  for(var i=0;i<LIB12_COACHED.length;i++){
+    var g=LIB12_COACHED[i],rows='';
+    for(var j=0;j<g.ids.length;j++){
+      var id=g.ids[j],l=(typeof LBYID!=='undefined'&&LBYID[id])?LBYID[id]:null;
+      if(!l)continue;
+      n++;
+      rows+='<a class="row" href="#/lesson/'+id+'"><span class="n"><span class="t">'+esc(l.t)+'</span><span class="s">'+esc((typeof SEC!=='undefined'&&SEC[l.s])?SEC[l.s].name:'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+    }
+    if(rows)h+='<h3 style="font-size:14px;margin:14px 0 6px">'+esc(g.t)+'</h3><div class="card">'+rows+'</div>';
+  }
+  return n?('<h2>دروس بتخدم المدرب ('+arNum(n)+')</h2>'+h):'';
+}
 function vLibSpec(id){
   var sp=lib12Spec(id);if(!sp)return '<h1>التخصص غير موجود</h1>';
   var ls=lib12Lessons(sp),dr=lib12Drills(sp);
@@ -66,6 +88,7 @@ function vLibSpec(id){
     var n=0;for(var j=0;j<DATA.lessons.length;j++)if(DATA.lessons[j].s===sid)n++;
     h+='<a class="row" href="#/section/'+sid+'"><span class="n"><span class="t">'+esc(sec.name)+'</span><span class="s">'+arNum(n)+' درسًا</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
   }
+  if(sp.id==='coached')h+=lib12CoachedLinks();
   if(sp.drills)h+=lib12DrillBlock(sp);
   return h;
 }
