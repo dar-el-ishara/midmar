@@ -4,7 +4,7 @@
    الحالة بتتقرأ من الكاش نفسه (مصدر الحقيقة) + تاريخ آخر تنزيل محفوظ في الكاش، مش في localStorage بس.
    الحجم: 6,364,149 بايت على السلك (gzip) — مقاس بـcurl على الحزم الـ١٧ من الموقع المنشور. */
 (function(){
-  var WIRE_BYTES=6364149;
+  var WIRE_BYTES=7026636;   /* 6,364,149 حزم الدروس + 662,487 صور الرئيسية — مقاسين على السلك من المنشور */
   var META='data/offline-meta.json';
   var running=false, cancelFlag=false, failed=[];
   var state={cached:0, total:0, meta:null, ready:false};
@@ -25,13 +25,36 @@
   function hasCache(){return !!(window.caches&&caches.match)}
   function isCached(u){return hasCache()?caches.match(u).then(function(r){return !!r}).catch(function(){return false}):Promise.resolve(false)}
 
+  function sameOrigin(u){try{return new URL(u,location.href).origin===location.origin}catch(e){return false}}
+  function collectImages(){
+    var out={},add=function(u){try{var a=new URL(u,location.href);if(a.origin!==location.origin)return;if(!/\.(webp|png|jpg|jpeg|svg|gif)$/i.test(a.pathname))return;out[a.href]=1}catch(e){}};
+    try{performance.getEntriesByType('resource').forEach(function(e){add(e.name)})}catch(e){}
+    try{
+      var els=document.querySelectorAll('*');
+      for(var i=0;i<els.length;i++){
+        var bg=getComputedStyle(els[i]).backgroundImage;
+        if(bg&&bg!=='none'){
+          var m=bg.match(/url\(["']?([^"')]+)["']?\)/g)||[];
+          m.forEach(function(x){var u=x.replace(/^url\(["']?/,'').replace(/["']?\)$/,'');add(u)});
+        }
+      }
+    }catch(e){}
+    return Object.keys(out);
+  }
+  function chunkURLs(){return secs().map(function(s){return 'data/lessons/'+s+'.js'})}
+  function allURLs(){var a=chunkURLs().map(function(u){return new URL(u,location.href).href});return a.concat(collectImages())}
+  function cachedSet(){
+    if(!hasCache())return Promise.resolve({});
+    return caches.keys().then(function(ks){
+      return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys()})}));
+    }).then(function(lists){
+      var set={};lists.forEach(function(l){l.forEach(function(r){set[r.url]=1})});return set;
+    }).catch(function(){return {}});
+  }
   function refresh(){
-    var list=secs(); state.total=list.length;
-    if(!hasCache()){state.ready=true;return Promise.resolve()}
-    var n=0;
-    return Promise.all(list.map(function(s){
-      return isCached('data/lessons/'+s+'.js').then(function(ok){if(ok)n++});
-    })).then(function(){
+    var urls=allURLs(); state.total=urls.length;
+    return cachedSet().then(function(set){
+      var n=0;urls.forEach(function(u){if(set[u])n++});
       state.cached=n;state.ready=true;
       return caches.match(META).then(function(r){return r?r.json():null}).catch(function(){return null});
     }).then(function(m){state.meta=m;return true}).catch(function(){state.ready=true});
@@ -48,7 +71,7 @@
   function bar(){
     var pct=state.total?Math.round(state.cached/state.total*100):0;
     return '<div class="pbar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>'
-      +'<p class="hint" style="margin:6px 0 0" id="mdm-off-count">'+ar(state.cached)+' من '+ar(state.total)+' حزمة · '+ar(pct)+'٪</p>';
+      +'<p class="hint" style="margin:6px 0 0" id="mdm-off-count">'+ar(state.cached)+' من '+ar(state.total)+' ملف · '+ar(pct)+'٪</p>';
   }
 
   window.mdmOffHTML=function(){
@@ -61,7 +84,7 @@
       h+='<button class="btn ghost sm" style="margin-top:10px" onclick="mdmOffCancel()">إلغاء</button>';
     } else if(allDone&&!failed.length){
       h+='<p style="margin:8px 0 0;font-size:13.5px"><b>كل الدروس متاحة أوفلاين ✓</b></p>';
-      h+='<p class="hint" style="margin:4px 0 0">'+ar(n)+' حزمة'+(state.meta&&state.meta.date?' · آخر تنزيل: '+dateAr(state.meta.date):'')+'</p>';
+      h+='<p class="hint" style="margin:4px 0 0">'+ar(n)+' ملف'+(state.meta&&state.meta.date?' · آخر تنزيل: '+dateAr(state.meta.date):'')+'</p>';
       h+='<button class="btn ghost sm" style="margin-top:10px" onclick="mdmOffStart()">حدّث التنزيل</button>';
     } else {
       h+='<p class="hint" style="margin:6px 0 0">نزّل كل الدروس مرة واحدة على الواي فاي، وبعدها التطبيق يشتغل من غير نت. الحجم '+mb()+' · '+ar(n)+' حزمة.</p>';
@@ -86,25 +109,25 @@
 
   window.mdmOffStart=function(){
     if(running)return;
-    var list=secs();
-    if(!list.length)return;
-    running=true;cancelFlag=false;failed=[];state.total=list.length;
+    var urls=allURLs();
+    if(!urls.length)return;
+    running=true;cancelFlag=false;failed=[];state.total=urls.length;
     paint();
-    (function step(i){
-      if(cancelFlag||i>=list.length){
-        running=false;
-        return saveMeta().then(function(){return refresh()}).then(function(){paint()});
-      }
-      var s=list[i], u='data/lessons/'+s+'.js';
-      isCached(u).then(function(hit){
-        if(hit){state.cached++;paint();return step(i+1)}
+    cachedSet().then(function(set){
+      (function step(i){
+        if(cancelFlag||i>=urls.length){
+          running=false;
+          return saveMeta().then(function(){return refresh()}).then(function(){paint()});
+        }
+        var u=urls[i];
+        if(set[u]){state.cached++;paint();return step(i+1)}
         return fetch(u).then(function(r){
           if(!r||!r.ok)throw new Error('http');
-          return r.text();
+          return r.arrayBuffer();
         }).then(function(){state.cached++;paint();step(i+1)})
-          .catch(function(){failed.push(s);paint();step(i+1)});
-      }).catch(function(){failed.push(s);paint();step(i+1)});
-    })(0);
+          .catch(function(){failed.push(u);paint();step(i+1)});
+      })(0);
+    });
   };
   window.mdmOffCancel=function(){cancelFlag=true};
 
