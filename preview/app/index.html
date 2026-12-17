@@ -1656,6 +1656,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
 <script src="data/secvid-data.js"></script>
 <script src="data/secvid-alias.js"></script>
 <script src="data/secvid.js"></script>
+<script src="data/secvid-approved.js"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('D40').textContent);
 /* ===== lazy lesson chunks (perf v1) ===== */
@@ -3802,6 +3803,21 @@ function secLessons(sid){
 }
 /* ====== كارت فيديو القسم + صور الإصابات (منقولة من v4) ======
    كارت الفيديو بيظهر بس في قسم التطبيق مفيهوش فيديوهات معتمدة أصلاً — مفيش تكرار، ومفيش قسم فاضي. */
+/* كارت فيديو قسم معتمد من Main: لينك يوتيوب مش إمبيد + الخلاصة بالمصري زي ما وصلت. */
+function appSecVidApprovedHTML(sid){
+  try{
+    var A=window.MDM_SECVID_APPROVED||{},x=A[sid];
+    if(!x||!x.id||!x.pts||!x.pts.length)return '';
+    var h='<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">يوتيوب — محتاج إنترنت</span></div>';
+    h+='<div class="card secvid-appr">';
+    h+='<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap"><span class="badge org" style="flex:none">يوتيوب</span><b style="font-size:14px;line-height:1.6">'+esc(x.t)+'</b></div>';
+    h+='<p class="hint" style="margin:6px 0 0">'+esc(x.ch)+' · <span style="direction:ltr;display:inline-block">'+esc(x.dur)+'</span> · الفيديو إنجليزي — الخلاصة تحت بالمصري</p>';
+    h+='<ol style="padding-right:18px;margin:10px 0 0">'+x.pts.map(function(p){return '<li style="font-size:13.5px;line-height:1.8;margin-bottom:6px">'+esc(p)+'</li>'}).join('')+'</ol>';
+    h+='<a class="btn ghost block" style="margin-top:12px" href="https://www.youtube.com/watch?v='+esc(x.id)+'" target="_blank" rel="noopener">افتح الفيديو على يوتيوب</a>';
+    h+='</div>';
+    return h;
+  }catch(e){return ''}
+}
 function appSecVidHTML(sid){
   try{
     if(typeof secVideoHTML!=='function'||!window.MDM_TOPICVID)return '';
@@ -3836,6 +3852,7 @@ function vSection(sid){loadChunk(sid);
   h+='<a class="tile" href="#/mind/'+sid+'" style="margin-top:10px;display:flex"><svg class="ico"><use href="#i-chart"/></svg><b>خريطة القسم الذهنية</b><span>'+DATA.lessons.filter(function(x){return x.s===sid}).length+' درس</span></a>';
   h+=sectionMediaHTML(sid);
   h+=levelsBlockHTML(sid);
+  h+=appSecVidApprovedHTML(sid);
   h+=appSecVidHTML(sid);
   h+='<input type="search" placeholder="ابحث داخل هذا الفرع…" oninput="filterRows(this)" style="margin:10px 0">';
   // group by ORD group
