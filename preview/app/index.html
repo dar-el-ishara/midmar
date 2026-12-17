@@ -7255,11 +7255,8 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
       page.appendChild(box2);
     } else if(p==='lesson'){
       page.classList.add('lesson-page');
-      var dr=(rev()[id])||[];
-      var box3=document.createElement('div');
-      box3.setAttribute('data-links','lesson-drills');
-      box3.innerHTML='<h2>تمارين تطبيقية</h2>'+(dr.length?dr.map(drillRow).filter(Boolean).join(''):'<p class="mut">مفيش تمرين مربوط بالدرس ده.</p>');
-      page.appendChild(box3);
+      /* «تمارين تطبّقها» بتترسم جوه صفحة الدرس نفسها (أول ٤ تمارين) — البلوك الإضافي
+         «تمارين تطبيقية» كان بيكرر نفس القسم ويطلع ١٣٢ صف في درس واحد، فاتشال. */
     }
   }
   var _r=window.render;
