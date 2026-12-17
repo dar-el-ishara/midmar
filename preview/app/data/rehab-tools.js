@@ -23,7 +23,7 @@ function mrBack(){return '<button class="backbtn" onclick="go(\'#/section/injury
 function mrCheck(type,id,t){
  return '<label class="mr-check"><input type="checkbox" id="mr-'+id+'"'+(mrChecked(type,id)?' checked':'')+' onchange="mrTick(\''+type+'\',\''+id+'\',this.checked)"><span>'+esc(t)+'</span></label>';
 }
-function mrSource(){return '<p class="hint">مرجع عام للمتابعة والقرار المشترك: <a href="'+MR_BERN+'" target="_blank" rel="noopener">Bern Consensus (2016)</a>. التقسيم هنا للتنظيم داخل مِضمار، مش بروتوكول رسمي.</p>'}
+function mrSource(){return '<p class="hint">مرجع عام للمتابعة والقرار المشترك: <a href="'+MR_BERN+'" target="_blank" rel="noopener" style="display:inline-block;padding:10px 2px;min-height:44px;box-sizing:border-box">Bern Consensus (2016)</a>. التقسيم هنا للتنظيم داخل مِضمار، مش بروتوكول رسمي.</p>'}
 function mrPhaseCount(p){return p.criteria.reduce((n,_,i)=>n+(mrChecked('phases','p'+p.n+'-'+i)?1:0),0)}
 function mrRTSCount(g){return g.checks.reduce((n,[id])=>n+(mrChecked('rts',id)?1:0),0)}
 function mrCount(a,b){return arN(a)+' من '+arN(b)}
@@ -46,7 +46,15 @@ function mrShowReport(){const box=$('mr-report');if(!box)return;box.hidden=false
 async function mrCopyReport(){
  const text=mrReportText(), t=$('mr-report-text');
  try{await navigator.clipboard.writeText(text);showMsg('اتنسخ تقرير المعايير');return}catch(e){}
- if(t){t.focus();t.select();}
+ /* خطة تانية: تحديد + execCommand — شغال على WebView أندرويد قديم */
+ if(t){
+  try{
+   t.focus();t.select();t.setSelectionRange(0,text.length);
+   const ok=(document.execCommand&&document.execCommand('copy'));
+   if(ok){showMsg('اتنسخ ✓');return}
+  }catch(e){}
+  try{t.focus();t.select();}catch(e){}
+ }
  showMsg('النص متحدد. انسخه من قائمة النسخ.');
 }
 function mrDownloadReport(){
