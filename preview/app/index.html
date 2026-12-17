@@ -4187,10 +4187,15 @@ function vTrain(){
    +'<a class="tile" href="#/lib"><svg class="ico"><use href="#i-ball"/></svg><b>مكتبة التمارين</b><span>'+TOT.drills+' تمرينًا</span></a>'
    +'<a class="tile" href="#/load"><svg class="ico"><use href="#i-chart"/></svg><b>محور الحمل</b><span>حاسبة ACWR · سجل الجلسات · خطة الأسبوع</span></a>'
    +'</div>';
-  h+='<h2><svg class="ico"><use href="#i-trophy"/></svg>الوحدات التدريبية</h2>';
-  unitsSorted().forEach(u=>{
-    const sub=(u.kind==='age'&&u.stage)?u.stage:(u.goal||'');
-    h+='<a class="row" href="#/unit/'+u.id+'"><span class="n"><span class="t">'+esc(u.title)+'</span><span class="s">'+esc(sub)+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+  h+='<h2><svg class="ico"><use href="#i-trophy"/></svg>الوحدات التدريبية <span class="mut" style="font-weight:400;font-size:13px">('+arNum(unitsSorted().length)+')</span></h2>';
+  var _gr={},_gord=[];
+  unitsSorted().forEach(function(u){var g=u.stage||u.path||'وحدات';if(!_gr[g]){_gr[g]=[];_gord.push(g)}_gr[g].push(u)});
+  _gord.forEach(function(g){
+    h+='<h2 style="font-size:14px;margin:16px 0 8px">'+esc(g)+' <span class="mut" style="font-weight:400">('+arNum(_gr[g].length)+')</span></h2>';
+    h+='<div class="card">'+_gr[g].map(function(u){
+      var sub=(u.kind==='age'&&u.age)?u.age:(u.goal||'');
+      return '<a class="row" href="#/unit/'+esc(u.id)+'"><span class="n"><span class="t">'+esc(u.title)+'</span><span class="s">'+esc(String(sub).slice(0,110))+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+    }).join('')+'</div>';
   });
   return h;
 }
