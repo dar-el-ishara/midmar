@@ -3815,7 +3815,7 @@ function filterRows(inp){
    الحالات: draft=مسودة · specialist=يحتاج مراجعة مختص · reviewed=تمت المراجعة · approved=معتمد
    القاعدة: أي درس في قسم طبي = specialist افتراضيًا. و«معتمد» لا تظهر إلا من RV_SET صريح
    (تملأها مراجعة مختص فعلية) — ممنوع أي استنتاج تلقائي للاعتماد. */
-var RV_MED=['anatomy','physio','injury','nutrition','growth'];
+var RV_MED=['anatomy','physio','injury','nutrition','growth','fitness'];
 var RV_SET={};
 var RV_LBL={draft:['','مسودة'],specialist:['gold','يحتاج مراجعة مختص'],reviewed:['blu','تمت المراجعة'],approved:['grn','معتمد']};
 function rvOf(lid){
