@@ -15,10 +15,10 @@
       +'<div class="card secvid-none" style="padding:14px"><b>مفيش فيديو من جهة معترف بها لسه</b>'
       +'<p class="hint" style="margin:6px 0 0">الفيديو اللي كان هنا اتشال — مش بنحط قناة شخصية ولا فيديو من غير اسم ومؤهل واضح. أول ما نلاقي بديل من جهة معترف بها هنحطه مكانه.</p></div>';
   }
-  function offlineNotice(id){return '<div class="card secvid-off" style="padding:14px"><b>الفيديو محتاج إنترنت — افتحه وانت متصل</b><p class="hint" style="margin:6px 0 0">الفيديو ده مش محفوظ على الجهاز، فمش بيشتغل من غير نت.</p><a class="btn ghost sm" style="margin-top:8px;display:inline-block" href="https://www.youtube.com/watch?v='+esc(id)+'" target="_blank" rel="noopener">افتحه على يوتيوب</a></div>'}
+  function offlineNotice(id){return '<div class="card secvid-off" style="padding:14px"><b>الفيديو محتاج إنترنت — افتحه وانت متصل</b><p class="hint" style="margin:6px 0 0">الفيديو ده مش محفوظ على الجهاز، فمش بيشتغل من غير نت.</p><p class="hint" style="margin:6px 0 0">الفيديو ده مش محفوظ على الجهاز، فلازم نت مرة واحدة عشان يتشغّل جوه التطبيق.</p></div>'}
   function player(id,title){
     if(navigator.onLine===false)return offlineNotice(id);
-    var src='https://www.youtube.com/embed/'+id+'?rel=0&modestbranding=1&playsinline=1&hl=ar';
+    var src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1&playsinline=1&hl=ar';
     return '<div class="secvid-box" style="position:relative;z-index:0;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden">'
       +'<iframe src="'+src+'" title="'+esc(title)+'" allowfullscreen '
       +'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
@@ -43,7 +43,7 @@
     h+='<p class="hint" style="margin:5px 0 0">'+esc(v.ch)+' · الفيديو محتاج إنترنت — افتحه وانت متصل</p>';
     if(v.by)h+='<p class="hint" style="margin:3px 0 0"><b>'+esc(v.by)+'</b></p>';
     h+=lines(v);
-    h+='<a class="hint" style="display:inline-block;margin-top:11px" href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener">لو الإمبيد اتمنع، افتحه على يوتيوب</a>';
+    h+='<a class="hint" style="display:inline-block;margin-top:11px" role="button" href="javascript:void 0" onclick="ytPlay(\''+v.id+'\');return false">شغّله في مشغّل التطبيق ▶</a>';
     h+='</div></div>';
     return h;
   }
