@@ -19,7 +19,9 @@
   }
   function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
   function mb(){return 'حوالي '+ar(Math.round(WIRE_BYTES/1048576))+' ميجا'}
-  function dateAr(iso){try{var d=new Date(iso);return ar(d.getDate())+'/'+ar(d.getMonth()+1)+'/'+ar(d.getFullYear())}catch(e){return ''}}
+  /* التاريخ بالكلام مش بالأرقام والشرطات — الشرطات في سياق عربي بتعمل لبس في الاتجاه */
+  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function dateAr(iso){try{var d=new Date(iso);return ar(d.getDate())+' '+MONTHS[d.getMonth()]+' '+ar(d.getFullYear())}catch(e){return ''}}
   function hasCache(){return !!(window.caches&&caches.match)}
   function isCached(u){return hasCache()?caches.match(u).then(function(r){return !!r}).catch(function(){return false}):Promise.resolve(false)}
 
