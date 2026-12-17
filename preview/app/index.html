@@ -4623,13 +4623,17 @@ function buildIndex(){
     var lab=mLabel(im[1]||'');
     idx.push({k:'img',id:im[0],title:(im[2]||im[0]),sub:'صورة · '+lab,n:norm((im[2]||'')+' '+im[0]+' '+lab)});
   });
+  if(typeof VIS!=='undefined')VIS.forEach(function(v){
+    var _sn=SEC[v.sec]?SEC[v.sec].name:'';
+    idx.push({k:'vis',id:v.id,title:v.t||v.id,sub:'رسم توضيحي'+(_sn?' · '+_sn:''),n:norm((v.t||'')+' '+(v.en||'')+' '+(v.cap||'')+' '+(v.how||'')+' '+_sn)});
+  });
   if(typeof VMEDIA!=='undefined')VMEDIA.forEach(function(v){
     if(v.hide)return;
     idx.push({k:'vid',id:v.f,title:v.t||v.f,sub:'فيديو'+(v.ser?' · '+v.ser:''),n:norm((v.t||'')+' '+(v.ser||'')+' '+(v.l||''))});
   });
   SIDX=idx;return idx;
 }
-function hrefFor(e){return e.k==='lesson'?'#/lesson/'+e.id:e.k==='drill'?'#/drill/'+e.id:e.k==='unit'?'#/unit/'+e.id:e.k==='book'?'#/book/'+encodeURIComponent(e.id):e.k==='term'?(e.les?'#/lesson/'+e.les:'#/glossary'):'#/glossary'}
+function hrefFor(e){return e.k==='lesson'?'#/lesson/'+e.id:e.k==='drill'?'#/drill/'+e.id:e.k==='unit'?'#/unit/'+e.id:e.k==='book'?'#/book/'+encodeURIComponent(e.id):e.k==='vis'?'#/visual/'+e.id:e.k==='term'?(e.les?'#/lesson/'+e.les:'#/glossary'):'#/glossary'}
 function escRe(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 function hl(txt,q){
   var t=String(txt==null?'':txt);
@@ -4648,10 +4652,10 @@ function snipHTML(e,nq){
   var a=Math.max(0,i-38), b=Math.min(e.n.length,i+nq.length+64);
   return '<span class="mut" style="display:block;font-size:11.5px;margin-top:2px">'+(a>0?'… ':'')+hl(e.n.slice(a,b),nq)+(b<e.n.length?' …':'')+'</span>';
 }
-function searchGroups(){return [['lesson','الدروس'],['drill','التمارين'],['unit','الوحدات'],['book','المراجع'],['term','المصطلحات'],['img','الصور'],['vid','الفيديوهات']]}
+function searchGroups(){return [['lesson','الدروس'],['drill','التمارين'],['unit','الوحدات'],['book','المراجع'],['vis','رسوم توضيحية'],['term','المصطلحات'],['img','الصور'],['vid','الفيديوهات']]}
 function searchBuckets(q){
   const nq=norm(q);
-  const g={lesson:[],drill:[],unit:[],book:[],term:[],img:[],vid:[]};
+  const g={lesson:[],drill:[],unit:[],book:[],vis:[],term:[],img:[],vid:[]};
   if(!nq)return {nq:nq,g:g,total:0};
   const idx=buildIndex();
   for(let i=0;i<idx.length;i++){const e=idx[i];if(e.n.indexOf(nq)>=0)g[e.k].push(e)}
@@ -4665,7 +4669,7 @@ function searchResults(q){
   searchGroups().forEach(function(x){if(g[x[0]].length)ch+='<span class="chip'+(STYPE===x[0]?' on':'')+'" onclick="setSType(\''+x[0]+'\')">'+x[1]+' ('+g[x[0]].length+')</span>'});
   ch+='</div>';
   if(!total)return ch+'<p class="mut">لا نتائج لـ «'+esc(q)+'» — جرّب كلمة أقصر.</p>';
-  const caps={lesson:40,drill:30,unit:10,book:10,term:40,img:20,vid:20};
+  const caps={lesson:40,drill:30,unit:10,book:10,vis:20,term:40,img:20,vid:20};
   let h=ch+'<p class="mut">'+total+' نتيجة لـ «'+esc(q)+'»</p>';
   searchGroups().forEach(function(x){
     const k=x[0]; if(STYPE!=='all'&&STYPE!==k)return;
