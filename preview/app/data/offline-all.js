@@ -5,6 +5,7 @@
    الحجم: 6,364,149 بايت على السلك (gzip) — مقاس بـcurl على الحزم الـ١٧ من الموقع المنشور. */
 (function(){
   var WIRE_BYTES=7026636;   /* 6,364,149 حزم الدروس + 662,487 صور الرئيسية — مقاسين على السلك من المنشور */
+  var STORE_BYTES=36379632; /* مقاس فعلي في الـCache API بعد تنزيل كامل: ١٣٣ مدخل · ٣٦٬٣٧٩٬٦٣٢ بايت (الكاش بيخزن غير مضغوط) */
   var META='data/offline-meta.json';
   var running=false, cancelFlag=false, failed=[];
   var state={cached:0, total:0, meta:null, ready:false};
@@ -87,7 +88,7 @@
       h+='<p class="hint" style="margin:4px 0 0">'+ar(n)+' ملف'+(state.meta&&state.meta.date?' · آخر تنزيل: '+dateAr(state.meta.date):'')+'</p>';
       h+='<button class="btn ghost sm" style="margin-top:10px" onclick="mdmOffStart()">حدّث التنزيل</button>';
     } else {
-      h+='<p class="hint" style="margin:6px 0 0">نزّل كل الدروس مرة واحدة على الواي فاي، وبعدها التطبيق يشتغل من غير نت. الحجم '+mb()+' · '+ar(n)+' حزمة.</p>';
+      h+='<p class="hint" style="margin:6px 0 0">نزّل كل الدروس مرة واحدة على الواي فاي، وبعدها التطبيق يشتغل من غير نت. الحجم '+mb()+' (بيتحجز على الجهاز حوالي '+ar(Math.round(STORE_BYTES/1048576))+' ميجا) · '+ar(n)+' حزمة.</p>';
       if(state.cached>0)h+='<p class="hint" style="margin:4px 0 0">متكاش عندك '+ar(state.cached)+' من '+ar(n)+' حزمة — بيكمّل من حيث وقف.</p>';
       h+='<button class="btn" style="margin-top:10px;width:100%" onclick="mdmOffStart()">نزّل كل الدروس عشان تشتغل من غير نت</button>';
       if(failed.length){
