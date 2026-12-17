@@ -4350,7 +4350,12 @@ function vDrill(did){
   const kv=(k,v)=>{if(v)h+='<div class="kv"><b>'+k+'</b><span>'+esc(v)+'</span></div>'};
   kv('المرحلة',d.block);kv('الموضوع',d.topic);
   if(d.minutes!=null)kv('المدة',minsAr(d.minutes));
-  kv('اللاعبون',d.players);kv('الأدوات',d.equipment);kv('الشدة',d.intensity);kv('الكثافة',d.density);
+  kv('اللاعبون',d.players);
+  var _fa=((window.MIDMAR_DRILL_FACETS||{}).drills||{})[d.id];
+  if(_fa&&_fa.a0!=null&&_fa.a1!=null)kv('الفئة العمرية',arNum(_fa.a0)+'–'+arNum(_fa.a1)+' سنين');
+  kv('الأدوات',d.equipment);kv('الشدة',d.intensity);kv('الكثافة',d.density);
+  var _rm=String(d.density||'').match(/راحة\s*([٠-٩]+:[٠-٩]+|حرة)/);
+  if(_rm)kv('الراحة',_rm[1]);
   h+='</div>';
   const sec=(title,inner)=>'<h2>'+title+'</h2><div class="card">'+inner+'</div>';
   const ul=(arr)=>'<ul>'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
@@ -4360,7 +4365,7 @@ function vDrill(did){
   const coachArr=(d.coach&&d.coach.length)?d.coach:(d.coaching_points?String(d.coaching_points).split(/\s*[·•]\s*|\s+-\s+/).map(function(x){return x.replace(/^-\s*/,'').trim()}).filter(Boolean):[]);
   if(coachArr.length)h+=sec('نقاط التدريب والتصحيح',ul(coachArr));
   if(d.numbers&&d.numbers.length)h+=sec('أرقام التمرين',d.numbers.map(x=>'<div class="kv"><b>'+esc(x.k)+'</b><span>'+esc(x.v)+'</span></div>').join(''));
-  if(d.rpe||d.load_au)h+=sec('الحمل التقديري','<div class="kv"><b>RPE</b><span>'+esc(d.rpe)+' من ١٠</span></div><div class="kv"><b>وحدات الحمل (AU)</b><span>'+esc(d.load_au)+'</span></div>'+(d.density?'<div class="kv"><b>الكثافة</b><span>'+esc(d.density)+'</span></div>':'')+'<p class="hint" style="margin:8px 0 0">AU = RPE × مدة التمرين بالدقائق. الرقم تقديري للتمرين نفسه، ومقارنته بنفسه على مدار الأسبوع أهم من قيمته المطلقة.</p>');
+  if(d.rpe||d.load_au)h+=sec('الحمل التقديري','<div class="kv"><b>RPE</b><span>'+esc(d.rpe)+' من ١٠</span></div><div class="kv"><b>وحدات الحمل (AU)</b><span>'+esc(d.load_au)+'</span></div>'+'<p class="hint" style="margin:8px 0 0">AU = RPE × مدة التمرين بالدقائق. الرقم تقديري للتمرين نفسه، ومقارنته بنفسه على مدار الأسبوع أهم من قيمته المطلقة.</p>');
   if(d.regress&&d.regress.length)h+=sec('لو التمرين صعب: بسّطه كده',ul(d.regress));
   if(d.progress&&d.progress.length)h+=sec('لو بقى سهل: صعّبه كده',ul(d.progress));
   if(d.errors&&d.errors.length)h+=sec('أخطاء شائعة وإزاي تصلحها',ul(d.errors));
