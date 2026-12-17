@@ -3811,7 +3811,7 @@ function appSecVidApprovedHTML(sid){
     var h='<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">يوتيوب — محتاج إنترنت</span></div>';
     h+='<div class="card secvid-appr">';
     h+='<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap"><span class="badge org" style="flex:none">يوتيوب</span><b style="font-size:14px;line-height:1.6">'+esc(x.t)+'</b></div>';
-    h+='<p class="hint" style="margin:6px 0 0">'+esc(x.ch)+' · <span style="direction:ltr;display:inline-block">'+esc(x.dur)+'</span> · الفيديو إنجليزي — الخلاصة تحت بالمصري</p>';
+    h+='<p class="hint" style="margin:6px 0 0">'+esc(x.ch)+' · <code class="dur-lat" style="font:inherit;background:none;padding:0;border:0;color:inherit;direction:ltr;unicode-bidi:isolate">'+escL(x.dur)+'</code> · الفيديو إنجليزي — الخلاصة تحت بالمصري</p>';
     h+='<ol style="padding-right:18px;margin:10px 0 0">'+x.pts.map(function(p){return '<li style="font-size:13.5px;line-height:1.8;margin-bottom:6px">'+esc(p)+'</li>'}).join('')+'</ol>';
     h+='<a class="btn ghost block" style="margin-top:12px" href="https://www.youtube.com/watch?v='+esc(x.id)+'" target="_blank" rel="noopener">افتح الفيديو على يوتيوب</a>';
     h+='</div>';
