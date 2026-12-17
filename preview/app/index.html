@@ -3811,6 +3811,24 @@ function filterRows(inp){
 }
 
 /* ================= lesson ================= */
+/* ==== حالة المراجعة العلمية لكل درس ====
+   الحالات: draft=مسودة · specialist=يحتاج مراجعة مختص · reviewed=تمت المراجعة · approved=معتمد
+   القاعدة: أي درس في قسم طبي = specialist افتراضيًا. و«معتمد» لا تظهر إلا من RV_SET صريح
+   (تملأها مراجعة مختص فعلية) — ممنوع أي استنتاج تلقائي للاعتماد. */
+var RV_MED=['anatomy','physio','injury','nutrition','growth'];
+var RV_SET={};
+var RV_LBL={draft:['','مسودة'],specialist:['gold','يحتاج مراجعة مختص'],reviewed:['blu','تمت المراجعة'],approved:['grn','معتمد']};
+function rvOf(lid){
+  var l=LBYID[lid];if(!l)return '';
+  var s=RV_SET[lid];
+  if(!s&&RV_MED.indexOf(l.s)>=0)s='specialist';
+  return s||'';
+}
+function rvChip(lid){
+  var st=rvOf(lid);if(!st)return '';
+  var x=RV_LBL[st]||RV_LBL.draft;
+  return '<div class="lmeta rvline"><span class="badge '+x[0]+'" title="حالة المراجعة العلمية للدرس">'+x[1]+'</span></div>';
+}
 function vLesson(lid){
   const l=LBYID[lid];
   if(!l)return '<h1>الدرس غير موجود</h1>';
@@ -3823,6 +3841,7 @@ function vLesson(lid){
   const next=i>=0&&i<ORD.order.length-1?LBYID[ORD.order[i+1]]:null;
   let h='<button class="backbtn" onclick="go(\''+(l.s==='centers'?'#/centers':'#/section/'+l.s)+'\')"><svg class="ico sm"><use href="#i-chev"/></svg>'+(sec?esc(sec.name):'رجوع')+'</button>';
   h+='<h1 class="lesson-h">'+esc(l.t)+'</h1>';
+  h+=rvChip(lid);
   if(l.en)h+='<p class="mut" style="direction:ltr;text-align:right;margin:0 0 6px">'+esc(l.en)+'</p>';
   h+='<div class="lmeta">'+stageBadge(st)+'<span class="badge">'+esc(STAGES[st].t)+'</span>'+diffBadge(l.difficulty)+(l.seed?'<span class="badge gold">تأسيسي</span>':'')+(l.tp?'<span class="badge blu">'+esc(l.tp)+'</span>':'')+'</div>';
   const _lv=l.lv||1, _lm=lvMax(l.s);
