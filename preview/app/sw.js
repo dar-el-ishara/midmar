@@ -20,7 +20,27 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
+
+  /* (٠) فيديوهات الدروس على أصول الـrelease: كاش أول استخدام زي الميديا المحلية */
+  if (url.origin !== location.origin) {
+    if (/^https:\/\/github\.com\/dar-el-ishara\/midmar\/releases\/download\//.test(req.url)) {
+      e.respondWith((async () => {
+        try {
+          const cache = await caches.open(V);
+          const hit = await cache.match(req.url);
+          if (hit) return hit;
+          const r = await fetch(req);
+          if (r && (r.status === 200 || r.type === 'opaque')) { cache.put(req.url, r.clone()).catch(() => {}); }
+          return r;
+        } catch (err) {
+          const cache = await caches.open(V);
+          const hit = await cache.match(req.url);
+          return hit || Response.error();
+        }
+      })());
+    }
+    return;
+  }
   const p = url.pathname;
 
   /* (أ) طلبات التنقل: شبكة أولًا → كاش → index.html أوفلاين */

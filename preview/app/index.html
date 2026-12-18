@@ -2329,7 +2329,8 @@ function vmAlive(list){return (list||[]).filter(function(v){return v&&v.ok===1})
 var __vmPending=0,__vmDoneOnce=false;
 function __vmDone(){__vmPending--;if(__vmPending>0||__vmDoneOnce)return;__vmDoneOnce=true;try{if(typeof render==='function')render()}catch(e){}}
 (function vmProbe(){VMEDIA.forEach(function(v){var im=new Image();__vmPending++;im.onload=function(){v.ok=1;__vmDone()};im.onerror=function(){v.ok=-1;__vmDone()};im.src=vmPoster(v)});})();
-function vmUrl(v){return 'videos/'+v.f+'.mp4'}
+var VM_BASE='https://github.com/dar-el-ishara/midmar/releases/download/videos-01/';
+function vmUrl(v){return VM_BASE+v.f+'.mp4'}
 function vmPoster(v){return 'thumbs/'+v.f+'.webp'}
 function vmDur(d){d=Math.round(d||0);var m=Math.floor(d/60),s=d%60;return m+':'+(s<10?'0':'')+s}
 function vmCard(v){
