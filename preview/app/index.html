@@ -2325,10 +2325,7 @@ const VMEDIA=[{"f": "day001", "t": "أول حصة مع مجموعة جديدة",
 
 const VM_L={},VM_S={},VM_DAY=[];
 VMEDIA.forEach(function(v){v.ok=0;if(v.hide)return;if(v.l){(VM_L[v.l]=VM_L[v.l]||[]).push(v)}if(v.s){(VM_S[v.s]=VM_S[v.s]||[]).push(v)}if(v.dy)VM_DAY.push(v)});
-function vmAlive(list){return (list||[]).filter(function(v){return v&&v.ok===1})}
-var __vmPending=0,__vmDoneOnce=false;
-function __vmDone(){__vmPending--;if(__vmPending>0||__vmDoneOnce)return;__vmDoneOnce=true;try{if(typeof render==='function')render()}catch(e){}}
-(function vmProbe(){VMEDIA.forEach(function(v){var im=new Image();__vmPending++;im.onload=function(){v.ok=1;__vmDone()};im.onerror=function(){v.ok=-1;__vmDone()};im.src=vmPoster(v)});})();
+function vmAlive(list){return (list||[]).filter(function(v){return v&&v.ok!==-1})}
 var VM_BASE='https://github.com/dar-el-ishara/midmar/releases/download/videos-01/';
 function vmUrl(v){return VM_BASE+v.f+'.mp4'}
 function vmPoster(v){return 'thumbs/'+v.f+'.webp'}
