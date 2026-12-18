@@ -18,12 +18,13 @@
   function offlineNotice(id){return '<div class="card secvid-off" style="padding:14px"><b>الفيديو محتاج إنترنت — افتحه وانت متصل</b><p class="hint" style="margin:6px 0 0">الفيديو ده مش محفوظ على الجهاز، فمش بيشتغل من غير نت.</p><p class="hint" style="margin:6px 0 0">الفيديو ده مش محفوظ على الجهاز، فلازم نت مرة واحدة عشان يتشغّل جوه التطبيق.</p></div>'}
   function player(id,title){
     if(navigator.onLine===false)return offlineNotice(id);
-    var src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1&playsinline=1&hl=ar';
-    return '<div class="secvid-box" style="position:relative;z-index:0;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden">'
-      +'<iframe src="'+src+'" title="'+esc(title)+'" allowfullscreen '
-      +'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
-      +'style="display:block;width:100%;height:100%;border:0;position:relative;z-index:0"></iframe>'
-      +'</div>';
+    var href='intent://www.youtube.com/watch?v='+esc(id)+'#Intent;scheme=https;package=io.yash.meetube;S.browser_fallback_url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+';end';
+    return '<a class="secvid-box" href="'+href+'" style="position:relative;display:block;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1B2430,#0E1218);text-decoration:none;border-radius:0">'
+      +'<span style="position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center">'
+      +'<span style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center">'
+      +'<svg viewBox="0 0 24 24" style="width:30px;height:30px;fill:#fff;opacity:.95"><path d="M8 5v14l11-7z"/></svg></span></span>'
+      +'<span style="position:absolute;bottom:9px;right:11px;color:#fff;font-size:11.5px;font-weight:700;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:999px">افتحه على مي تيوب ↗</span>'
+      +'</a>';
   }
   function lines(v){
     var h='';

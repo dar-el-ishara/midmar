@@ -2191,13 +2191,13 @@ function ytCard(v,compact){
   if(!v.yt)return '';
   const id=v.yt[0];
   const w=compact?96:112, hh=compact?56:64;
-  return '<a class="card" role="button" href="javascript:void 0" onclick="ytPlayById(\''+id+'\');return false" style="display:block;padding:10px;margin-bottom:10px">'
+  return '<a class="card" href="intent://www.youtube.com/watch?v='+id+'#Intent;scheme=https;package=io.yash.meetube;end" style="display:block;padding:10px;margin-bottom:10px">'
    +'<div style="display:flex;gap:12px;align-items:center">'
    +'<span style="position:relative;flex:none;width:'+w+'px;height:'+hh+'px;border-radius:10px;overflow:hidden;background:#1B2430;border:1px solid var(--line);display:block">'
    +'<span style="position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(135deg,#1B2430,#0E1218)"></span>'
    +'<span style="position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;pointer-events:none"><svg viewBox="0 0 24 24" style="width:30px;height:30px;fill:#fff;opacity:.92"><path d="M8 5v14l11-7z"/></svg></span></span>'
    +'<div style="min-width:0"><b style="font-size:13.5px;display:block;line-height:1.5">'+esc(v.yt[1])+'</b>'
-   +'<span class="mut" style="font-size:11.5px;display:block;margin-top:3px">'+esc(v.yt[2])+' · '+v.yt[3]+' · شغّله هنا ▶</span></div></div></a>';
+   +'<span class="mut" style="font-size:11.5px;display:block;margin-top:3px">'+esc(v.yt[2])+' · '+v.yt[3]+' · مي تيوب ↗</span></div></div></a>';
 }
 function visCard(v){
   return '<a class="card glass" href="#/visual/'+v.id+'" style="display:block;margin-bottom:10px">'
@@ -2257,7 +2257,7 @@ function lessonVisHTML(lid){
     +'<div style="background:#0E1218;border:1px solid var(--line);border-radius:14px;padding:6px;margin-top:9px;overflow:hidden">'+v.svg+'</div>'
     +'<div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">'
     +'<a class="badge" href="#/visual/'+v.id+'">الرسم بالتفصيل ←</a>'
-    +(v.yt?'<a class="badge org" role="button" href="javascript:void 0" onclick="ytPlayById(\''+v.yt[0]+'\');return false">فيديو الشرح ▶</a>':'')
+    +(v.yt?'<a class="badge org" href="intent://www.youtube.com/watch?v='+v.yt[0]+'#Intent;scheme=https;package=io.yash.meetube;end">فيديو الشرح ↗</a>':'')
     +'</div></details>').join('');
 }
 
@@ -2275,7 +2275,7 @@ function vidsMatch(v){
 function vidsRows(list,from,to){
   return list.slice(from,to).map(v=>{
     const id=v[0];
-    return '<a role="button" href="javascript:void 0" onclick="ytPlayById(\''+id+'\');return false" style="display:flex;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)">'
+    return '<a href="intent://www.youtube.com/watch?v='+id+'#Intent;scheme=https;package=io.yash.meetube;S.browser_fallback_url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+';end" style="display:flex;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)">'
      +'<span style="position:relative;flex:none;width:96px;height:54px;border-radius:9px;overflow:hidden;background:#1B2430;border:1px solid var(--line);display:block">'
      +'<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.style.opacity=0">'
      +'<span style="position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;pointer-events:none"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;opacity:.9"><path d="M8 5v14l11-7z"/></svg></span></span>'
@@ -2337,19 +2337,6 @@ function vmCard(v){
    '<div class="vth"><img loading="lazy" src="'+vmPoster(v)+'" alt="" onerror="this.remove()"><span class="pl">▶</span></div>'+
    '<div><div class="vt">'+esc(v.t)+'</div><div class="vm">'+(v.ser?esc(v.ser)+' · ':'')+vmDur(v.d)+'</div></div></div>';
 }
-function ytIdOf(u){var m=String(u||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:''}
-function ytPlayById(id){var t='';try{(typeof VIDS!=='undefined'?VIDS:[]).forEach(function(v){if(v[0]===id)t=v[1]})}catch(e){}ytPlay(id,t)}
-function ytPlay(id,title){
-  id=id||'';if(!id)return;
-  var old=document.querySelector('[data-vp]');if(old)old.remove();
-  var w=document.createElement('div');
-  w.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:rgba(4,6,9,.96);display:flex;flex-direction:column;padding:14px;gap:10px;overflow:auto';
-  w.setAttribute('data-vp','1');
-  var src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1&playsinline=1&hl=ar&autoplay=1';
-  w.innerHTML='<div style="display:flex;align-items:center;gap:10px"><b style="flex:1;font-size:14px;color:#fff;font-weight:800;line-height:1.5">'+esc(title||'')+'</b><button style="color:#fff;font-size:13px;background:rgba(255,255,255,.14);border-radius:12px;padding:7px 14px" onclick="var o=document.querySelector(\'[data-vp]\');if(o)o.remove()">إغلاق</button></div>'
-   +'<div style="width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden"><iframe src="'+src+'" title="'+esc(title||'')+'" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen playsinline style="display:block;width:100%;height:100%;border:0"></iframe></div>';
-  document.body.appendChild(w);
-}
 function vmPlay(f){
   var v=null;for(var i=0;i<VMEDIA.length;i++)if(VMEDIA[i].f===f)v=VMEDIA[i];
   if(!v)return;
@@ -2375,7 +2362,7 @@ function mLight(f){
 function mLightClose(){const o=document.getElementById('mLight');if(o)o.classList.remove('on')}
 
 function ytCardSmall(id){
-  return '<a class="ytc" role="button" href="javascript:void 0" onclick="ytPlayById(\''+id+'\');return false">'+
+  return '<a class="ytc" href="intent://www.youtube.com/watch?v='+id+'#Intent;scheme=https;package=io.yash.meetube;end">'+
     '<span class="ytth" style="background-image:url(data:image/gif;base64,R0lGODlhAQABAAAAACw=)"><span class="ytplay">▶</span></span>'+
     '<span class="ytt">'+esc(YTMAP[id]||'فيديو')+'</span></a>';
 }
@@ -3830,7 +3817,7 @@ function appSecVidApprovedHTML(sid){
     h+='<p class="hint" style="margin:6px 0 0">'+esc(x.ch)+' · <code class="dur-lat" style="font:inherit;background:none;padding:0;border:0;color:inherit;direction:ltr;unicode-bidi:isolate">'+escL(x.dur)+'</code> · الفيديو إنجليزي — الخلاصة تحت بالمصري</p>';
     if(x.rf&&x.rt){h+='<p style="margin:8px 0 0;font-size:12.5px;font-weight:700;color:#8A4A17;background:#FDF1E4;border:1px solid #EBC9A6;border-radius:10px;padding:7px 10px">الفيديو كله <code class="dur-lat" style="font:inherit;background:none;padding:0;border:0;color:inherit;direction:ltr;unicode-bidi:isolate">'+escL(x.dur)+'</code> — اللي يهم المدرب من <code class="dur-lat" style="font:inherit;background:none;padding:0;border:0;color:inherit;direction:ltr;unicode-bidi:isolate">'+escL(x.rf)+'</code> لـ <code class="dur-lat" style="font:inherit;background:none;padding:0;border:0;color:inherit;direction:ltr;unicode-bidi:isolate">'+escL(x.rt)+'</code></p>'}
     h+='<ol style="padding-right:18px;margin:10px 0 0">'+x.pts.map(function(p){return '<li style="font-size:13.5px;line-height:1.8;margin-bottom:6px">'+esc(p)+'</li>'}).join('')+'</ol>';
-    h+='<a class="btn ghost block" role="button" style="margin-top:12px" href="javascript:void 0" onclick="ytPlay(\''+esc(x.id)+'\');return false">شغّل الفيديو هنا ▶</a>';
+    h+='<a class="btn ghost block" style="margin-top:12px" href="intent://www.youtube.com/watch?v='+esc(x.id)+'#Intent;scheme=https;package=io.yash.meetube;end">افتح الفيديو على مي تيوب ↗</a>';
     h+='</div>';
     return h;
   }catch(e){return ''}
@@ -4313,7 +4300,7 @@ function vUnit(uid){
   h+='<h1>'+esc(u.title)+'</h1>';
   h+='<p class="mut" style="margin:0 0 10px;font-size:12.5px">'+esc(u.stage||'')+(u.path?' · '+esc(u.path):'')+'</p>';
   if(u.video&&u.video.intent){
-    h+='<a class="card" role="button" href="javascript:void 0" onclick="ytPlay(ytIdOf(\''+esc(u.video.intent)+'\'));return false" style="display:block;padding:12px;margin-bottom:12px">'
+    h+='<a class="card" href="'+esc(u.video.intent)+'" style="display:block;padding:12px;margin-bottom:12px">'
       +'<div style="display:flex;gap:12px;align-items:center">'
       +'<span style="flex:none;width:96px;height:56px;border-radius:10px;background:#1B2430;border:1px solid var(--line);display:grid;place-items:center;font-size:20px;color:var(--org2)">&#9654;</span>'
       +'<span style="flex:1;min-width:0"><b style="font-size:14px;display:block">'+esc(u.video.title_ar||'')+'</b>'
@@ -4479,7 +4466,7 @@ function vDrill(did){
   if(d.errors&&d.errors.length)h+=sec('أخطاء شائعة وإزاي تصلحها',ul(d.errors));
   if(d.success&&d.success.length)h+=sec('إزاي تعرف إن التمرين نجح',Array.isArray(d.success)?ul(d.success):'<p style="margin:0">'+esc(d.success)+'</p>');
   if(d.img)h+='<h2>رسم توضيحي</h2><img class="mimg" style="width:100%;border-radius:14px" loading="lazy" src="media/'+esc(d.img)+'" alt="">';
-  if(d.yt)h+='<h2>شرح بالفيديو</h2><a class="btn ghost block" role="button" href="javascript:void 0" onclick="ytPlay(ytIdOf(\''+esc(d.yt)+'\'));return false">شغّل الفيديو هنا ▶</a>';
+  if(d.yt)h+='<h2>شرح بالفيديو</h2><a class="btn ghost block" href="'+esc(d.yt)+'" target="_blank" rel="noopener">افتح الفيديو في مي تيوب</a>';
   var _dless=(d.lesson_ids||[]).filter(function(id){return LBYID[id]}).slice(0,3);
   var _dYoung=DATA.units.some(function(u){return (u.drillIds||[]).indexOf(d.id)>=0 && /(٩ إلى ١٢|١١ إلى ١٦)/.test(u.age||'')});
   if(_dless.length)h+='<h2>دروس بتشرحه</h2><div class="card">'+_dless.map(function(id){var L=LBYID[id];var b=(_dYoung&&L.s==='centers')?'<span style="color:var(--dim2);font-size:11.5px;border:1px solid var(--line2);border-radius:6px;padding:1px 6px;margin-inline-start:6px;white-space:nowrap">خلفية لمرحلة أصغر</span>':'';return '<a class="row" href="#/lesson/'+esc(id)+'"><span class="n"><span class="t">'+esc(L.t)+'</span><span class="s">'+esc(SEC[L.s]?SEC[L.s].name:'')+b+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('')+'</div>';
