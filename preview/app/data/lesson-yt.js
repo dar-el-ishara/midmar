@@ -241,7 +241,7 @@ window.MDM_LESSON_YT = {
   "id": "dN13MaNSMts",
   "t": "Lionel Messi's free kick technique: Detailed biomechanics & sports science breakdown",
   "ch": "3CB Performance",
-  "by": "",
+  "by": "3CB Performance",
   "en": 1,
   "w": [
    "تحليل بايوميكانيكي مفصّل لتكنيك الركلة الحرة: الرَن أب، شكل الجسم، مرجحة الرجل، ومتابعة الحركة — القوة وإنتاجها في الحركة الكروية. ٩:٠٥ دقائق."
@@ -852,7 +852,7 @@ window.MDM_LESSON_YT = {
   "id": "7_LZFmfeCuk",
   "t": "Sliding Filament Theory | Muscle Contraction",
   "ch": "Dr Matt & Dr Mike",
-  "by": "",
+  "by": "Dr Matt & Dr Mike",
   "en": 1,
   "w": [
    "بيبدأ بتعريف المصطلحات (ساركو ومايو) وبعدها بيرتّب البناء من العضلة للفاسيكل لليفة الميوفيبريل للخيط",
@@ -865,7 +865,7 @@ window.MDM_LESSON_YT = {
   "id": "NfOZx0Nychc",
   "t": "Biomechanics of Movement | Lecture 1.1: Why Do We Study Movement?",
   "ch": "Biomechanics of Movement",
-  "by": "",
+  "by": "Biomechanics of Movement",
   "en": 1,
   "w": [
    "محاضرة ١.١ من كورس ستانفورد للبايوميكانيكا (أ.د. سكوت ديلب): ليه بندرس حركة الجسم — مقدمة مباشرة لمفهوم الحركة البشرية والميكانيكا الحيوية.",
@@ -877,7 +877,7 @@ window.MDM_LESSON_YT = {
   "id": "0dD_Yi5tpbQ",
   "t": "Functional Anatomy - Lesson 1: Anatomical Position & Anatomical Directions",
   "ch": "Brookbush Institute",
-  "by": "",
+  "by": "Brookbush Institute",
   "en": 1,
   "w": [
    "أول درس في سلسلة Functional Anatomy من معهد Brookbush: بيأسس الفرق بين التشريح الوصفي والتشريح الوظيفي ويبدأ من الوضع التشريحي والاتجاهات.",
@@ -889,7 +889,7 @@ window.MDM_LESSON_YT = {
   "id": "aRaLjN2cTYo",
   "t": "Easiest Way to Remember Movement Terms",
   "ch": "Corporis",
-  "by": "",
+  "by": "Corporis",
   "en": 1,
   "w": [
    "شرح مصطلحات الحركة حول المفاصل (ثني/بسط/تبعيد/تقريب/دوران…) بأمثلة جسمية — مطابق لدرس أنواع الحركة حول المفاصل.",
@@ -901,7 +901,7 @@ window.MDM_LESSON_YT = {
   "id": "hR7jg2ll9PY",
   "t": "MBLEx Review: Interactions of Skeletal Muscles; Agonist, Antagonist, Synergist, & Fixator",
   "ch": "Well-Known Reyes",
-  "by": "",
+  "by": "Well-Known Reyes",
   "en": 1,
   "w": [
    "شرح تفاعل العضلات مع المفاصل والحركة: المحرك الرئيسي، المضاد، المساعد، والمثبّت — مطابق لدرس العلاقة بين العضلات والمفاصل والحركة."
@@ -912,7 +912,7 @@ window.MDM_LESSON_YT = {
   "id": "zW6JXKTQ_M0",
   "t": "Biomechanics and Levers in the Body",
   "ch": "Visible Body",
-  "by": "",
+  "by": "Visible Body",
   "en": 1,
   "w": [
    "شرح أنظمة الروافع في الجسم (المفصل = نقطة الارتكاز) والقوة والعزم — مطابق لدرس القوة والعزم والرافعة.",
@@ -1014,7 +1014,7 @@ window.MDM_LESSON_YT = {
   "id": "ctdjknHmO08",
   "t": "Planes of Motion and Axes of Rotation (Made Easy)",
   "ch": "Memorize Medical",
-  "by": "",
+  "by": "Memorize Medical",
   "en": 1,
   "w": [
    "شرح المستويات الثلاثة للحركة والمحاور المقابلة ليها بحيلة حفظ — مطابق لدرس المستويات والمحاور التشريحية."
@@ -1024,7 +1024,7 @@ window.MDM_LESSON_YT = {
   "id": "5s1gEi5wfLg",
   "t": "Mastering Balance: The Science of Center of Gravity and Base of Support",
   "ch": "Muscle & Motion",
-  "by": "",
+  "by": "Muscle & Motion",
   "en": 1,
   "w": [
    "شرح مركز الثقل وقاعدة الارتكاز وخط الجاذبية وعلاقتهم بالاتزان — مطابق لدرس مركز الثقل وقاعدة الارتكاز والاتزان."
@@ -1035,7 +1035,7 @@ window.MDM_LESSON_YT = {
   "id": "4dCrkp8qgLU",
   "t": "Position/Velocity/Acceleration Part 1: Definitions",
   "ch": "Professor Dave Explains",
-  "by": "",
+  "by": "Professor Dave Explains",
   "en": 1,
   "w": [
    "تعريفات الموضع والإزاحة والسرعة والتسارع بمنطق فيزيائي واضح — أساس درس المسافة والإزاحة والسرعة والتسارع.",
@@ -1047,7 +1047,7 @@ window.MDM_LESSON_YT = {
   "id": "JGO_zDWmkvk",
   "t": "Newton's 3 Laws, with a bicycle - Joshua Manley",
   "ch": "TED-Ed",
-  "by": "",
+  "by": "TED-Ed",
   "en": 1,
   "w": [
    "قوانين نيوتن الثلاثة بشرح TED-Ed مع تطبيق على الدراجة."
@@ -1058,7 +1058,7 @@ window.MDM_LESSON_YT = {
   "id": "-IAoht28e7I",
   "t": "Size Principle of Motor Unit Recruitment Explained",
   "ch": "The Movement System",
-  "by": "",
+  "by": "The Movement System",
   "en": 1,
   "w": [
    "مبدأ الحجم في تجنيد الوحدات الحركية وترتيب تنشيط الألياف Type 1 → 2a → 2x — مطابق لدرس الوحدات الحركية وتجنيدها."
@@ -1188,7 +1188,7 @@ window.MDM_LESSON_YT = {
   "id": "w4QFJb9a8vo",
   "t": "Work, Energy, and Power: Crash Course Physics #9",
   "ch": "CrashCourse",
-  "by": "",
+  "by": "CrashCourse",
   "en": 1,
   "w": [
    "الشغل والطاقة والقدرة بشرح Crash Course.",
@@ -1200,7 +1200,7 @@ window.MDM_LESSON_YT = {
     "id": "E13h1E_Pc00",
     "t": "Impulse and Momentum",
     "ch": "Professor Dave Explains",
-    "by": "",
+    "by": "Professor Dave Explains",
     "en": 1,
     "w": [
      "الدفع والزخم: تعريف الزخم وقانون الدفع والتطبيق — يغطي الشق الناقص من الدرس."
@@ -1213,7 +1213,7 @@ window.MDM_LESSON_YT = {
   "id": "aY8z2qO44WA",
   "t": "Kinematics Part 3: Projectile Motion",
   "ch": "Professor Dave Explains",
-  "by": "",
+  "by": "Professor Dave Explains",
   "en": 1,
   "w": [
    "حركة المقذوفات: المسار والزاوية والمدى — مطابق لدرس مسار الكرة والقفز."
@@ -1224,7 +1224,7 @@ window.MDM_LESSON_YT = {
   "id": "Iz6t9ZnviiQ",
   "t": "Biomechanics of Movement | Lecture 3.4: The Running Gait Cycle and Running Energetics",
   "ch": "Biomechanics of Movement",
-  "by": "",
+  "by": "Biomechanics of Movement",
   "en": 1,
   "w": [
    "محاضرة ٣.٤ من كورس ستانفورد: دورة الخطوة في الجري واقتصاديات الطاقة — مطابق لدرس تحليل الجري ودورة الخطوة.",
@@ -1236,7 +1236,7 @@ window.MDM_LESSON_YT = {
   "id": "qWFzcQMLyrI",
   "t": "Acceleration vs Maximum Velocity Sprinting | Differences in Mechanics",
   "ch": "Flow High Performance",
-  "by": "",
+  "by": "Flow High Performance",
   "en": 1,
   "w": [
    "الفرق الميكانيكي بين التسارع والسرعة القصوى في الجري السريع — مطابق لدرس التسارع والانطلاق والسرعة القصوى."
@@ -1247,7 +1247,7 @@ window.MDM_LESSON_YT = {
   "id": "lCxMeAhj8A0",
   "t": "ACL Injury Prevention: Jumping and Landing Technique",
   "ch": "Hospital for Special Surgery",
-  "by": "",
+  "by": "Hospital for Special Surgery",
   "en": 1,
   "w": [
    "تكنيك القفز والهبوط وامتصاص القوة من مستشفى الجراحة الخاصة (HSS) — مطابق لدرس القفز والهبوط وامتصاص القوة.",
@@ -1259,7 +1259,7 @@ window.MDM_LESSON_YT = {
   "id": "xLRcqNo2iv4",
   "t": "How to Assess Change of Direction Mechanics | The Big 3 Online Course",
   "ch": "Physiotutors",
-  "by": "",
+  "by": "Physiotutors",
   "en": 1,
   "w": [
    "تقييم ميكانيكا تغيير الاتجاه — مطابق لدرس تغيير الاتجاه والرشاقة."
@@ -1270,7 +1270,7 @@ window.MDM_LESSON_YT = {
   "id": "3EbUa5ZDybg",
   "t": "Frictional Forces: Static and Kinetic",
   "ch": "Professor Dave Explains",
-  "by": "",
+  "by": "Professor Dave Explains",
   "en": 1,
   "w": [
    "الاحتكاك الساكن والحركي ومعامل الاحتكاك — شق الاحتكاك من الدرس."
@@ -1280,7 +1280,7 @@ window.MDM_LESSON_YT = {
     "id": "XagSFU7gMLY",
     "t": "Getting aero - how riding position affects cyclists",
     "ch": "fyfluiddynamics",
-    "by": "",
+    "by": "fyfluiddynamics",
     "en": 1,
     "w": [
      "مقاومة الهواء (drag) بتطبيق رياضي: أثر وضع الجسم على مقاومة الهواء، بفيزياء سوائل محسوبة (CFD)."
@@ -1292,7 +1292,7 @@ window.MDM_LESSON_YT = {
   "id": "cWLLiAxjioM",
   "t": "Soccer Kicking Biomechanics | Dr Neal Smith | Stuart McErlain-Naylor",
   "ch": "Stuart McErlain-Naylor",
-  "by": "",
+  "by": "Stuart McErlain-Naylor",
   "en": 1,
   "w": [
    "محاضرة أكاديمية في ميكانيكا الركل: مراحل تكنيك الركل، ميكانيكا رجل الركل، الحوض والجذع، ورجل الارتكاز، مع بيانات لاعبين نخبة (رونالدو).",
@@ -1304,7 +1304,7 @@ window.MDM_LESSON_YT = {
   "id": "iilyVw5uVXg",
   "t": "Stretch Shortening Cycle Explained | Physiology and Training the SSC",
   "ch": "The Movement System",
-  "by": "",
+  "by": "The Movement System",
   "en": 1,
   "w": [
    "دورة الاستطالة والانقباض: المراحل الثلاثة والصلابة وكيفية تدريبها — مطابق لدرس دورة الاستطالة والانقباض والصلابة."
@@ -1315,7 +1315,7 @@ window.MDM_LESSON_YT = {
   "id": "A9pi7_JRgwQ",
   "t": "What Single Leg Stance Assessment can tell you",
   "ch": "Physiotutors",
-  "by": "",
+  "by": "Physiotutors",
   "en": 1,
   "w": [
    "تقييم الوقوف على قدم واحدة: الثبات والتحكم الحركي ووش المفاصل — مطابق لدرس الاتزان والتحكم الحركي على قدم واحدة.",
@@ -1484,7 +1484,7 @@ window.MDM_LESSON_YT = {
   "id": "rFSnPDxwrMA",
   "t": "Principles in Exercise Physiology",
   "ch": "University of Colorado Boulder",
-  "by": "",
+  "by": "University of Colorado Boulder",
   "en": 1,
   "w": [
    "مبادئ فسيولوجيا التمرين من جامعة كولورادو: التمرين والتغذية وأسباب الإجهاد العضلي والتعب — مقدمة للمجال.",
@@ -1496,7 +1496,7 @@ window.MDM_LESSON_YT = {
   "id": "Kl2vsHGeabo",
   "t": "ATP PC System Explained",
   "ch": "The Movement System",
-  "by": "",
+  "by": "The Movement System",
   "en": 1,
   "w": [
    "نظام ATP-PCr (الفسفاجين): أسرع نظام طاقة وأدينوسين ثلاثي الفوسفات وفسفوكرياتين — مطابق للدرس."
@@ -1506,7 +1506,7 @@ window.MDM_LESSON_YT = {
   "id": "f62zuNfU28I",
   "t": "Glycolysis Explained (Aerobic vs. Anaerobic, Pyruvate, Gluconeogenesis)",
   "ch": "The Movement System",
-  "by": "",
+  "by": "The Movement System",
   "en": 1,
   "w": [
    "التحلل السكري: الفرق بين الهوائي واللاهوائي والبيروفات — يغطي الشق الأساسي من الدرس.",
@@ -1518,7 +1518,7 @@ window.MDM_LESSON_YT = {
   "id": "frR5BkioQdI",
   "t": "Difference Between Exercise and Physical Activity",
   "ch": "Thomas Bio",
-  "by": "",
+  "by": "Thomas Bio",
   "en": 1,
   "w": [
    "الفرق بين النشاط البدني والتمرين بتعريفات واضحة — الشق التعريفي من الدرس."
@@ -1529,7 +1529,7 @@ window.MDM_LESSON_YT = {
     "id": "rc3ZDoheMQs",
     "t": "The 5 Components of Health Related Physical Fitness",
     "ch": "The PE Specialist",
-    "by": "",
+    "by": "The PE Specialist",
     "en": 1,
     "w": [
      "مكوّنات اللياقة الصحية الخمسة (تحمّل قلبي تنفسي، قوة، تحمّل عضلي، مرونة، تركيب الجسم) — شق اللياقة من الدرس.",
@@ -1541,7 +1541,7 @@ window.MDM_LESSON_YT = {
     "id": "Qr4QxbqkDPo",
     "t": "Exercise Non-Responders & Inter-Individual Differences",
     "ch": "Ben Carpenter",
-    "by": "",
+    "by": "Ben Carpenter",
     "en": 1,
     "w": [
      "ليه نفس التمرين بيدي نتايج مختلفة من شخص للتاني: المستجيبين وغير المستجيبين والفروق الفردية — الشق الأخير من الدرس."
@@ -1553,7 +1553,7 @@ window.MDM_LESSON_YT = {
   "id": "DM0i6V-meMk",
   "t": "Acute vs Chronic Adaptations to Exercise",
   "ch": "PE Buddy",
-  "by": "",
+  "by": "PE Buddy",
   "en": 1,
   "w": [
    "الاستجابة الحادة مقابل التكيف المزمن للتمرين — قلب الدرس."
@@ -1564,7 +1564,7 @@ window.MDM_LESSON_YT = {
     "id": "hDSLY8qrHjI",
     "t": "Homeostasis: How Your Body Stays in Balance with its Environment",
     "ch": "Nucleus Medical Media",
-    "by": "",
+    "by": "Nucleus Medical Media",
     "en": 1,
     "w": [
      "الاتزان الداخلي: كيف يحافظ الجسم على توازنه — الشق الناقص من الدرس.",
@@ -1576,7 +1576,7 @@ window.MDM_LESSON_YT = {
     "id": "h7dcMpm5hY0",
     "t": "The Training Process: Quantifying Training Load | Essentials of Sport Science",
     "ch": "Dr. Jacob Goodin",
-    "by": "",
+    "by": "Dr. Jacob Goodin",
     "en": 1,
     "w": [
      "قياس حمل التدريب: الحجم والشدة والتكرار ومتغيرات الحمل — الشق الأخير من الدرس."
@@ -1590,7 +1590,7 @@ window.MDM_LESSON_YT = {
   "id": "xUr6tS7QSdM",
   "t": "Oxygen Deficit and Excess Post Exercise Oxygen Consumption (EPOC)",
   "ch": "Vivo Phys - Evan Matthews",
-  "by": "",
+  "by": "Vivo Phys - Evan Matthews",
   "en": 1,
   "w": [
    "عجز الأكسجين والاستهلاك الزائد للأكسجين بعد التمرين (EPOC) — الشق اللي الدرس بيركّز عليه.",
@@ -1602,7 +1602,7 @@ window.MDM_LESSON_YT = {
     "id": "8plSKZYtHnI",
     "t": "Aerobic System | Energy Systems 04 | Anatomy & Physiology",
     "ch": "Mike Tyler",
-    "by": "",
+    "by": "Mike Tyler",
     "en": 1,
     "w": [
      "النظام الهوائي: من إنتاج الطاقة بالأكسجين لاستخدامه في التمرين — الشق الناقص من الدرس.",
@@ -1761,7 +1761,7 @@ window.MDM_LESSON_YT = {
   "id": "hJ6CEbVj4fo",
   "t": "Exercise Intensity and Fuel Selection - Carbohydrates vs Fat",
   "ch": "Vivo Phys - Evan Matthews",
-  "by": "",
+  "by": "Vivo Phys - Evan Matthews",
   "en": 1,
   "w": [
    "اختيار الوقود حسب شدة التمرين: كربوهيدرات مقابل دهون — مطابق لدرس استخدام الوقود."
@@ -1772,7 +1772,7 @@ window.MDM_LESSON_YT = {
   "id": "NfEJUPnqxk0",
   "t": "The Mechanism of Muscle Contraction: Sarcomeres, Action Potential",
   "ch": "Professor Dave Explains",
-  "by": "",
+  "by": "Professor Dave Explains",
   "en": 1,
   "w": [
    "بنية العضلة الهيكلية والساركومير ونظرية الانزلاق الخيطي وآلية الانقباض — مطابق للدرس.",
@@ -1784,7 +1784,7 @@ window.MDM_LESSON_YT = {
   "id": "l5yMz2lFgx0",
   "t": "Type 1 and type 2 muscle fibers | Muscular-skeletal system",
   "ch": "khanacademymedicine",
-  "by": "",
+  "by": "khanacademymedicine",
   "en": 1,
   "w": [
    "أنواع الألياف العضلية (بطيئة/سريعة) وخصائصها — مطابق لدرس أنواع الألياف."
@@ -1795,7 +1795,7 @@ window.MDM_LESSON_YT = {
   "id": "5TAN-o_7Miw",
   "t": "The Neural Adaptations to Resistance Training",
   "ch": "Physiology Made Easy",
-  "by": "",
+  "by": "Physiology Made Easy",
   "en": 1,
   "w": [
    "تكيّف العضلة والجهاز العصبي لأنواع التدريب — الشق التطبيقي من الدرس.",
@@ -1807,7 +1807,7 @@ window.MDM_LESSON_YT = {
     "id": "eJLkrdozT6Q",
     "t": "Rate Coding Explained (Neuromuscular Adaptation to Resistance Training)",
     "ch": "The Movement System",
-    "by": "",
+    "by": "The Movement System",
     "en": 1,
     "w": [
      "تشفير المعدل: كيف يزيد الجهاز العصبي القوة بتكرار الإشارة — الشق العصبي من تجنيد القوة."
@@ -1820,7 +1820,7 @@ window.MDM_LESSON_YT = {
   "id": "KmNHqqrFqG8",
   "t": "The Cardiac Cycle is SO EASY! Stop Making it Hard!",
   "ch": "Interactive Biology",
-  "by": "",
+  "by": "Interactive Biology",
   "en": 1,
   "w": [
    "دورة القلب: الانقباض والانبساط ومراحل الضغط — مطابق لدرس القلب ودورة القلب.",
@@ -1832,7 +1832,7 @@ window.MDM_LESSON_YT = {
     "id": "WuGMqezV3eo",
     "t": "Cardiac Output | Preload and Afterload EXPLAINED!",
     "ch": "Dr Matt & Dr Mike",
-    "by": "",
+    "by": "Dr Matt & Dr Mike",
     "en": 1,
     "w": [
      "النتاج القلبي: الحجم الضرباتي وتكرار النبض وقانون النتاج القلبي — الشق التاني من الدرس.",
