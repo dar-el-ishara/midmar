@@ -61,6 +61,8 @@
     var v=p.v;
     var h='<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">يوتيوب — محتاج إنترنت</span></div>';
     h+=block(v);
+    /* كارت تاني لنفس الدرس: لما الدرس محتاج أكتر من فيديو (زي تغطية جزئية + تكملة) */
+    if(v.alts&&v.alts.length){for(var j=0;j<v.alts.length;j++)h+='<div style="margin-top:10px">'+block(v.alts[j])+'</div>';}
     if(v.extra&&v.extra.length){
       for(var i=0;i<v.extra.length;i++){
         var e=v.extra[i];
