@@ -2257,7 +2257,7 @@ function lessonVisHTML(lid){
     +'<div style="background:#0E1218;border:1px solid var(--line);border-radius:14px;padding:6px;margin-top:9px;overflow:hidden">'+v.svg+'</div>'
     +'<div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">'
     +'<a class="badge" href="#/visual/'+v.id+'">الرسم بالتفصيل ←</a>'
-    +(v.yt?'<a class="badge org" href="intent://www.youtube.com/watch?v='+v.yt[0]+'#Intent;scheme=https;package=io.yash.meetube;end">فيديو الشرح ↗</a>':'')
+    +(v.yt&&(!v.lessons||v.lessons[0]===lid)?'<a class="badge org" href="intent://www.youtube.com/watch?v='+v.yt[0]+'#Intent;scheme=https;package=io.yash.meetube;end">فيديو الشرح ↗</a>':'')
     +'</div></details>').join('');
 }
 
