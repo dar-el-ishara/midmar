@@ -61,7 +61,7 @@ window.mvPlay=function(f){
       +'<button data-mvrate="1" onclick="mvRate(this,1.25)" style="color:#fff;font-size:11.5px;background:rgba(255,255,255,.12);border-radius:9px;padding:5px 10px">١٫٢٥×</button>'
       +'<button onclick="mvFs()" style="color:#fff;font-size:11.5px;background:rgba(255,255,255,.12);border-radius:9px;padding:5px 10px">ملء الشاشة</button>'
     +'</div>'
-    +'<div style="color:#9BA8B6;font-size:11px;line-height:1.7;text-align:center">'+esc2(v.ser)+' · '+dur(v.d)+' · ١٩٢٠×١٠٨٠ بجودة أصلية. أول تشغيل محتاج إنترنت، وبعد كده بيتحفظ على الجهاز ويشتغل أوفلاين.</div>';
+    +'<div style="color:#9BA8B6;font-size:11px;line-height:1.7;text-align:center">'+esc2(v.ser)+' · '+dur(v.d)+' · ١٩٢٠×١٠٨٠ بجودة أصلية. أول تشغيل محتاج إنترنت، وبعد كده بيتحفظ ويشتغل من غير نت على المتصفح.</div>';
   document.body.appendChild(w);
   var vid=w.querySelector('#mvpvid'),st=w.querySelector('#mvpst');
   var lastSave=0,resumed=false;
@@ -97,8 +97,8 @@ function block(lid){
   if(!list.length)return '';
   var h='<div class="mblock" id="mv31"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو الشرح</h2><div class="vlist">';
   h+=list.map(card).join('');
-  h+='</div><p class="mut" style="font-size:11.5px;margin:9px 0 0;line-height:1.7">جودة أصلية ١٩٢٠×١٠٨٠ بصوت وشرح مكتوب جوّه الفيديو. أول تشغيل محتاج إنترنت، وبعد كده بيتحفظ على الجهاز ويشتغل أوفلاين.</p>';
-  h+='<a class="btn ghost sm" style="margin-top:9px" href="#/media" onclick="mvAll(event)">كل فيديوهات الشرح ('+N+')</a></div>';
+  h+='</div><p class="mut" style="font-size:11.5px;margin:9px 0 0;line-height:1.7">جودة أصلية ١٩٢٠×١٠٨٠ بصوت وشرح مكتوب جوّه الفيديو. أول تشغيل محتاج إنترنت، وبعد كده بيتحفظ ويشتغل من غير نت على المتصفح.</p>';
+  h+='</div>';
   return h;
 }
 window.mvAll=function(e){

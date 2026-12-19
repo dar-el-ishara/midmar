@@ -3388,9 +3388,9 @@ function render(){
   else if(page==='sources')html=vSources();
   else if(page==='load')html=(window.LAX&&LAX.page)?LAX.page(parts[1],parts[2]):vHome();
   else if(page==='refs'){location.replace('#/home');return;}
-  else if(page==='visual')html=parts[1]?(parts[1]==='sec'?vVisualSec(parts[2]):vVisual(parts[1])):vVisualIndex();
+  else if(page==='visual'){location.replace('#/home');return;}
   else if(page==='videos'){location.replace('#/home');return;}
-  else if(page==='media')html=vMedia();
+  else if(page==='media'){location.replace('#/home');return;}
   else if(page==='mind')html=parts[1]?vMind(parts[1]):vMindIndex();
   else if(page==='season')html=parts[1]?(parts[2]==='report'?vSeasonReport(parts[1]):vSeasonPlayer(parts[1])):vSeason();
   else if(page==='account')html=vAccount();
@@ -3717,10 +3717,8 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
     return '<a class="stage-card" href="#/stage/'+s.n+'"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+dn+' / '+ls.length+' درسًا</span><div class="pbar" style="margin-top:6px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
   }).join('');
 
-  h+='<a class="card glass" href="#/visual" style="display:block;margin-top:16px;border-color:rgba(255,122,24,.35)"><div style="display:flex;align-items:center;gap:10px"><svg class="ico" style="color:var(--org)"><use href="#i-chart"/></svg><b style="font-size:14.5px">الرسوم التوضيحية</b><span class="mut" style="margin-right:auto;font-size:12px">'+VIS.length+' رسمًا</span><svg class="ico sm chev"><use href="#i-chev"/></svg></div><span class="mut" style="display:block;margin-top:6px;font-size:12.5px">مستويات الجسم، الروافع، أنظمة الطاقة، التخطيط الموسمي، الضغط، التأهيل… مرسومة داخل التطبيق</span></a>';
   
   h+='<a class="card glass" href="#/mind" style="display:block;margin-top:16px;border-color:rgba(88,166,255,.35)"><div style="display:flex;align-items:center;gap:10px"><svg class="ico" style="color:var(--blu)"><use href="#i-chart"/></svg><b style="font-size:14.5px">الخرائط الذهنية</b><span class="mut" style="margin-right:auto;font-size:12px">'+DATA.sections.length+' خريطة</span><svg class="ico sm chev"><use href="#i-chev"/></svg></div><span class="mut" style="display:block;margin-top:6px;font-size:12.5px">شكل كل علم: القسم ← فروعه ← دروسه، في خريطة واحدة توضّح التسلسل</span></a>';
-  h+='<a class="card glass" href="#/media" style="display:block;margin-top:10px;border-color:rgba(46,212,122,.35)"><div style="display:flex;align-items:center;gap:10px"><svg class="ico" style="color:var(--grn)"><use href="#i-img"/></svg><b style="font-size:14.5px">مكتبة الوسائط</b><span class="mut" style="margin-right:auto;font-size:12px">'+(function(){var c=mediaCounts();return '<span id="hcnt">'+arNum(c.imgs)+' صورة · '+arNum(c.vids)+' فيديو</span>'})()+'</span><svg class="ico sm chev"><use href="#i-chev"/></svg></div><span class="mut" style="display:block;margin-top:6px;font-size:12.5px">صور الدروس وفيديوهاتها، كل واحدة مربوطة بدرسها</span></a>';
   h+='<div class="split" style="margin-top:16px">'
    +'<a class="tile" href="#/lib"><svg class="ico"><use href="#i-ball"/></svg><b>مكتبة التمارين</b><span>'+DATA.drills.length+' تمرينًا عمليًا</span></a>'
       +'<a class="tile" href="#/glossary"><svg class="ico"><use href="#i-globe"/></svg><b>المعجم</b><span>مصطلحات علمية</span></a>'
@@ -3848,14 +3846,8 @@ function vSection(sid){loadChunk(sid);
   h+='<p class="mut">'+esc(sec.desc||'')+'</p>';
   h+='<div class="card tight"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge">'+ids.length+' درسًا</span><span class="badge grn">'+(dn?dn+' مكتمل':'لسه')+'</span><span class="badge org">'+pctOf(dn,ids.length)+'٪</span></div><div class="pbar" style="margin-top:9px"><i style="width:'+pctOf(dn,ids.length)+'%"></i></div></div>';
   if(sid==='measure')h+='<div class="split" style="margin-top:10px"><a class="tile" href="#/norms"><svg class="ico"><use href="#i-chart"/></svg><b>جداول القياس</b><span>'+DATA.norms.tables.length+' اختبارًا</span></a><a class="tile" href="#/forms"><svg class="ico"><use href="#i-chart"/></svg><b>استمارات التقييم</b><span>'+DATA.forms.forms.length+' استمارات</span></a></div>';
-  var __vs=(typeof VM_S!=='undefined'?vmAlive(VM_S[sid]):[]);
-  if(__vs.length)h+='<h2>فيديوهات القسم</h2><div class="vlist">'+__vs.map(vmCard).join('')+'</div>';
-  if(visOfSec(sid).length)h+='<a class="tile" href="#/visual/sec/'+sid+'" style="margin-top:10px;display:flex"><svg class="ico"><use href="#i-chart"/></svg><b>رسوم توضيحية للقسم</b><span>'+visOfSec(sid).length+' رسمًا</span></a>';
   h+='<a class="tile" href="#/mind/'+sid+'" style="margin-top:10px;display:flex"><svg class="ico"><use href="#i-chart"/></svg><b>خريطة القسم الذهنية</b><span>'+DATA.lessons.filter(function(x){return x.s===sid}).length+' درس</span></a>';
-  h+=sectionMediaHTML(sid);
   h+=levelsBlockHTML(sid);
-  h+=appSecVidApprovedHTML(sid);
-  h+=appSecVidHTML(sid);
   h+='<input type="search" placeholder="ابحث داخل هذا الفرع…" oninput="filterRows(this)" style="margin:10px 0">';
   // group by ORD group
   let lastG=null,idx=0;
@@ -4781,7 +4773,7 @@ function snipHTML(e,nq){
   var a=Math.max(0,i-38), b=Math.min(e.n.length,i+nq.length+64);
   return '<span class="mut" style="display:block;font-size:11.5px;margin-top:2px">'+(a>0?'… ':'')+hl(e.n.slice(a,b),nq)+(b<e.n.length?' …':'')+'</span>';
 }
-function searchGroups(){return [['lesson','الدروس'],['drill','التمارين'],['unit','الوحدات'],['book','المراجع'],['vis','رسوم توضيحية'],['term','المصطلحات'],['img','الصور'],['vid','الفيديوهات']]}
+function searchGroups(){return [['lesson','الدروس'],['drill','التمارين'],['unit','الوحدات'],['book','المراجع'],['term','المصطلحات'],['img','الصور'],['vid','الفيديوهات']]}
 function searchBuckets(q){
   const nq=norm(q);
   const g={lesson:[],drill:[],unit:[],book:[],vis:[],term:[],img:[],vid:[]};
@@ -4811,7 +4803,7 @@ function searchResults(q){
       const sub=e.sub?esc(e.sub)+(_sec?' · '+esc(_sec):''):esc(_sec);
       const sn=snipHTML(e,nq);
       if(k==='img')return '<a class="row" href="#/media" onclick="mLight(\''+esc(e.id).replace(/'/g,'')+'\');return false"><span class="n"><span class="t">'+hl(e.title,q)+'</span><span class="s">'+sub+'</span>'+sn+'</span><svg class="ico chev"><use href="#i-img"/></svg></a>';
-      if(k==='vid')return '<a class="row" href="#/media" onclick="vmPlay(\''+esc(e.id).replace(/'/g,'')+'\');return false"><span class="n"><span class="t">'+hl(e.title,q)+'</span><span class="s">'+sub+'</span>'+sn+'</span><svg class="ico chev"><use href="#i-play"/></svg></a>';
+      if(k==='vid')return '<a class="row" href="javascript:void 0" onclick="vmPlay(\''+esc(e.id).replace(/'/g,'')+'\');return false"><span class="n"><span class="t">'+hl(e.title,q)+'</span><span class="s">'+sub+'</span>'+sn+'</span><svg class="ico chev"><use href="#i-play"/></svg></a>';
       return '<a class="row" href="'+hrefFor(e)+'"><span class="n"><span class="t">'+hl(e.title,q)+'</span>'+(sub?'<span class="s">'+sub+'</span>':'')+sn+'</span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
     }).join('');
     if(arr.length>shown.length)h+='<p class="hint">تظهر أول '+shown.length+' — ضيّق البحث.</p>';
