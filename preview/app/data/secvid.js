@@ -2,6 +2,7 @@
 (function(){
   function pick(tp,gl,secId,lid){
     if(lid&&window.MDM_LESSON_YT&&window.MDM_LESSON_YT[lid])return {key:'lesson:'+lid,v:window.MDM_LESSON_YT[lid]};
+    if(lid&&window.MDM_LESSON_GAP&&window.MDM_LESSON_GAP[lid])return {key:'gap:'+lid,gap:window.MDM_LESSON_GAP[lid]};
     // Keep the general injury video at the branch and general group only.
     if(secId==='injury'&&['الطرف السفلي','الطرف العلوي والجذع','الفحص والتقييم'].indexOf(gl)!==-1)return null;
     var A=window.MDM_SUBJ2TOPIC||{}, T=window.MDM_TOPICVID||{};
@@ -57,6 +58,7 @@
   }
   window.secVideoHTML=function(tp,gl,secId,mode,lid){
     var p=pick(tp,gl,secId,lid); if(!p)return '';
+    if(p.gap){return '<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو الدرس</h2><span class="muted">مفيش فيديو معتمد</span></div><div class="card secvid-gap" style="padding:14px"><b>مفيش فيديو معتمد للدرس ده</b><p class="hint" style="margin:6px 0 0;line-height:1.8">'+esc(p.gap)+'</p></div>';}
     if(!p.v)return mode==='lesson'?'':notice();
     var v=p.v;
     var h='<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">يوتيوب — محتاج إنترنت</span></div>';

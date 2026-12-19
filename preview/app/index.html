@@ -1656,7 +1656,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
 <script src="data/injury-media.js"></script>
 <script src="data/secvid-data.js?v=2"></script>
 <script src="data/secvid-alias.js"></script>
-<script src="data/secvid.js?v=54"></script>
+<script src="data/secvid.js?v=55"></script>
 <script src="data/secvid-approved.js"></script>
 <script src="data/rehab-figs.js"></script>
 <script>
@@ -3649,7 +3649,7 @@ function vSession(){
     const _lv=(typeof VM_L!=='undefined'?vmAlive(VM_L[l.id]):[]);
     const _vv=_lv;
     if(_vv.length)h+='<div class="mblock"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو الدرس</h2><div class="vlist">'+_vv.map(vmCard).join('')+'</div></div>';
-    if(((window.MDM_LESSON_YT||{})[l.id])&&typeof appLessonVidHTML==='function')h+=appLessonVidHTML(l);
+    if((((window.MDM_LESSON_YT||{})[l.id])||((window.MDM_LESSON_GAP||{})[l.id]))&&typeof appLessonVidHTML==='function')h+=appLessonVidHTML(l);
     h+='<button class="btn block" onclick="sesStep('+(step+1)+')">'+(step===3?'خلصت القراية → الأسئلة':'خلصت، الدرس اللي بعده')+'</button>';
     return h;
   }
@@ -3846,6 +3846,8 @@ function appLessonVidHTML(l){
     /* فيديو مخصّص متحقَّق للدرس: يظهر دايماً، جنب فيديو التطبيق لو موجود */
     var LY=window.MDM_LESSON_YT||{};
     if(LY[l.id])return secVideoHTML(l.tp||'',gl,l.s,'lesson',l.id)||'';
+    var LG=window.MDM_LESSON_GAP||{};
+    if(LG[l.id])return secVideoHTML(l.tp||'',gl,l.s,'lesson',l.id)||'';
     if((typeof VM_L!=='undefined'&&vmAlive(VM_L[l.id]).length)||(SVI[l.id]||[]).length)return '';
     /* فيديو الموضوع عام: يظهر مرة واحدة عند أول درس في الموضوع، مش مكرر على كل دروسه */
     var A=window.MDM_SUBJ2TOPIC||{},T=window.MDM_TOPICVID||{};
@@ -7028,7 +7030,8 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 </script>
 <script src="lesson-videos-31.js?v=9"></script>
 <script src="data/media-placements.js?v=1"></script>
-<script src="data/lesson-yt.js?v=53"></script>
+<script src="data/lesson-yt.js?v=55"></script>
+<script src="data/lesson-gap.js?v=1"></script>
 <script src="load-axis.js?v=1"></script>
 <script>
 /* ===== ماتشات الفيديو والملاحظات — كله محلي على الجهاز (IndexedDB) ===== */
