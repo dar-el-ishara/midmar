@@ -1762,5 +1762,91 @@ window.MDM_LESSON_YT = {
    "مش بتدي جرعات لكل مكمل؛ الكافيين والكرياتين ليهم كروت منفصلة.",
    "ناقص: جدول أدلة لكل مكمل وجرعاته، وقراءة الملصق خطوة بخطوة"
   ]
+ },
+ "05-007": {
+  "id": "hJ6CEbVj4fo",
+  "t": "Exercise Intensity and Fuel Selection - Carbohydrates vs Fat",
+  "ch": "Vivo Phys - Evan Matthews",
+  "by": "",
+  "en": 1,
+  "w": [
+   "اختيار الوقود حسب شدة التمرين: كربوهيدرات مقابل دهون — مطابق لدرس استخدام الوقود."
+  ],
+  "ver": "description"
+ },
+ "05-008": {
+  "id": "NfEJUPnqxk0",
+  "t": "The Mechanism of Muscle Contraction: Sarcomeres, Action Potential",
+  "ch": "Professor Dave Explains",
+  "by": "",
+  "en": 1,
+  "w": [
+   "بنية العضلة الهيكلية والساركومير ونظرية الانزلاق الخيطي وآلية الانقباض — مطابق للدرس.",
+   "مصدر تعليمي كبير. الساركومير وبنية العضلة بيشرحهم في مقدمة الفيديو قبل الآلية."
+  ],
+  "ver": "description"
+ },
+ "05-009": {
+  "id": "l5yMz2lFgx0",
+  "t": "Type 1 and type 2 muscle fibers | Muscular-skeletal system",
+  "ch": "khanacademymedicine",
+  "by": "",
+  "en": 1,
+  "w": [
+   "أنواع الألياف العضلية (بطيئة/سريعة) وخصائصها — مطابق لدرس أنواع الألياف."
+  ],
+  "ver": "description"
+ },
+ "05-010": {
+  "id": "5TAN-o_7Miw",
+  "t": "The Neural Adaptations to Resistance Training",
+  "ch": "Physiology Made Easy",
+  "by": "",
+  "en": 1,
+  "w": [
+   "تكيّف العضلة والجهاز العصبي لأنواع التدريب — الشق التطبيقي من الدرس.",
+   "كارت ١ من ٢ — التكيّف مع التدريب."
+  ],
+  "ver": "description",
+  "alts": [
+   {
+    "id": "eJLkrdozT6Q",
+    "t": "Rate Coding Explained (Neuromuscular Adaptation to Resistance Training)",
+    "ch": "The Movement System",
+    "by": "",
+    "en": 1,
+    "w": [
+     "تشفير المعدل: كيف يزيد الجهاز العصبي القوة بتكرار الإشارة — الشق العصبي من تجنيد القوة.",
+     "كارت ٢ من ٢ — الجانب العصبي. (مبدأ الحجم نفسه مستخدم في 02-012 بفيديو مختلف، فمفيش تكرار.)"
+    ],
+    "ver": "description"
+   }
+  ]
+ },
+ "05-012": {
+  "id": "KmNHqqrFqG8",
+  "t": "The Cardiac Cycle is SO EASY! Stop Making it Hard!",
+  "ch": "Interactive Biology",
+  "by": "",
+  "en": 1,
+  "w": [
+   "دورة القلب: الانقباض والانبساط ومراحل الضغط — مطابق لدرس القلب ودورة القلب.",
+   "كارت ١ من ٢ — دورة القلب."
+  ],
+  "ver": "description",
+  "alts": [
+   {
+    "id": "WuGMqezV3eo",
+    "t": "Cardiac Output | Preload and Afterload EXPLAINED!",
+    "ch": "Dr Matt & Dr Mike",
+    "by": "",
+    "en": 1,
+    "w": [
+     "النتاج القلبي: الحجم الضرباتي وتكرار النبض وقانون النتاج القلبي — الشق التاني من الدرس.",
+     "كارت ٢ من ٢ — النتاج القلبي."
+    ],
+    "ver": "description"
+   }
+  ]
  }
 };
