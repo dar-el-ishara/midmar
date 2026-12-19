@@ -7878,15 +7878,15 @@ window.MDM_LESSON_YT = {
   ]
  },
  "seed-ph2": {
-  "id": "lRef_PUkJaQ",
-  "t": "Cardiovascular Adaptations to Exercise Training | VO2max, Strength vs Endurance Athletes Explained",
-  "ch": "Ken Vitale MD",
-  "by": "Ken Vitale MD — طبيب، محاضرة فسيولوجيا تمرين جامعية",
+  "id": "vFRkSB46bl8",
+  "t": "Cardiac Output, Stroke volume, EDV, ESV, Ejection Fraction",
+  "ch": "Alila Medical Media",
+  "by": "Alila Medical Media — قناة رسوم طبية تعليمية",
   "en": 1,
   "w": [
-   "تكيّفات القلب مع التدريب: نتاج قلبي أعلى بسبب حجم ضربة أكبر، مش نبض أعلى.",
-   "بيشرح الفرق بين تكيّف قوة وتكيّف تحمل، وعلاقة النتاج القلبي بـVO2max.",
-   "١٣:٠٥ — محاضرة؛ جدول تكيّفات التحمل اللي في الدرس مش موجود."
+   "النتاج القلبي = النبض × حجم الضربة، وكل واحد فيهم ليه اللي بيحدده (الحجم الانبساطي والانقباضي).",
+   "الفيديو بيربط الرقم بالكفاءة: نفس النتاج ممكن يتحقق بنبض أقل وضربة أكبر — وده تكيّف التحمل.",
+   "٣:٠٠ — أساس فسيولوجي؛ جدول تكيّفات التحمل اللي في الدرس مش موجود."
   ]
  },
  "seed-ps2": {
