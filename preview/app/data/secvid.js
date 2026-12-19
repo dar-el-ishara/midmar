@@ -27,6 +27,8 @@
       +'<span style="position:absolute;bottom:9px;right:11px;color:#fff;font-size:11.5px;font-weight:700;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:999px">افتحه على مي تيوب ↗</span>'
       +'</a>';
   }
+  /* تصريح مستوى التحقق: بيتعرض بس لما الدفعة تسجّل إن المحتوى مش متأكد بالكامل */
+  var VERNOTE={title_only:'تحقق المستوى: الصفحة والعنوان بس — محتوى الفيديو مكانش متأكد بالفريم',description:'تحقق المستوى: الصفحة والعنوان ووصف الفيديو نفسه'};
   function lines(v){
     var h='';
     for(var i=0;i<v.w.length;i++){
@@ -44,6 +46,7 @@
     h+='<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap"><span class="badge org" style="flex:none">يوتيوب</span><b class="dg" style="font-size:13.5px;line-height:1.55;direction:ltr;text-align:right">'+esc(v.t)+'</b></div>';
     h+='<p class="hint" style="margin:5px 0 0">'+esc(v.ch)+' · الفيديو محتاج إنترنت — افتحه وانت متصل</p>';
     if(v.by)h+='<p class="hint" style="margin:3px 0 0"><b>'+esc(v.by)+'</b></p>';
+    if(v.ver&&VERNOTE[v.ver])h+='<p class="hint" style="margin:5px 0 0;color:#8A4A17">'+esc(VERNOTE[v.ver])+'</p>';
     h+=lines(v);
     h+='<a class="hint" style="display:inline-block;margin-top:11px" role="button" href="javascript:void 0" onclick="ytPlay(\''+v.id+'\');return false">شغّله في مشغّل التطبيق ▶</a>';
     h+='</div></div>';
