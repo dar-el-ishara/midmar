@@ -3843,6 +3843,19 @@ function appLessonVidHTML(l){
     if(typeof secVideoHTML!=='function'||!l)return '';
     if((typeof VM_L!=='undefined'&&vmAlive(VM_L[l.id]).length)||(SVI[l.id]||[]).length)return '';
     var gl=((GNAME[l.s]||[])[GRP[l.id]])||'';
+    /* فيديو الموضوع عام: يظهر مرة واحدة عند أول درس في الموضوع، مش مكرر على كل دروسه */
+    var A=window.MDM_SUBJ2TOPIC||{},T=window.MDM_TOPICVID||{};
+    var k=A[gl]||A[l.tp]||A[l.s];
+    if(k){
+      var first=null;
+      for(var i=0;i<ORD.order.length;i++){
+        var x=LBYID[ORD.order[i]];
+        if(!x||x.s!==l.s)continue;
+        var g2=((GNAME[x.s]||[])[GRP[x.id]])||'';
+        if((A[g2]||A[x.tp]||A[x.s])===k){first=x;break}
+      }
+      if(first&&first.id!==l.id)return '';
+    }
     return secVideoHTML(l.tp||'',gl,l.s,'lesson')||'';
   }catch(e){return ''}
 }
