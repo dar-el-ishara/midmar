@@ -1078,8 +1078,8 @@ window.MDM_LESSON_YT = {
   "by": "",
   "en": 1,
   "w": [
-   "قوانين نيوتن الثلاثة بشرح TED-Ed مع تطبيق على الدراجة — أساس درس قوانين نيوتن للحركة.",
-   "بديل رياضي مباشر لو عايز: RN4HxAVWOFA «Newton's Laws of Motion in Sports | Kinesiology & Biomechanics» (11:59). سيبت TED-Ed للسلطة والمشاهدة الأعلى؛ الملاحظة: الأمثلة رياضية مش كروية بحتة."
+   "قوانين نيوتن الثلاثة بشرح TED-Ed مع تطبيق على الدراجة.",
+   "كارت واحد بس. RN4HxAVWOFA (Professor Of P.E) اتعمله فريم: الكارت بيوضح القوانين الثلاثة (Inertia / Acceleration / Action-Reaction) مع لاعيبة — المحتوى مطابق، لكن القناة ١.٨٨ ألف مشترك والفيديو **١٠٠ مشاهدة** بس. رفضته بنفس معيار الـ١٠ آلاف اللي رفضته قبل كده."
   ],
   "ver": "description"
  },
@@ -1212,5 +1212,90 @@ window.MDM_LESSON_YT = {
    "ناقص: أرقام الاحتياج اليومي للاعب (٨/١٨ ملجم حديد، ١٠٠٠-١٣٠٠ كالسيوم، ٦٠٠ وحدة د)، تطبيق على وجبات"
   ],
   "st": 104
+ },
+ "02-010": {
+  "id": "w4QFJb9a8vo",
+  "t": "Work, Energy, and Power: Crash Course Physics #9",
+  "ch": "CrashCourse",
+  "by": "",
+  "en": 1,
+  "w": [
+   "الشغل والطاقة والقدرة بشرح Crash Course.",
+   "كارت ١ من ٢ — يغطي الشغل والطاقة والقدرة."
+  ],
+  "ver": "description",
+  "alts": [
+   {
+    "id": "E13h1E_Pc00",
+    "t": "Impulse and Momentum",
+    "ch": "Professor Dave Explains",
+    "by": "",
+    "en": 1,
+    "w": [
+     "الدفع والزخم: تعريف الزخم وقانون الدفع والتطبيق — يغطي الشق الناقص من الدرس.",
+     "كارت ٢ من ٢ — يكمل الزخم اللي CrashCourse مش بيغطيه. (رفضت 3Cr2MjzFQyk «Impulse & Momentum: Biomechanics in Sport» — ٣٢٩ مشاهدة بس.)"
+    ],
+    "ver": "description"
+   }
+  ]
+ },
+ "02-013": {
+  "id": "aY8z2qO44WA",
+  "t": "Kinematics Part 3: Projectile Motion",
+  "ch": "Professor Dave Explains",
+  "by": "",
+  "en": 1,
+  "w": [
+   "حركة المقذوفات: المسار والزاوية والمدى — مطابق لدرس مسار الكرة والقفز.",
+   "رفضت JJFRDAUC2eE «Projectile Motion - Simply Sport Science» رغم تطبيقه الرياضي: ٢٤٦ مشاهدة بس."
+  ],
+  "ver": "description"
+ },
+ "02-014": {
+  "id": "Iz6t9ZnviiQ",
+  "t": "Biomechanics of Movement | Lecture 3.4: The Running Gait Cycle and Running Energetics",
+  "ch": "Biomechanics of Movement",
+  "by": "",
+  "en": 1,
+  "w": [
+   "محاضرة ٣.٤ من كورس ستانفورد: دورة الخطوة في الجري واقتصاديات الطاقة — مطابق لدرس تحليل الجري ودورة الخطوة.",
+   "١٦ دقيقة محاضرة. بديل أقصر لو مطلوب: GrywOMf9TAE «Gait 101: Breaking Down The Gait Cycle» — RunLab، ٩:٠٣ (لسه ما اتحققش). ملاحظة: 1u6d1CX7o9c (Physiotutors) مستخدم قبل كده في 01-013 فمش هينفع هنا."
+  ],
+  "ver": "description"
+ },
+ "02-015": {
+  "id": "qWFzcQMLyrI",
+  "t": "Acceleration vs Maximum Velocity Sprinting | Differences in Mechanics",
+  "ch": "Flow High Performance",
+  "by": "",
+  "en": 1,
+  "w": [
+   "الفرق الميكانيكي بين التسارع والسرعة القصوى في الجري السريع — مطابق لدرس التسارع والانطلاق والسرعة القصوى."
+  ],
+  "ver": "description"
+ },
+ "02-016": {
+  "id": "lCxMeAhj8A0",
+  "t": "ACL Injury Prevention: Jumping and Landing Technique",
+  "ch": "Hospital for Special Surgery",
+  "by": "",
+  "en": 1,
+  "w": [
+   "تكنيك القفز والهبوط وامتصاص القوة من مستشفى الجراحة الخاصة (HSS) — مطابق لدرس القفز والهبوط وامتصاص القوة.",
+   "مصدر مستشفى متخصص. قصير ٢:٥٦ — لو محتاج شرح أعمق للـforce absorption قوللي وأجيب واحد أطول."
+  ],
+  "ver": "description"
+ },
+ "02-017": {
+  "id": "xLRcqNo2iv4",
+  "t": "How to Assess Change of Direction Mechanics | The Big 3 Online Course",
+  "ch": "Physiotutors",
+  "by": "",
+  "en": 1,
+  "w": [
+   "تقييم ميكانيكا تغيير الاتجاه — مطابق لدرس تغيير الاتجاه والرشاقة.",
+   "رفضت sQhweIKRXrc (3CB) — ١٦٧٦ مشاهدة بس. ده أقل مشاهدة من اللي قبلوه، بس القناة متخصصة ومرجعية؛ لو لسه مش كفاية قوللي وأدور على أعلى."
+  ],
+  "ver": "description"
  }
 };
