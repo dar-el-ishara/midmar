@@ -1,6 +1,7 @@
 /* مِضمار v4 — كارت فيديو القسم: البلاير فوق، وتحته السطور، وبعدين لينك يوتيوب. الإمبيد جوه الصفحة. */
 (function(){
-  function pick(tp,gl,secId){
+  function pick(tp,gl,secId,lid){
+    if(lid&&window.MDM_LESSON_YT&&window.MDM_LESSON_YT[lid])return {key:'lesson:'+lid,v:window.MDM_LESSON_YT[lid]};
     // Keep the general injury video at the branch and general group only.
     if(secId==='injury'&&['الطرف السفلي','الطرف العلوي والجذع','الفحص والتقييم'].indexOf(gl)!==-1)return null;
     var A=window.MDM_SUBJ2TOPIC||{}, T=window.MDM_TOPICVID||{};
@@ -48,8 +49,8 @@
     h+='</div></div>';
     return h;
   }
-  window.secVideoHTML=function(tp,gl,secId,mode){
-    var p=pick(tp,gl,secId); if(!p)return '';
+  window.secVideoHTML=function(tp,gl,secId,mode,lid){
+    var p=pick(tp,gl,secId,lid); if(!p)return '';
     if(!p.v)return mode==='lesson'?'':notice();
     var v=p.v;
     var h='<div class="section-title"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو القسم</h2><span class="muted">يوتيوب — محتاج إنترنت</span></div>';

@@ -1674,7 +1674,7 @@ function loadChunk(s,cb){
   if(_chS[s]===1){if(cb)(_chCB[s]=_chCB[s]||[]).push(cb);return}
   _chS[s]=1;_chCB[s]=cb?[cb]:[];
   var sc=document.createElement('script');sc.src='data/lessons/'+s+'.js';
-  sc.onload=function(){_chS[s]=2;mergeChunk(s);var c=_chCB[s]||[];delete _chCB[s];c.forEach(function(f){try{f()}catch(e){}});if(location.hash.indexOf('#/lesson/')===0||DEEPON)render()};
+  sc.onload=function(){_chS[s]=2;mergeChunk(s);var c=_chCB[s]||[];delete _chCB[s];c.forEach(function(f){try{f()}catch(e){}});if(location.hash.indexOf('#/lesson/')===0||location.hash.indexOf('#/review')===0||DEEPON)render()};
   sc.onerror=function(){_chS[s]=3;var c=_chCB[s]||[];delete _chCB[s];c.forEach(function(f){try{f()}catch(e){}});render()};
   document.head.appendChild(sc);
 }
@@ -3642,12 +3642,12 @@ function vSession(){
   if(step>=1&&step<=3){
     const l=LBYID[p.ids[step-1]];
     if(!l)return sesShell('<b>الدرس غير موجود</b>','3');
+    loadChunk(l.s);
     let h='<h1 style="font-size:19px">'+esc(l.t)+'</h1>';
     h+='<p class="mut" style="margin-top:-6px">'+esc(SEC[l.s]?SEC[l.s].name:'')+' · درس '+(step)+' من ٣</p>';
     h+='<div class="card">'+bodyHTML(l)+'</div>';
     const _lv=(typeof VM_L!=='undefined'?vmAlive(VM_L[l.id]):[]);
-    const _sv=(!_lv.length&&typeof VM_S!=='undefined'?vmAlive(VM_S[l.s]).slice(0,2):[]);
-    const _vv=_lv.length?_lv:_sv;
+    const _vv=_lv;
     if(_vv.length)h+='<div class="mblock"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو الدرس</h2><div class="vlist">'+_vv.map(vmCard).join('')+'</div></div>';
     h+='<button class="btn block" onclick="sesStep('+(step+1)+')">'+(step===3?'خلصت القراية → الأسئلة':'خلصت، الدرس اللي بعده')+'</button>';
     return h;
@@ -3841,8 +3841,11 @@ function appSecVidHTML(sid){
 function appLessonVidHTML(l){
   try{
     if(typeof secVideoHTML!=='function'||!l)return '';
-    if((typeof VM_L!=='undefined'&&vmAlive(VM_L[l.id]).length)||(SVI[l.id]||[]).length)return '';
     var gl=((GNAME[l.s]||[])[GRP[l.id]])||'';
+    /* فيديو مخصّص متحقَّق للدرس: يظهر دايماً، جنب فيديو التطبيق لو موجود */
+    var LY=window.MDM_LESSON_YT||{};
+    if(LY[l.id])return secVideoHTML(l.tp||'',gl,l.s,'lesson',l.id)||'';
+    if((typeof VM_L!=='undefined'&&vmAlive(VM_L[l.id]).length)||(SVI[l.id]||[]).length)return '';
     /* فيديو الموضوع عام: يظهر مرة واحدة عند أول درس في الموضوع، مش مكرر على كل دروسه */
     var A=window.MDM_SUBJ2TOPIC||{},T=window.MDM_TOPICVID||{};
     var k=A[gl]||A[l.tp]||A[l.s];
@@ -3856,7 +3859,7 @@ function appLessonVidHTML(l){
       }
       if(first&&first.id!==l.id)return '';
     }
-    return secVideoHTML(l.tp||'',gl,l.s,'lesson')||'';
+    return secVideoHTML(l.tp||'',gl,l.s,'lesson',l.id)||'';
   }catch(e){return ''}
 }
 function vSection(sid){loadChunk(sid);
@@ -7024,6 +7027,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 </script>
 <script src="lesson-videos-31.js?v=9"></script>
 <script src="data/media-placements.js?v=1"></script>
+<script src="data/lesson-yt.js?v=1"></script>
 <script src="load-axis.js?v=1"></script>
 <script>
 /* ===== ماتشات الفيديو والملاحظات — كله محلي على الجهاز (IndexedDB) ===== */
