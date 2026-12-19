@@ -3649,6 +3649,7 @@ function vSession(){
     const _lv=(typeof VM_L!=='undefined'?vmAlive(VM_L[l.id]):[]);
     const _vv=_lv;
     if(_vv.length)h+='<div class="mblock"><h2><svg class="ico"><use href="#i-play"/></svg>فيديو الدرس</h2><div class="vlist">'+_vv.map(vmCard).join('')+'</div></div>';
+    if(((window.MDM_LESSON_YT||{})[l.id])&&typeof appLessonVidHTML==='function')h+=appLessonVidHTML(l);
     h+='<button class="btn block" onclick="sesStep('+(step+1)+')">'+(step===3?'خلصت القراية → الأسئلة':'خلصت، الدرس اللي بعده')+'</button>';
     return h;
   }
