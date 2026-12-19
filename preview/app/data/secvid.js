@@ -17,9 +17,12 @@
       +'<p class="hint" style="margin:6px 0 0">الفيديو اللي كان هنا اتشال — مش بنحط قناة شخصية ولا فيديو من غير اسم ومؤهل واضح. أول ما نلاقي بديل من جهة معترف بها هنحطه مكانه.</p></div>';
   }
   function offlineNotice(id){return '<div class="card secvid-off" style="padding:14px"><b>الفيديو محتاج إنترنت — افتحه وانت متصل</b><p class="hint" style="margin:6px 0 0">الفيديو ده مش محفوظ على الجهاز، فمش بيشتغل من غير نت.</p><p class="hint" style="margin:6px 0 0">الفيديو ده مش محفوظ على الجهاز، فلازم نت مرة واحدة عشان يتشغّل جوه التطبيق.</p></div>'}
-  function player(id,title){
+  function player(v){
+    var id=v.id;
     if(navigator.onLine===false)return offlineNotice(id);
-    var href='intent://www.youtube.com/watch?v='+esc(id)+'#Intent;scheme=https;package=io.yash.meetube;S.browser_fallback_url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+';end';
+    /* st = ثانية البداية اللي المحرر حددها؛ بتتحط في مسار الفتح نفسه عشان المشغّل يبدأ منها */
+    var st=(v.st&&v.st>0)?('&t='+v.st+'s'):'';
+    var href='intent://www.youtube.com/watch?v='+esc(id)+st+'#Intent;scheme=https;package=io.yash.meetube;S.browser_fallback_url='+encodeURIComponent('https://www.youtube.com/watch?v='+id+st)+';end';
     return '<a class="secvid-box" href="'+href+'" style="position:relative;display:block;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1B2430,#0E1218);text-decoration:none;border-radius:0">'
       +'<span style="position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center">'
       +'<span style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center">'
@@ -38,13 +41,14 @@
   }
   function block(v){
     var h='<div class="card secvid-card" style="padding:0;overflow:hidden">';
-    h+=player(v.id,v.t);
+    h+=player(v);
     h+='<div class="secvid-body" style="position:relative;z-index:1;clear:both;padding:12px 14px 14px;background:var(--card)">';
     if(v.en){
       h+='<div style="display:inline-block;background:#FDF1E4;border:1px solid #EBC9A6;color:#8A4A17;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;margin-bottom:9px">الفيديو إنجليزي — الخلاصة تحت بالمصري</div>';
     }
     h+='<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap"><span class="badge org" style="flex:none">يوتيوب</span><b class="dg" style="font-size:13.5px;line-height:1.55;direction:ltr;text-align:right">'+esc(v.t)+'</b></div>';
     h+='<p class="hint" style="margin:5px 0 0">'+esc(v.ch)+' · الفيديو محتاج إنترنت — افتحه وانت متصل</p>';
+    if(v.st&&v.st>0)h+='<p class="hint" style="margin:3px 0 0">بيبدأ من '+esc(Math.floor(v.st/60)+':'+('0'+(v.st%60)).slice(-2))+' — الجزء اللي يخص الدرس</p>';
     if(v.by)h+='<p class="hint" style="margin:3px 0 0"><b>'+esc(v.by)+'</b></p>';
     if(v.ver&&VERNOTE[v.ver])h+='<p class="hint" style="margin:5px 0 0;color:#8A4A17">'+esc(VERNOTE[v.ver])+'</p>';
     h+=lines(v);
