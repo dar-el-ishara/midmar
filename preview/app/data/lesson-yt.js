@@ -1561,18 +1561,6 @@ window.MDM_LESSON_YT = {
   "ver": "description",
   "alts": [
    {
-    "id": "hDSLY8qrHjI",
-    "t": "Homeostasis: How Your Body Stays in Balance with its Environment",
-    "ch": "Nucleus Medical Media",
-    "by": "Nucleus Medical Media",
-    "en": 1,
-    "w": [
-     "الاتزان الداخلي: كيف يحافظ الجسم على توازنه — الشق الناقص من الدرس.",
-     "كارت ٢ من ٢ — بيغطي الاتزان الداخلي."
-    ],
-    "ver": "description"
-   },
-   {
     "id": "h7dcMpm5hY0",
     "t": "The Training Process: Quantifying Training Load | Essentials of Sport Science",
     "ch": "Dr. Jacob Goodin",
