@@ -48,7 +48,6 @@
     if(v.by)h+='<p class="hint" style="margin:3px 0 0"><b>'+esc(v.by)+'</b></p>';
     if(v.ver&&VERNOTE[v.ver])h+='<p class="hint" style="margin:5px 0 0;color:#8A4A17">'+esc(VERNOTE[v.ver])+'</p>';
     h+=lines(v);
-    h+='<a class="hint" style="display:inline-block;margin-top:11px" role="button" href="javascript:void 0" onclick="ytPlay(\''+v.id+'\');return false">شغّله في مشغّل التطبيق ▶</a>';
     h+='</div></div>';
     return h;
   }
