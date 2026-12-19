@@ -9275,34 +9275,6 @@ window.MDM_LESSON_YT = {
    "ناقص: الفرق الأصغر اللي يبقى ذا معنوي (MCID)، والاستمارة الأسبوعية، وقراءة الألم أثناء التمرين وبعده."
   ]
  },
- "12-001": {
-  "id": "hIlXSPdfEAM",
-  "t": "Help for Sever's Disease (heel pain) in Kids | Tim Keeley | Physio REHAB",
-  "ch": "Physio REHAB",
-  "by": "Physio REHAB — تيم كيلي، أخصائي علاج طبيعي",
-  "en": 1,
-  "w": [
-   "بيشرح مرض سيفر وألم الكعب عند الصغار وإنه شائع في سن النمو.",
-   "بيتكلم عن السبب: الشد على وتر العرقوب عند نقطة نمو عظمة الكعب.",
-   "بيدي خطوات العلاج والتمارين وتعديل النشاط.",
-   "الفيديو موجه للأهل واللاعب؛ الدرس بيحوّله لقرار تدريبي."
-  ],
-  "ver": "oembed+page_meta+transcript"
- },
- "12-004": {
-  "id": "x1-LN1RYV94",
-  "t": "Understanding Achilles Tendinopathy (Achilles Tendinitis)",
-  "ch": "Zero To Finals",
-  "by": "Zero To Finals — شرح طبي مبسط (قناة تعليم طبي)",
-  "en": 1,
-  "w": [
-   "بيشرح التهاب وتر العرقوب كإصابة إفراط مش إصابة حادة.",
-   "بيتكلم عن الأسباب والأعراض والتشخيص.",
-   "بيوضح خط العلاج: تعديل الحمل وتمارين التحميل.",
-   "الفرق بين الإصابة الحادة والإفراط مشروح في الدرس بالتفصيل."
-  ],
-  "ver": "oembed+page_meta+transcript"
- },
  "coach-003": {
   "id": "IBUwgLEKeUc",
   "t": "Train Like an Athlete: 5 Single Leg Exercises for Strength & Balance",
