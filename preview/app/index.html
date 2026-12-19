@@ -2344,8 +2344,18 @@ function vmPlay(f){
   w.setAttribute('data-vp','1');
   w.innerHTML='<div style="display:flex;align-items:center;gap:10px"><b style="flex:1;font-size:14px;color:#fff;font-weight:800;line-height:1.5">'+esc(v.t)+'</b><button style="color:#fff;font-size:13px;background:rgba(255,255,255,.14);border-radius:12px;padding:7px 14px" onclick="document.querySelector(\'[data-vp]\').remove()">إغلاق</button></div>'+
    '<video src="'+vmUrl(v)+'" poster="'+vmPoster(v)+'" controls autoplay playsinline style="width:100%;border-radius:16px;background:#000;max-height:72vh"></video>'+
-   '<div style="color:#9BA8B6;font-size:12px;text-align:center">'+(v.ser?esc(v.ser)+' · ':'')+vmDur(v.d)+'</div>';
+   '<div style="color:#9BA8B6;font-size:12px;text-align:center">'+(v.ser?esc(v.ser)+' · ':'')+vmDur(v.d)+'</div>'+
+   '<div data-verr style="display:none;color:#FFB37A;font-size:12.5px;text-align:center;padding:8px 4px">الفيديو مش راضي يفتح — اتأكد من النت وجرّب تاني</div>';
   document.body.appendChild(w);
+  var _vd=w.querySelector('video');
+  if(_vd)_vd.addEventListener('error',function(){
+    try{
+      v.ok=-1;
+      var cs=document.querySelectorAll('.vitem');
+      for(var i=0;i<cs.length;i++){if((cs[i].getAttribute('onclick')||'').indexOf("'"+f+"'")>=0)cs[i].remove()}
+      var e2=w.querySelector('[data-verr]');if(e2)e2.style.display='block';
+    }catch(e){}
+  });
 }
 const YTMAP={}; (typeof VIDS!=='undefined'?VIDS:[]).forEach(v=>YTMAP[v[0]]=v[1]);
 const SECTITLE={}; (typeof DATA!=='undefined'?DATA.sections:[]).forEach(s=>SECTITLE[s.id]=s.name);
