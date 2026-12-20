@@ -3637,7 +3637,8 @@ var DRILLMAP={'06-001':'ex01','06-002':'ex02','06-009':'ex03','06-004':'ex04','s
 function mmpEx(id){try{return (typeof MMPS!=='undefined')?MMPS.byId(id):null}catch(e){return null}}
 function mmpSvg(id,size){var e=mmpEx(id);if(!e||!e.fn)return'';try{return e.fn({size:size||760})}catch(err){return''}}
 function drillsBoot(){
-  if(window.__ldDrills||window.__ldFail)return !!window.MDM_LESSON_DRILLS;
+  if(window.MDM_LESSON_DRILLS)return true;
+  if(window.__ldDrills||window.__ldFail)return false;
   window.__ldDrills=1;
   var sc=document.createElement('script');sc.src='data/lesson-drills.js';
   sc.onload=function(){
