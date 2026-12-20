@@ -2678,7 +2678,9 @@ function sectionMindSVG(sid){
     d.lines.forEach(function(txt,li){
       nodes+='<text x="'+x.toFixed(1)+'" y="'+(ty0+li*16).toFixed(1)+'" text-anchor="middle" font-size="'+d.fs+'" fill="var(--txt)">'+esc(txt)+'</text>';
     });
-    nodes+='<text x="'+x.toFixed(1)+'" y="'+(by+(d.h-22)+17).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--dim2)">'+arNum(d.g.items.length)+' درس</text></g>';
+    var cnt=arNum(d.g.items.length)+' درس', cwid=Math.round(mindMeasure(cnt,12.5))+18;
+    nodes+='<rect x="'+(x-cwid/2).toFixed(1)+'" y="'+(by+(d.h-22)+4).toFixed(1)+'" width="'+cwid+'" height="18" rx="9" fill="var(--card)" stroke="'+col+'" stroke-opacity=".6" stroke-width="1"/>'
+      +'<text x="'+x.toFixed(1)+'" y="'+(by+(d.h-22)+17).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--txt)">'+cnt+'</text></g>';
   });
   nodes+='<circle cx="'+cx+'" cy="'+cy+'" r="'+inner+'" fill="var(--org)" opacity=".14" stroke="var(--org)" stroke-width="2"/>'
        +'<text x="'+cx+'" y="'+(cy-3)+'" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--txt)">'+esc(nameStr)+'</text>'
