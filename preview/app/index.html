@@ -2574,49 +2574,101 @@ function vMindIndex(){
   return h;
 }
 /* خريطة قسم دائرية: القسم في المركز، والفروع حواليه بعدد دروس كل فرع */
+function mindCardW(){
+  var v=document.getElementById('view');
+  var w=v?(v.clientWidth-32):360;   /* .wrap: padding 0 16px */
+  w=w-22;                            /* .mindwrap.big: padding 10 + border 1 من كل جنب */
+  return Math.max(280,Math.min(780,Math.round(w)));
+}
+function mindWrapLabel(label,fs,maxW){
+  var words=String(label||'').split(/\s+/).filter(Boolean),lines=[],cur='';
+  for(var i=0;i<words.length;i++){
+    var t=cur?cur+' '+words[i]:words[i];
+    if(!cur||mindMeasure(t,fs)<=maxW){cur=t}else{lines.push(cur);cur=words[i]}
+  }
+  if(cur)lines.push(cur);
+  if(lines.length>2){
+    var best=null;
+    for(var k=1;k<words.length;k++){
+      var a=words.slice(0,k).join(' '),b=words.slice(k).join(' ');
+      var m=Math.max(mindMeasure(a,fs),mindMeasure(b,fs));
+      if(!best||m<best.m)best={m:m,a:a,b:b};
+    }
+    lines=[best.a,best.b];
+  }
+  return lines.slice(0,2);
+}
 function sectionMindSVG(sid){
   const s=SEC[sid]||{name:sid};
   const groups=mindGroups(sid);
   const total=DATA.lessons.filter(l=>l.s===sid).length;
   const n=groups.length;
   if(!n)return '';
-  const CW=720, CH=620, cx=CW/2, cy=CH/2, R=196;
-  const inner=Math.max(76,Math.min(150,Math.ceil(mindMeasure(String(s.name||''),12))+52));
-  let paths='', nodes='';
+  const CW=mindCardW(), BELT=44, cx=CW/2;
+  const nameStr=String(s.name||'');
+  const inner=Math.max(52,Math.min(112,Math.round(mindMeasure(nameStr,13.5)/2)+14));
   const cols=(typeof MBG!=='undefined'&&MBG.length)?MBG:['#58A6FF','#2ED47A','#FFC24B','#FF7A18','#E85C08'];
-  groups.forEach(function(g,i){
-    const a=-Math.PI/2 + (i*2*Math.PI/n);
-    const x=cx+Math.cos(a)*R, y=cy+Math.sin(a)*R;
-    const col=cols[i%cols.length];
-    const label=String(g.name||'').replace(/\u2026/g,'،');
-    var lines=[];
-    (function(){
-      var words=label.split(/\s+/),cur='';
-      words.forEach(function(w){
-        if((cur+' '+w).trim().length<=18){cur=(cur+' '+w).trim()}
-        else{if(cur)lines.push(cur);cur=w}
-      });
-      if(cur)lines.push(cur);
-      if(lines.length>3){lines=lines.slice(0,3);lines[2]=lines[2].slice(0,16)+'…'}
-    })();
-    const bh=lines.length>2?58:(lines.length>1?46:34);
-    var wmax=0; lines.forEach(function(s){wmax=Math.max(wmax,mindMeasure(s,11))});
-    const bw=Math.max(96,Math.min(212,Math.ceil(wmax)+26));
-    var bx=Math.max(34,Math.min(CW-bw-34,x-bw/2));
-    var ax=bx+bw/2;
-    paths+='<path d="M '+cx+' '+cy+' Q '+((cx+ax)/2)+' '+((cy+y)/2-14)+' '+ax+' '+y+'" fill="none" stroke="'+col+'" stroke-width="2" opacity=".55"/>';
-    nodes+='<g><rect x="'+bx+'" y="'+(y-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="10" fill="'+col+'1f" stroke="'+col+'" stroke-width="1.2"/>';
-    var ty=y-((lines.length-1)*7)+4;
-    lines.forEach(function(s,li){
-      var need=mindMeasure(s,11), fit=(need>bw-14)?(' textLength="'+(bw-14)+'" lengthAdjust="spacingAndGlyphs"'):'';
-      nodes+='<text x="'+ax+'" y="'+(ty+li*14)+'" text-anchor="middle" font-size="11"'+fit+' fill="var(--txt)">'+esc(s)+'</text>';
+  const items=groups.map(function(g,i){
+    var label=String(g.name||'').replace(/\u2026/g,'،');
+    var fs=12, lines=mindWrapLabel(label,fs,106);
+    var wmax=0; lines.forEach(function(t){wmax=Math.max(wmax,mindMeasure(t,fs))});
+    if(wmax>106){fs=11;wmax=0;lines.forEach(function(t){wmax=Math.max(wmax,mindMeasure(t,fs))})}
+    var bw=Math.max(84,Math.min(150,Math.ceil(wmax)+22));
+    var bh=lines.length>1?48:34;
+    return {g:g,i:i,lines:lines,fs:fs,bw:bw,bh:bh,col:cols[i%cols.length]};
+  });
+  var ang=items.map(function(d){return -Math.PI/2+(d.i+0.5)*2*Math.PI/n});
+  var RxCap=260, Rx=RxCap;
+  items.forEach(function(d,k){
+    var c=Math.abs(Math.cos(ang[k])), room=cx-BELT-d.bw/2;
+    Rx=Math.min(Rx, c>0.08?room/c:RxCap);
+  });
+  Rx=Math.max(60,Math.min(RxCap,Rx));
+  function rectAt(d,k,Rx,Ry){
+    var x=Math.cos(ang[k])*Rx, y=Math.sin(ang[k])*Ry;
+    return {x0:x-d.bw/2,x1:x+d.bw/2,y0:y-(d.bh+22)/2,y1:y+(d.bh+22)/2,x:x,y:y};
+  }
+  function distRect(r){
+    var dx=r.x0>0?r.x0:(r.x1<0?-r.x1:0), dy=r.y0>0?r.y0:(r.y1<0?-r.y1:0);
+    return Math.sqrt(dx*dx+dy*dy);
+  }
+  var Ry=Math.max(Rx,90), rs=null;
+  for(var t=0;t<700;t++){
+    var cand=items.map(function(d,k){return rectAt(d,k,Rx,Ry)}), ok=true;
+    for(var a=0;a<cand.length&&ok;a++){
+      if(distRect(cand[a])<inner+10){ok=false;break}
+      for(var b=a+1;b<cand.length;b++){
+        if(cand[a].x0-8<cand[b].x1&&cand[b].x0-8<cand[a].x1&&cand[a].y0-8<cand[b].y1&&cand[b].y0-8<cand[a].y1){ok=false;break}
+      }
+    }
+    if(ok){rs=cand;break}
+    Ry+=5;
+  }
+  if(!rs)rs=items.map(function(d,k){return rectAt(d,k,Rx,Ry)});
+  var half=0;
+  rs.forEach(function(r){half=Math.max(half,Math.max(Math.abs(r.y0),Math.abs(r.y1)))});
+  var H=Math.max(2*(inner+20),Math.round(2*half+20));
+  var cy=H/2, paths='', nodes='';
+  items.forEach(function(d,k){
+    var r=rs[k], x=r.x, y=cy+r.y, col=d.col, c=Math.cos(ang[k]), si=Math.sin(ang[k]);
+    var p0x=cx+c*inner, p0y=cy+si*inner;
+    var tx=Math.abs(c)>0.001?(d.bw/2)/Math.abs(c):1e9;
+    var ty=Math.abs(si)>0.001?(d.bh/2)/Math.abs(si):1e9;
+    var tt=Math.min(tx,ty);
+    var p1x=x-c*tt, p1y=y-si*tt;
+    paths+='<path d="M '+p0x.toFixed(1)+' '+p0y.toFixed(1)+' L '+p1x.toFixed(1)+' '+p1y.toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="2" opacity=".55"/>';
+    var bx=r.x0, by=y-d.bh/2;
+    nodes+='<g><rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+d.bw+'" height="'+d.bh+'" rx="10" fill="'+col+'1f" stroke="'+col+'" stroke-width="1.2"/>';
+    var ty0=y-((d.lines.length-1)*8)+4.5;
+    d.lines.forEach(function(txt,li){
+      nodes+='<text x="'+(bx+d.bw/2).toFixed(1)+'" y="'+(ty0+li*16).toFixed(1)+'" text-anchor="middle" font-size="'+d.fs+'" fill="var(--txt)">'+esc(txt)+'</text>';
     });
-    nodes+='<text x="'+ax+'" y="'+(y+bh/2+20)+'" text-anchor="middle" font-size="12" fill="var(--dim2)">'+arNum(g.items.length)+' درس</text></g>';
+    nodes+='<text x="'+(bx+d.bw/2).toFixed(1)+'" y="'+(by+d.bh+17).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--dim2)">'+arNum(d.g.items.length)+' درس</text></g>';
   });
   nodes+='<circle cx="'+cx+'" cy="'+cy+'" r="'+inner+'" fill="var(--org)" opacity=".14" stroke="var(--org)" stroke-width="2"/>'
-       +'<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="13" font-weight="800" fill="var(--txt)">'+esc(String(s.name||''))+'</text>'
-       +'<text x="'+cx+'" y="'+(cy+16)+'" text-anchor="middle" font-size="10.5" fill="var(--dim2)">'+arNum(total)+' درس · '+arNum(n)+' فرع</text>';
-  return '<svg viewBox="0 0 '+CW+' '+CH+'" class="mindsvg" preserveAspectRatio="xMidYMid meet">'+paths+nodes+'</svg>';
+       +'<text x="'+cx+'" y="'+(cy-3)+'" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--txt)">'+esc(nameStr)+'</text>'
+       +'<text x="'+cx+'" y="'+(cy+17)+'" text-anchor="middle" font-size="10.5" fill="var(--dim2)">'+arNum(total)+' درس · '+arNum(n)+' فرع</text>';
+  return '<svg viewBox="0 0 '+CW+' '+H+'" class="mindsvg" preserveAspectRatio="xMidYMid meet">'+paths+nodes+'</svg>';
 }
 function vMind(sid){
   const s=SEC[sid]||{name:sid};
