@@ -3602,28 +3602,19 @@ var DRILLMAP={'06-001':'ex01','06-002':'ex02','06-009':'ex03','06-004':'ex04','s
 function mmpEx(id){try{return (typeof MMPS!=='undefined')?MMPS.byId(id):null}catch(e){return null}}
 function mmpSvg(id,size){var e=mmpEx(id);if(!e||!e.fn)return'';try{return e.fn({size:size||760})}catch(err){return''}}
 function drillApplyHTML(lid){
-  var D=DATA.drills||[], l=LBYID[lid]||{}, d=null, how='';
-  var own=D.filter(function(x){return x.lesson_ids&&x.lesson_ids.indexOf(lid)>=0});
-  if(own.length){d=own[0];how='own'}
+  var l=LBYID[lid]||{};
+  var d=(DATA.drills||[]).filter(function(x){return x.lesson_ids&&x.lesson_ids.indexOf(lid)>=0})[0];
+  var secName=(SEC[l.s]||{}).name||'القسم';
+  var libHref='#/lib/'+encodeURIComponent(l.s||'football');
   if(!d){
-    var words=function(t){return String(t||'').replace(/[\u064B-\u0652]/g,'').split(/[\s،.:؛\-()]+/).filter(function(w){return w.length>3})};
-    var lw=words((l.t||'')+' '+(l.tp||'')+' '+(((SEC[l.s]||{}).name)||''));
-    var best=null;
-    D.forEach(function(x){
-      if(best)return;
-      var dw=words((x.topic||'')+' '+(x.n||''));
-      for(var i=0;i<dw.length;i++){if(lw.indexOf(dw[i])>=0){best=x;return}}
-    });
-    if(best){d=best;how='word'}
+    return '<h2><svg class="ico"><use href="#i-ball"/></svg>طبّق على الملعب</h2><div class="card">'
+      +'<p class="mut" style="margin:0 0 8px">مفيش تمرين مربوط بالدرس ده لسه.</p>'
+      +'<a class="row" href="'+libHref+'"><span class="n"><span class="t">مكتبة التمارين — '+esc(secName)+'</span><span class="s">شوف تمارين القسم واختار اللي يناسبك</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'
+      +'</div>';
   }
-  if(!d&&D.length){
-    var h=0;for(var i=0;i<lid.length;i++)h=(h*31+lid.charCodeAt(i))>>>0;
-    d=D[h%D.length];how='any'
-  }
-  if(!d)return '';
   return '<h2><svg class="ico"><use href="#i-ball"/></svg>طبّق على الملعب</h2><div class="card">'
    +'<a class="row" href="#/drill/'+esc(d.id)+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(d.topic||'')+(d.minutes?' · '+arNum(d.minutes)+' د':'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'
-   +'<p class="hint" style="margin:6px 0 0">'+(how==='any'?'مفيش تمرين مربوط بالدرس ده — ده تمرين من المكتبة، دوس عليه يفتح التفاصيل والرسمة.':'تمرين واحد من '+arNum((DATA.drills||[]).length)+' تمرينًا — دوس عليه يفتح التفاصيل والرسمة.')+'</p></div>';
+   +'<p class="hint" style="margin:6px 0 0">تمرين مربوط بالدرس — دوس عليه يفتح التفاصيل والرسمة.</p></div>';
 }
 function lessonDrillHTML(lid){
   var ex=DRILLMAP[lid]; if(!ex)return '';
@@ -3686,6 +3677,17 @@ function quizHTML(l){
     }
     h+='</div>';
   });
+  const answered=l.q.filter((qq,qi)=>st[qi]!=null).length;
+  const right=l.q.filter((qq,qi)=>st[qi]===qq.c).length;
+  if(answered===l.q.length){
+    const bad=l.q.filter((qq,qi)=>st[qi]!=null&&st[qi]!==qq.c);
+    h+='<div class="card"><b style="font-size:15px">درجتك: '+arNum(right)+' من '+arNum(l.q.length)+' · '+arNum(pctOf(right,l.q.length))+'٪</b>';
+    h+=bad.length?'<p class="mut" style="margin:6px 0 0">راجع: '+bad.map(function(qq){return esc(qq.q)}).join(' · ')+'</p>'
+                 :'<p class="mut" style="margin:6px 0 0">كل الإجابات صح ✓</p>';
+    h+='</div>';
+  }else if(answered){
+    h+='<p class="hint">جاوبت '+arNum(answered)+' من '+arNum(l.q.length)+'</p>';
+  }
   return h;
 }
 function ansQ(lid,qi,oi){
@@ -3767,6 +3769,9 @@ function sesFinish(){
       if(!S.done[id]){S.done[id]=1;srsOnDone(id)}
     }
   });
+  var qsAll=sesQs(),rAll=0;
+  qsAll.forEach(function(x){if(p.ans[x.id+'#'+x.qi]===LBYID[x.id].q[x.qi].c)rAll++});
+  p.score={right:rAll,total:qsAll.length};
   p.done=true;p.step=6;touchDay();save();render();window.scrollTo(0,0);
 }
 function duePill(){const d=srsDue().length;return d}
@@ -3857,12 +3862,13 @@ function vSession(){
   }
   if(step>=6){
     const qs2=sesQs();
-    const right2=qs2.filter(x=>p.ans[x.id+'#'+x.qi]===LBYID[x.id].q[x.qi].c).length;
+    const right2=(p.score&&typeof p.score.right==='number')?p.score.right:qs2.filter(x=>p.ans[x.id+'#'+x.qi]===LBYID[x.id].q[x.qi].c).length;
+    const total2=(p.score&&p.score.total)||qs2.length;
     const note2=(S.notes||{})['ses-'+todayKey()]||'';
     let h='<h1>خلصت الجلسة ✓</h1>';
     h+='<div class="card"><div class="kv"><b>دروس قرأتها</b><span>'+arNum(p.ids.length)+'</span></div>'
-      +'<div class="kv"><b>أسئلة صح</b><span>'+arNum(right2)+' من '+arNum(qs2.length)+'</span></div>'
-      +'<div class="kv"><b>النسبة</b><span>'+arNum(pctOf(right2,qs2.length))+'٪</span></div>'
+      +'<div class="kv"><b>أسئلة صح</b><span>'+arNum(right2)+' من '+arNum(total2)+'</span></div>'
+      +'<div class="kv"><b>النسبة</b><span>'+arNum(pctOf(right2,total2))+'٪</span></div>'
       +'<div class="kv"><b>الملاحظة</b><span>'+(note2?'محفوظة':'—')+'</span></div></div>';
     if(note2)h+='<h2>ملاحظتك</h2><div class="card"><p style="margin:0">'+esc(note2)+'</p></div>';
     h+='<a class="btn block grn" href="#/home">الرئيسية</a>';
