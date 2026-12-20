@@ -408,6 +408,9 @@ html[data-theme="light"] .body p,html[data-theme="light"] .body li{opacity:1}
 .vitem .vt,.vitem .vm{overflow-wrap:anywhere}
 .dcard{min-width:0}
 .dcard .dt{overflow-wrap:anywhere}
+.vgroup{margin-bottom:6px}
+.vser{font-size:13.5px;margin:14px 0 8px;color:var(--org2);display:flex;align-items:center;gap:8px}
+.vser .vn{font-size:11.5px;color:var(--dim2);font-weight:600}
 .vitem .vth{width:86px;height:52px;border-radius:11px;background:#000;overflow:hidden;flex:none;display:grid;place-items:center;position:relative}
 .vitem .vth img{width:100%;height:100%;object-fit:cover;opacity:1;filter:brightness(1.42) contrast(1.05) saturate(1.06)}
 .vitem .vth:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.18));pointer-events:none}
@@ -2331,10 +2334,20 @@ var VM_BASE='https://github.com/dar-el-ishara/midmar/releases/download/videos-01
 function vmUrl(v){return VM_BASE+v.f+'.mp4'}
 function vmPoster(v){return 'thumbs/'+v.f+'.webp'}
 function vmDur(d){d=Math.round(d||0);var m=Math.floor(d/60),s=d%60;return m+':'+(s<10?'0':'')+s}
-function vmCard(v){
+function vmCard(v,noSer){
   return '<div class="vitem" onclick="vmPlay(\''+v.f+'\')">'+
    '<div class="vth"><img loading="lazy" src="'+vmPoster(v)+'" alt="" onerror="this.remove()"><span class="pl">▶</span></div>'+
-   '<div><div class="vt">'+esc(v.t)+'</div><div class="vm">'+(v.ser?esc(v.ser)+' · ':'')+vmDur(v.d)+'</div></div></div>';
+   '<div><div class="vt">'+esc(v.t)+'</div><div class="vm">'+(noSer?'':(v.ser?esc(v.ser)+' · ':''))+vmDur(v.d)+'</div></div></div>';
+}
+/* اسم السلسلة بيتقال مرة واحدة كعنوان مجموعة فوق فيديوهاتها، والكارت فيه المدة بس */
+function vmGroupsHTML(vids){
+  var order=[],map={};
+  vids.forEach(function(v){var k=v.ser||'';if(!map[k]){map[k]=[];order.push(k)}map[k].push(v)});
+  return order.map(function(k){
+    var items=map[k];
+    return '<div class="vgroup">'+(k?'<h3 class="vser">'+esc(k)+' <span class="vn">'+arNum(items.length)+' فيديو</span></h3>':'')
+      +items.map(function(v){return vmCard(v,true)}).join('')+'</div>';
+  }).join('');
 }
 function vmPlay(f){
   var v=null;for(var i=0;i<VMEDIA.length;i++)if(VMEDIA[i].f===f)v=VMEDIA[i];
@@ -2635,7 +2648,7 @@ function mPaint(){
       return !q||norm(v.t||'').indexOf(q)>-1||norm(v.ser||'').indexOf(q)>-1;
     });
     box.innerHTML=vids.length
-      ? '<div class="vlist">'+vids.map(vmCard).join('')+'</div>'
+      ? '<div class="vlist">'+vmGroupsHTML(vids)+'</div>'
       : '<p class="mut">'+((typeof VMEDIA!=='undefined'&&VMEDIA.length)?'ملفات الفيديو بتتحمّل جوّه نسخة التطبيق — النسخة دي من غير ملفات فيديو.':'مفيش فيديوهات.')+'</p>';
   }
 }
