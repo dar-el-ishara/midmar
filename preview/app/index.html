@@ -2663,7 +2663,8 @@ function sectionMindSVG(sid){
   var paths='',nodes='';
   items.forEach(function(d){
     var x=d.x, y=cy+d.y, col=d.col;
-    var c=Math.cos(d.ang), si=Math.sin(d.ang);
+    var vx=x-cx, vy=y-cy, vl=Math.sqrt(vx*vx+vy*vy)||1;
+    var c=vx/vl, si=vy/vl;
     var p0x=cx+c*inner, p0y=cy+si*inner;
     var tx=Math.abs(c)>0.001?(d.w/2)/Math.abs(c):1e9;
     var ty=Math.abs(si)>0.001?((d.h-22)/2)/Math.abs(si):1e9;
