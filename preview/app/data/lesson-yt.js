@@ -4097,20 +4097,6 @@ window.MDM_LESSON_YT = {
    "ناقص: اختيار نموذج لجدول فريقه وتبريره"
   ]
  },
- "13-014": {
-  "id": "ZuokSqeD2Rk",
-  "t": "Volume, Intensity & Frequency for Bodybuilders | The Big Picture of Training Programs",
-  "ch": "Team3DMJ",
-  "by": "Team3DMJ — فريق تدريب مبني على الأدلة (خلفية كمال أجسام)",
-  "en": 1,
-  "w": [
-   "بيشرح الحجم والشدة والتكرار وإنهم متعتمدين على بعض مش كل واحد لوحده.",
-   "بيوضح إن زيادة واحدة من غير تعديل التانية بتقلب البرنامج.",
-   "بيربط الشدة بقرب المجموعة من الفشل، والحجم بعدد المجموعات.",
-   "الخلفية كمال أجسام مش كورة قدم، ومفيش فيه مثال حصة كروية؛ ده في الدرس."
-  ],
-  "ver": "oembed+page_meta+transcript"
- },
  "13-015": {
   "id": "YEQpnTGD4gk",
   "t": "Sports and Exercise Science Series EP12: The Principles Of Training",
@@ -11834,21 +11820,6 @@ window.MDM_LESSON_YT = {
     "ver": "oembed+page_meta+transcript"
    }
   ]
- },
- "10-019": {
-  "id": "-FGjyjjERYg",
-  "t": "Periodisation | Sport Science Hub: Training & Conditioning Fundamentals | Original Video with Music",
-  "ch": "Sport Science Hub",
-  "by": "قناة علوم رياضة تعليمية (Sport Science Hub)، شرح منظم لأساسيات التدريب",
-  "en": 1,
-  "w": [
-   "متغيرات الحمل: الحجم (قد إيه شغل)، والحمل الحجمي (تكرارات × وزن)، والشدة (معدل استخدام الطاقة)",
-   "سلم الشدة: قصوى ٩٠-١٠٠٪، عالية ٨٠-٩٠، متوسطة ٧٠-٨٠، منخفضة ٥٠-٧٠",
-   "الكثافة = عدد الحصص أو عدد التكرارات في وقت معين",
-   "الاستشفاء: تبديد التعب أثناء التمرين وبعده عشان تتحمل أحمال أكبر",
-   "ناقص: مفيش تفاصيل عن النوم والتغذية، ولا ضبط الراحة حسب نظام الطاقة المستخدم"
-  ],
-  "ver": "oembed+page_meta+transcript"
  },
  "13-043": {
   "id": "sgG6gBP1MOw",
