@@ -2499,6 +2499,7 @@ function sectionMediaHTML(sid){
 /* ---------- mind maps ---------- */
 const MBG=['#FF7A18','#2ED47A','#58A6FF','#A78BFA','#FFC24B','#FF5C5C','#22D3EE','#F472B6'];
 /* صيغة العدد العربي: ١ درس · درسان · ٣–١٠ دروس · ١١+ درسًا */
+function doneWord(n){n=Math.abs(+n||0);var m=n%100;if(n===1)return 'درس مكتمل';if(n===2)return 'درسان مكتملان';if(m>=3&&m<=10)return 'دروس مكتملة';return 'درسًا مكتملًا'}
 function lessonWord(n){n=Math.abs(+n||0);var m=n%100;if(n===2)return 'درسان';if(m===0)return 'درس';if(m>=3&&m<=10)return 'دروس';return 'درسًا'}
 function branchWord(n){n=Math.abs(+n||0);var m=n%100;if(n===2)return 'فرعان';if(m===0)return 'فرع';if(m>=3&&m<=10)return 'فروع';return 'فرعًا'}
 function arLessons(n){n=Math.abs(+n||0);return n===2?'درسان':arNum(n)+' '+lessonWord(n)}
@@ -3891,7 +3892,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
   h+='<h1>أهلًا يا كابتن'+(S.name?' '+esc(S.name):'')+'</h1>';
   h+='<p class="sub">منصة مضمار — علوم الرياضة والأداء، من الصفر للاحتراف</p>';
   h+='<div class="hero-row"><div class="ring">'+ring(pct,92,8,'var(--org)')+'<div class="rt"><b>'+(pct?'<bdi>'+arNum(pctTxt(pct))+'٪</bdi>':'—')+'</b><i>من المنهج</i></div></div>';
-  h+='<div class="hero-stats">'+(dr?'<div class="mstat"><b>'+dr+'</b><span>درسًا مكتملًا</span></div>':'<div class="mstat"><b>—</b><span>لسه ما بدأتش</span></div>')+'<div class="mstat"><b>'+TOT.lessons+'</b><span>درسًا في المنهج</span></div><div class="mstat"><b>'+TOT.drills+'</b><span>تمرينًا</span></div><div class="mstat"><b>'+TOT.units+'</b><span>وحدة تدريبية</span></div></div>';
+  h+='<div class="hero-stats">'+(dr?'<div class="mstat"><b>'+dr+'</b><span>'+doneWord(dr)+'</span></div>':'<div class="mstat"><b>—</b><span>لسه ما بدأتش</span></div>')+'<div class="mstat"><b>'+TOT.lessons+'</b><span>درسًا في المنهج</span></div><div class="mstat"><b>'+TOT.drills+'</b><span>تمرينًا</span></div><div class="mstat"><b>'+TOT.units+'</b><span>وحدة تدريبية</span></div></div>';
   h+='</div>';
   const _sk=streakInfo();
   h+='<p class="hint" style="margin-top:10px;display:flex;align-items:center;gap:6px"><svg class="ico sm"><use href="#i-flame"/></svg>'+(_sk.now?'سلسلة '+_sk.now+' '+(_sk.now===1?'يوم':'أيام')+' · أفضل سلسلة '+_sk.best+' '+(_sk.best===1?'يوم':'أيام'):'لسه ما بدأتش سلسلة · ابدأ درس النهاردة')+'</p>';
