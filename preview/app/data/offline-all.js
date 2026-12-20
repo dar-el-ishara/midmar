@@ -42,7 +42,7 @@
     }catch(e){}
     return Object.keys(out);
   }
-  function chunkURLs(){return secs().map(function(s){return 'data/lessons/'+s+'.js'})}
+  function chunkURLs(){var out=[];secs().forEach(function(s){var n=(typeof CHUNK_PARTS!=='undefined'&&CHUNK_PARTS[s])||1;for(var i=1;i<=n;i++)out.push('data/lessons/'+s+'.'+i+'.js')});return out}
   function allURLs(){var a=chunkURLs().map(function(u){return new URL(u,location.href).href});return a.concat(collectImages())}
   function cachedSet(){
     if(!hasCache())return Promise.resolve({});

@@ -1684,15 +1684,40 @@ var _chS={},_chCB={};
 function chunkReady(s){return _chS[s]===2}
 function chunkFailed(s){return _chS[s]===3}
 function mergeChunk(s){var d=window.MIDMAR_LESSON_CHUNK[s];if(!d)return;Object.keys(d).forEach(function(id){var t=LBYID[id];if(!t)return;var o=d[id];for(var k in o)t[k]=o[k]});SIDX=null;GLOSS=null}
+var CHUNK_PARTS={"anatomy": 6, "biomech": 6, "centers": 4, "coached": 1, "fitness": 17, "football": 9, "growth": 4, "injury": 10, "laws": 2, "manage": 3, "measure": 5, "motor": 5, "nutrition": 6, "physio": 8, "psych": 3, "socio": 1, "training": 5};
+var _pf={};
+function prefetchSection(s){
+  if(!s||_pf[s]||chunkReady(s))return;_pf[s]=1;
+  var l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='data/lessons/'+s+'.1.js';
+  document.head.appendChild(l);
+}
+function nextSectionOf(s){
+  for(var i=0;i<SECORDER.length;i++){if(SECORDER[i]===s)return SECORDER[i+1]||null}
+  return null;
+}
 function loadChunk(s,cb){
   if(!s)return;
   if(_chS[s]===2||_chS[s]===3){if(cb)cb();return}
   if(_chS[s]===1){if(cb)(_chCB[s]=_chCB[s]||[]).push(cb);return}
   _chS[s]=1;_chCB[s]=cb?[cb]:[];
-  var sc=document.createElement('script');sc.src='data/lessons/'+s+'.js';
-  sc.onload=function(){_chS[s]=2;mergeChunk(s);var c=_chCB[s]||[];delete _chCB[s];c.forEach(function(f){try{f()}catch(e){}});if(location.hash.indexOf('#/lesson/')===0||location.hash.indexOf('#/review')===0||DEEPON)render()};
-  sc.onerror=function(){_chS[s]=3;var c=_chCB[s]||[];delete _chCB[s];c.forEach(function(f){try{f()}catch(e){}});render()};
-  document.head.appendChild(sc);
+  var n=CHUNK_PARTS[s]||1,left=n,failed=false;
+  function finish(){
+    if(left>0)return;
+    if(failed)_chS[s]=3; else {_chS[s]=2;mergeChunk(s)}
+    var c=_chCB[s]||[];delete _chCB[s];
+    c.forEach(function(f){try{f()}catch(e){}});
+    var nx=nextSectionOf(s);if(nx)setTimeout(function(){prefetchSection(nx)},1200);
+    render();
+  }
+  for(var k=1;k<=n;k++){
+    (function(kk){
+      var sc=document.createElement('script');
+      sc.src='data/lessons/'+s+'.'+kk+'.js';
+      sc.onload=function(){left--;finish()};
+      sc.onerror=function(){failed=true;left--;finish()};
+      document.head.appendChild(sc);
+    })(k);
+  }
 }
 function retryChunk(s){_chS[s]=0;loadChunk(s)}
 function lessonLoadingHTML(l){
