@@ -3921,7 +3921,7 @@ function vDay(n){
   var nx=ls.filter(function(l){return !S.done[l.id]})[0]||ls[0];
   if(nx)h+='<a class="btn block" href="#/lesson/'+esc(nx.id)+'">'+(dn?'كمّل الدرس اللي بعده':'ابدأ أول درس')+'</a>';
   var qs=dayQs(d);
-  if(qs.length){
+  if(qs.length&&ls.every(function(l){return l.q&&l.q.length})){
     var right=0,answered=0;
     qs.forEach(function(x){var a=(S.quiz[x.id]||{})[x.qi];if(a!=null){answered++;if(a===LBYID[x.id].q[x.qi].c)right++}});
     h+='<h2>اختبار اليوم ('+arNum(qs.length)+' أسئلة)</h2>';
