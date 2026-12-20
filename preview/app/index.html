@@ -3400,7 +3400,7 @@ function render(){
   else if(page==='refs'){location.replace('#/home');return;}
   else if(page==='visual'){location.replace('#/home');return;}
   else if(page==='videos'){location.replace('#/home');return;}
-  else if(page==='media'){location.replace('#/home');return;}
+  else if(page==='media')html=vMedia();
   else if(page==='mind')html=parts[1]?vMind(parts[1]):vMindIndex();
   else if(page==='season')html=parts[1]?(parts[2]==='report'?vSeasonReport(parts[1]):vSeasonPlayer(parts[1])):vSeason();
   else if(page==='account')html=vAccount();
