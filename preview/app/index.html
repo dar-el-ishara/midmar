@@ -3864,7 +3864,7 @@ function vDay(n){
   if(!d)return '<h1>اليوم غير موجود</h1><p class="mut">ارجع لخطة الـ١٠٠ يوم.</p>';
   dayOpen(d.n);
   var ls=dayLessons(d),dn=dayDone(d),st=dayState(d);
-  ls.forEach(function(l){if(!(l.q&&l.q.length))loadChunk(l.s)});
+  ls.forEach(function(l){if(!(l.q&&l.q.length))loadChunk(l.s,function(){render()})});
   var h='<button class="backbtn" onclick="go(\'#/plan\')"><svg class="ico sm"><use href="#i-chev"/></svg>خطة الـ١٠٠ يوم</button>';
   h+='<h1>يوم '+arNum(d.n)+' <span class="mut" style="font-size:13px;font-weight:600">من '+arNum(dailyPlan().length)+'</span></h1>';
   h+='<div class="card"><div class="kv"><b>حالة اليوم</b><span>'+(st==='done'?'خلص ✓':(st==='started'?'بدأ':'لسه ما بدأتش'))+'</span></div>'
