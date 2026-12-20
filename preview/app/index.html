@@ -2498,6 +2498,11 @@ function sectionMediaHTML(sid){
 
 /* ---------- mind maps ---------- */
 const MBG=['#FF7A18','#2ED47A','#58A6FF','#A78BFA','#FFC24B','#FF5C5C','#22D3EE','#F472B6'];
+/* صيغة العدد العربي: ١ درس · درسان · ٣–١٠ دروس · ١١+ درسًا */
+function lessonWord(n){n=Math.abs(+n||0);var m=n%100;if(n===2)return 'درسان';if(m===0)return 'درس';if(m>=3&&m<=10)return 'دروس';return 'درسًا'}
+function branchWord(n){n=Math.abs(+n||0);var m=n%100;if(n===2)return 'فرعان';if(m===0)return 'فرع';if(m>=3&&m<=10)return 'فروع';return 'فرعًا'}
+function arLessons(n){n=Math.abs(+n||0);return n===2?'درسان':arNum(n)+' '+lessonWord(n)}
+function arBranches(n){n=Math.abs(+n||0);return n===2?'فرعان':arNum(n)+' '+branchWord(n)}
 function mindGroups(sid){
   const ls=DATA.lessons.filter(l=>l.s===sid);
   const byU={};
@@ -2534,14 +2539,14 @@ function mindTree(sid){
   const groups=mindGroups(sid);
   const total=DATA.lessons.filter(l=>l.s===sid).length;
   let h='<div class="mtree" id="mtree">';
-  h+='<div class="mroot"><b>'+esc(s.name)+'</b><span>'+arNum(total)+' درس · '+arNum(groups.length)+' فرع</span></div>';
+  h+='<div class="mroot"><b>'+esc(s.name)+'</b><span>'+arLessons(total)+' · '+arBranches(groups.length)+'</span></div>';
   h+='<div class="mbrs">';
   groups.forEach(function(g,gi){
     const col=MBG[gi%MBG.length];
     const open=gi===0||g.items.length<=8;
     h+='<div class="mbr" style="--mc:'+col+'">';
     if(g.items.length>8){
-      h+='<details '+(open?'open':'')+'><summary><div class="mbr-h"><i class="mdot"></i><b>'+esc(g.name)+'</b><span class="mn">'+arNum(g.items.length)+' درس</span></div></summary><div class="mbr-l">';
+      h+='<details '+(open?'open':'')+'><summary><div class="mbr-h"><i class="mdot"></i><b>'+esc(g.name)+'</b><span class="mn">'+arLessons(g.items.length)+'</span></div></summary><div class="mbr-l">';
       g.items.forEach(function(l){h+='<a class="mleaf" href="#/lesson/'+esc(l.id)+'">'+esc(l.t)+'</a>'});
       h+='</div></details>';
     }else{
@@ -2571,7 +2576,7 @@ function vMindIndex(){
   h+='<p class="mut">شكل العلم كله في خريطة واحدة: القسم ← فروعه ← دروسه. دوس على أي درس يفتح.</p>';
   h+='<div class="mcards">'+DATA.sections.map(s=>{
     const n=DATA.lessons.filter(l=>l.s===s.id).length;
-    return '<a class="mcard" href="#/mind/'+s.id+'"><b>'+esc(s.name)+'</b><span class="mut">'+arNum(n)+' درس · '+arNum(mindGroups(s.id).length)+' فرع</span></a>';
+    return '<a class="mcard" href="#/mind/'+s.id+'"><b>'+esc(s.name)+'</b><span class="mut">'+arLessons(n)+' · '+arBranches(mindGroups(s.id).length)+'</span></a>';
   }).join('')+'</div>';
   return h;
 }
@@ -2680,13 +2685,13 @@ function sectionMindSVG(sid){
     d.lines.forEach(function(txt,li){
       nodes+='<text x="'+x.toFixed(1)+'" y="'+(ty0+li*16).toFixed(1)+'" text-anchor="middle" font-size="'+d.fs+'" fill="var(--txt)">'+esc(txt)+'</text>';
     });
-    var cnt=arNum(d.g.items.length)+' درس', cwid=Math.round(mindMeasure(cnt,12.5))+18;
+    var cnt=arLessons(d.g.items.length), cwid=Math.round(mindMeasure(cnt,12.5))+18;
     nodes+='<rect x="'+(x-cwid/2).toFixed(1)+'" y="'+(by+(d.h-22)+4).toFixed(1)+'" width="'+cwid+'" height="18" rx="9" fill="var(--card)" stroke="'+col+'" stroke-opacity=".6" stroke-width="1"/>'
       +'<text x="'+x.toFixed(1)+'" y="'+(by+(d.h-22)+17).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--txt)">'+cnt+'</text></g>';
   });
   nodes+='<circle cx="'+cx+'" cy="'+cy+'" r="'+inner+'" fill="var(--org)" opacity=".14" stroke="var(--org)" stroke-width="2"/>'
        +'<text x="'+cx+'" y="'+(cy-3)+'" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--txt)">'+esc(nameStr)+'</text>'
-       +'<text x="'+cx+'" y="'+(cy+17)+'" text-anchor="middle" font-size="10.5" fill="var(--dim2)">'+arNum(total)+' درس · '+arNum(n)+' فرع</text>';
+       +'<text x="'+cx+'" y="'+(cy+17)+'" text-anchor="middle" font-size="10.5" fill="var(--dim2)">'+arLessons(total)+' · '+arBranches(n)+'</text>';
   return '<svg viewBox="0 0 '+CW+' '+H+'" class="mindsvg" preserveAspectRatio="xMidYMid meet">'+paths+nodes+'</svg>';
 }
 function vMind(sid){
@@ -3005,7 +3010,7 @@ function vSciLib(){
   SCILIB.sections.forEach(function(s){
     h+='<div class="card" style="margin-bottom:10px">';
     h+='<div class="row" style="align-items:center"><span class="n"><span class="t">'+esc(s.name)+'</span>'
-      +'<span class="s">'+arNum(s.lessons)+' درسًا · '+arNum(s.words)+' كلمة · '+arNum(s.terms)+' مصطلحًا · '+arNum(s.questions)+' سؤالًا</span></span>'
+      +'<span class="s">'+arLessons(s.lessons)+' · '+arNum(s.words)+' كلمة · '+arNum(s.terms)+' مصطلحًا · '+arNum(s.questions)+' سؤالًا</span></span>'
       +'<a class="badge org" href="#/section/'+s.id+'" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px">افتح القسم</a></div>';
     if(s.refs&&s.refs.length){
       h+='<details class="mdet" style="margin-top:8px"><summary>المصادر ('+arNum(s.refs.length)+')</summary><ul data-latin="1" style="margin:8px 0 0;padding-right:16px">'
@@ -3178,7 +3183,7 @@ function srcCardHTML(g){
     h+='<details class="mdet" style="margin:6px 0 0"><summary>كل الدروس ('+arNum(ids.length)+')</summary>'
       +'<div style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0">'+ids.slice(12).map(srcChipHTML).join('')+'</div></details>';
   }
-  h+='<p class="hint" style="margin:6px 0 0">'+arNum(ids.length)+' درسًا</p>';
+  h+='<p class="hint" style="margin:6px 0 0">'+arLessons(ids.length)+'</p>';
   return h+'</div>';
 }
 function srcListHTML(){
@@ -3846,7 +3851,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
   h+='<a class="card glass" href="#/review" style="display:block;border-color:rgba(232,92,8,.35)"><div style="display:flex;align-items:center;gap:10px"><span class="badge org">جلسة اليوم</span><span class="mut" style="margin-right:auto;font-size:12px">'+(duePill()?duePill()+' درسًا للمراجعة':'مفيش دروس مستحقة النهاردة')+' · ٢٥ دقيقة</span><svg class="ico chev"><use href="#i-chev"/></svg></div><b style="display:block;margin-top:8px;font-size:15px">٣ دروس + خمسة أسئلة + ملاحظة</b><span class="mut" style="font-size:12.5px">مراجعة متباعدة: ٣ أيام ← أسبوع ← ٣ أسابيع ← شهر</span></a>';
 
   h+='<h2><svg class="ico"><use href="#i-path"/></svg>مسارك الآن — '+stageName(st)+'</h2>';
-  h+='<div class="card"><b>'+STAGES[st].t+'</b><p class="mut" style="margin:4px 0 0">'+STAGES[st].d+'</p><div class="pbar"><i style="width:'+pctOf(stDone,stLessons.length)+'%"></i></div><p class="hint" style="margin-top:6px">'+(stDone?stDone+' من '+stLessons.length+' درسًا في هذه المرحلة':'لسه ما بدأتش — '+stLessons.length+' درسًا في المرحلة')+'</p></div>';
+  h+='<div class="card"><b>'+STAGES[st].t+'</b><p class="mut" style="margin:4px 0 0">'+STAGES[st].d+'</p><div class="pbar"><i style="width:'+pctOf(stDone,stLessons.length)+'%"></i></div><p class="hint" style="margin-top:6px">'+(stDone?stDone+' من '+stLessons.length+' '+lessonWord(stLessons.length)+' في هذه المرحلة':'لسه ما بدأتش — '+stLessons.length+' درسًا في المرحلة')+'</p></div>';
 
   if(today.length){
     h+='<h2><svg class="ico"><use href="#i-flame"/></svg>محطة اليوم</h2>';
@@ -3859,7 +3864,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
   h+='<h2><svg class="ico"><use href="#i-chart"/></svg>المراحل الخمس</h2>';
   h+=STAGES.map(s=>{
     const ls=lessonsOfStage(s.n),dn=ls.filter(id=>S.done[id]).length;
-    return '<a class="stage-card" href="#/stage/'+s.n+'"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+dn+' / '+ls.length+' درسًا</span><div class="pbar" style="margin-top:6px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+    return '<a class="stage-card" href="#/stage/'+s.n+'"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+dn+' / '+ls.length+' '+lessonWord(ls.length)+'</span><div class="pbar" style="margin-top:6px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
   }).join('');
 
   
@@ -3872,7 +3877,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
    +'<a class="tile" href="#/sources" style="grid-column:1/-1"><svg class="ico"><use href="#i-book"/></svg><b>فهرس المصادر</b><span>كل مرجع في التطبيق مرة واحدة، والدروس اللي بترجعله</span></a>'
    +'</div>';
   if(needBackup())h+='<h2><svg class="ico"><use href="#i-lock"/></svg>نسخة احتياطية</h2><div class="card tight" style="border-color:rgba(255,92,92,.45)"><b style="font-size:13.5px">تقدّمك محفوظ على الجهاز بس</b><p class="mut" style="margin:5px 0 9px;font-size:12.5px">مسح بيانات المتصفح أو تغيير الموبايل بيضيّع كل التقدم والملاحظات. نزّل نسخة كل فترة — دوسة واحدة.</p><button class="btn ghost sm" onclick="exportData()">نزّل نسخة احتياطية الآن</button> <a class="btn ghost sm" href="#/settings">الإعدادات</a></div>';
-  h+='<footer>مِضمار MIDMAR — '+TOT.lessons+' درسًا • '+TOT.drills+' تمرينًا • '+TOT.units+' وحدة • '+TOT.books+' مرجعًا<br>يعمل بالكامل بدون إنترنت — بياناتك على جهازك</footer>';
+  h+='<footer>مِضمار MIDMAR — '+TOT.lessons+' '+lessonWord(TOT.lessons)+' • '+TOT.drills+' تمرينًا • '+TOT.units+' وحدة • '+TOT.books+' مرجعًا<br>يعمل بالكامل بدون إنترنت — بياناتك على جهازك</footer>';
   return h;
 }
 function nextLesson(){
@@ -3888,11 +3893,11 @@ function vPath(){
   h+='<div class="timeline">';
   STAGES.forEach(s=>{
     const ls=lessonsOfStage(s.n),dn=ls.filter(id=>S.done[id]).length;
-    h+='<div class="tl" style="--dot:'+s.c+'"><a href="#/stage/'+s.n+'" style="display:block;text-decoration:none;color:inherit"><div class="stage-card" style="margin:0"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+s.d+'</span><div class="pbar" style="margin-top:7px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div><span class="s" style="margin-top:4px">'+dn+' / '+ls.length+' درسًا</span></span></div></a></div>';
+    h+='<div class="tl" style="--dot:'+s.c+'"><a href="#/stage/'+s.n+'" style="display:block;text-decoration:none;color:inherit"><div class="stage-card" style="margin:0"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+s.d+'</span><div class="pbar" style="margin-top:7px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div><span class="s" style="margin-top:4px">'+dn+' / '+ls.length+' '+lessonWord(ls.length)+'</span></span></div></a></div>';
   });
   h+='</div>';
   h+='<h2><svg class="ico"><use href="#i-clock"/></svg>خطة مقترحة</h2><div class="card"><p class="mut" style="margin:0 0 8px">بمعدل '+PER_WEEK+' دروس أسبوعيًا (حوالي 45 دقيقة للدرس + مراجعة):</p>';
-  var wk=0;STAGES.forEach(s=>{const n=lessonsOfStage(s.n).length,w=Math.ceil(n/PER_WEEK);wk+=w;h+='<div class="kv"><b>'+stageName(s.n)+'</b><span>'+w+' أسبوعًا — '+n+' درسًا</span></div>'});
+  var wk=0;STAGES.forEach(s=>{const n=lessonsOfStage(s.n).length,w=Math.ceil(n/PER_WEEK);wk+=w;h+='<div class="kv"><b>'+stageName(s.n)+'</b><span>'+w+' أسبوعًا — '+n+' '+lessonWord(n)+'</span></div>'});
   h+='<div class="kv"><b>الإجمالي</b><span>'+wk+' أسبوعًا (حوالي '+Math.round(wk/4.3)+' شهرًا)</span></div></div>';
   const cs=curStage();h+='<a class="btn block" href="#/stage/'+cs+'">ابدأ/كمّل '+stageName(cs)+'</a>';
   return h;
@@ -4007,7 +4012,7 @@ function vSection(sid){loadChunk(sid);
   if(sid==='injury'&&typeof mrSectionLinks==='function')h+=mrSectionLinks();
   h+='<h1>'+esc(sec.name)+'</h1>';
   h+='<p class="mut">'+esc(sec.desc||'')+'</p>';
-  h+='<div class="card tight"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge">'+ids.length+' درسًا</span><span class="badge grn">'+(dn?dn+' مكتمل':'لسه')+'</span><span class="badge org">'+pctOf(dn,ids.length)+'٪</span></div><div class="pbar" style="margin-top:9px"><i style="width:'+pctOf(dn,ids.length)+'%"></i></div></div>';
+  h+='<div class="card tight"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge">'+ids.length+' '+lessonWord(ids.length)+'</span><span class="badge grn">'+(dn?dn+' مكتمل':'لسه')+'</span><span class="badge org">'+pctOf(dn,ids.length)+'٪</span></div><div class="pbar" style="margin-top:9px"><i style="width:'+pctOf(dn,ids.length)+'%"></i></div></div>';
   if(sid==='measure')h+='<div class="split" style="margin-top:10px"><a class="tile" href="#/norms"><svg class="ico"><use href="#i-chart"/></svg><b>جداول القياس</b><span>'+DATA.norms.tables.length+' اختبارًا</span></a><a class="tile" href="#/forms"><svg class="ico"><use href="#i-chart"/></svg><b>استمارات التقييم</b><span>'+DATA.forms.forms.length+' استمارات</span></a></div>';
   h+='<a class="tile" href="#/mind/'+sid+'" style="margin-top:10px;display:flex"><svg class="ico"><use href="#i-chart"/></svg><b>خريطة القسم الذهنية</b><span>'+DATA.lessons.filter(function(x){return x.s===sid}).length+' درس</span></a>';
   h+=levelsBlockHTML(sid);
@@ -4214,7 +4219,7 @@ function vLevel(sid,n){
   var ls=lvLessons(sid,n), pct=lvPct(sid,n), unlocked=lvUnlocked(sid,n);
   var h='<button class="backbtn" onclick="go(\'#/section/'+sid+'\')"><svg class="ico sm"><use href="#i-chev"/></svg>'+esc(sec.name)+'</button>';
   h+='<h1>'+lvLabel(n,sid)+'</h1>';
-  h+='<p class="mut">'+esc(sec.name)+' · '+ls.length+' درسًا</p>';
+  h+='<p class="mut">'+esc(sec.name)+' · '+ls.length+' '+lessonWord(ls.length)+'</p>';
   h+='<div class="card tight"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge grn">'+(lvDoneCount(sid,n)?lvDoneCount(sid,n)+' مكتمل':'لسه')+'</span><span class="badge org">'+pct+'٪</span>'+(lvPassed(sid,n)?'<span class="badge gold">نجحت في الاختبار ✓</span>':'')+'</div><div class="pbar" style="margin-top:9px"><i style="width:'+pct+'%"></i></div></div>';
 
   h+='<h2>دروس المستوى</h2><div id="rows">'+ls.map(function(l,i){return lessonRow(l,i+1)}).join('')+'</div>';
@@ -4348,7 +4353,7 @@ function levelsBlockHTML(sid){
        '<b style="font-size:13.5px">'+lvLabel(n,sid)+'</b>'+
        '<span class="badge'+(lvPassed(sid,n)?' gold':' org')+'">'+p+'٪</span></div>'+
        '<div class="pbar" style="margin-top:7px"><i style="width:'+p+'%"></i></div>'+
-       '<div class="mut" style="font-size:11.5px;margin-top:4px">'+cnt+' درسًا'+(lvPassed(sid,n)?' · نجحت ✓':'')+'</div></a>';
+       '<div class="mut" style="font-size:11.5px;margin-top:4px">'+cnt+' '+lessonWord(cnt)+(lvPassed(sid,n)?' · نجحت ✓':'')+'</div></a>';
   }
   h+='</div>';
   return h;
@@ -4407,7 +4412,7 @@ function vAudit(){
       '<b style="font-size:13.5px">'+esc(x.name)+'</b>'+
       '<span class="badge '+(x.avg>=900?'grn':x.avg>=600?'org':'bad')+'">'+x.avg+' كلمة/درس</span></div>'+
       '<div class="mut" style="font-size:11.5px;margin-top:6px;line-height:1.9">'+
-      x.total+' درسًا · '+x.qs+' سؤالًا ('+x.why+' بشرح) · '+x.gl+' درسًا بمصطلحات · '+x.obj+' بأهداف · '+x.hw+' بواجب · '+x.src+' بمصادر<br>'+
+      x.total+' '+lessonWord(x.total)+' · '+x.qs+' سؤالًا ('+x.why+' بشرح) · '+x.gl+' '+lessonWord(x.gl)+' بمصطلحات · '+x.obj+' بأهداف · '+x.hw+' بواجب · '+x.src+' بمصادر<br>'+
       'أقصر درس: '+x.min+' كلمة · أطول درس: '+x.max+' كلمة</div>'+
       (x.short600?'<div style="margin-top:7px"><span class="badge bad">'+x.short600+' درسًا تحت ٦٠٠ كلمة</span></div>':'<div style="margin-top:7px"><span class="badge grn">✓ مفيش درس تحت ٦٠٠ كلمة</span></div>')+
       (x.deep?'<div style="margin-top:6px"><span class="badge gold">بنية موسوعية ✓</span></div>':'')+
@@ -6527,7 +6532,7 @@ function estMin(l){
 /* ---------- اسأل المدرّس (بحث في المحتوى نفسه) ---------- */
 var askQ='';
 function askPage(){
-  var h='<h1>اسأل المدرّس</h1><p class="mut">اكتب سؤالك بكلامك. المدرّس بيدوّر في محتوى مضمار نفسه ('+arNum(TOT.lessons)+' درس + المعجم + المراجع) ويرجعلك الإجابة من الدرس الأقرب مع اسم الدرس — مفيش تخمين ولا تأليف.</p>';
+  var h='<h1>اسأل المدرّس</h1><p class="mut">اكتب سؤالك بكلامك. المدرّس بيدوّر في محتوى مضمار نفسه ('+arNum(TOT.lessons)+' '+lessonWord(TOT.lessons)+' + المعجم + المراجع) ويرجعلك الإجابة من الدرس الأقرب مع اسم الدرس — مفيش تخمين ولا تأليف.</p>';
   h+='<input class="ask-in" id="askq" value="'+esc(askQ)+'" placeholder="مثال: إيه الفرق بين الفوسفاجين والجليكوليز؟ ولا: إزاي أقيّم قوة عضلة؟" onkeydown="if(event.key===\'Enter\')TEACH.askRun()">';
   h+='<div style="display:flex;gap:8px;margin-top:9px"><button class="btn org" style="flex:1" onclick="TEACH.askRun()"><svg class="ico sm"><use href="#i-search"/></svg> دوّر في المحتوى</button></div>';
   h+='<div class="ask-chips">'+['أنظمة الطاقة','الرباط الصليبي','تخطيط الحمل','اللياقة الهوائية','التغذية قبل التمرين'].map(function(s){
@@ -6706,7 +6711,7 @@ function memoryHTML(){
   var h='<h2><svg class="ico"><use href="#i-target"/></svg>ذاكرتك مع المدرّس</h2>';
   h+='<div class="card"><div class="tch-row">'+ring(acc,58,6,'var(--org)')+
      '<div><b style="font-size:14.5px">'+acc+'٪ دقة إجاباتك في الشرح التفاعلي</b>'+
-     '<p class="mut" style="margin:2px 0 0">'+n+' درس بدأته · '+ok+' صح · '+bad+' غلط</p></div></div>';
+     '<p class="mut" style="margin:2px 0 0">'+n+' '+lessonWord(n)+' بدأته · '+ok+' صح · '+bad+' غلط</p></div></div>';
   if(wk.length)h+='<p class="mut" style="margin:12px 0 4px;font-size:13px"><b>مصطلحات غلطت فيها:</b> '+wk.slice(0,6).map(esc).join(' · ')+'</p>';
   h+='<a class="btn ghost block" style="margin-top:10px" href="#/teach"><svg class="ico sm"><use href="#i-book"/></svg>افتح المدرّس</a></div>';
   return h;
