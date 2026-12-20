@@ -3604,15 +3604,16 @@ function drillApplyHTML(lid){
   var D=DATA.drills||[], l=LBYID[lid]||{}, d=null, how='';
   var own=D.filter(function(x){return x.lesson_ids&&x.lesson_ids.indexOf(lid)>=0});
   if(own.length){d=own[0];how='own'}
-  if(!d&&l.tp){
-    var tp=String(l.tp).trim();
-    var byT=D.filter(function(x){return String(x.topic||'').trim()===tp});
-    if(byT.length){d=byT[0];how='topic'}
-  }
-  if(!d&&l.s){
-    var sn=(SEC[l.s]||{}).name||'';
-    var byS=D.filter(function(x){var t=String(x.topic||'');return t&&sn&&(t.indexOf(sn)>=0||sn.indexOf(t)>=0)});
-    if(byS.length){d=byS[0];how='sec'}
+  if(!d){
+    var words=function(t){return String(t||'').replace(/[\u064B-\u0652]/g,'').split(/[\s،.:؛\-()]+/).filter(function(w){return w.length>3})};
+    var lw=words((l.t||'')+' '+(l.tp||'')+' '+(((SEC[l.s]||{}).name)||''));
+    var best=null;
+    D.forEach(function(x){
+      if(best)return;
+      var dw=words((x.topic||'')+' '+(x.n||''));
+      for(var i=0;i<dw.length;i++){if(lw.indexOf(dw[i])>=0){best=x;return}}
+    });
+    if(best){d=best;how='word'}
   }
   if(!d&&D.length){
     var h=0;for(var i=0;i<lid.length;i++)h=(h*31+lid.charCodeAt(i))>>>0;
