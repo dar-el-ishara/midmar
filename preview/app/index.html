@@ -3924,7 +3924,7 @@ function vDay(n){
   if(qs.length&&ls.every(function(l){return l.q&&l.q.length})){
     var right=0,answered=0;
     qs.forEach(function(x){var a=(S.quiz[x.id]||{})[x.qi];if(a!=null){answered++;if(a===LBYID[x.id].q[x.qi].c)right++}});
-    h+='<h2>اختبار اليوم ('+arNum(qs.length)+' أسئلة)</h2>';
+    h+='<h2>اختبار اليوم <span class="badge org" style="font-size:12.5px">'+arNum(qs.length)+' أسئلة</span></h2>';
     qs.forEach(function(x,idx){
       var l=LBYID[x.id],q=l.q[x.qi],a=(S.quiz[x.id]||{})[x.qi];
       h+='<div class="card"><b style="font-size:14px">'+arNum(idx+1)+'. '+esc(q.q)+'</b><div style="margin-top:8px">';
