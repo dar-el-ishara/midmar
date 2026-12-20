@@ -115,6 +115,8 @@ function lib12DrillBlock(sp){
   h+='<div class="card">'+h2+'</div>';
   h+='<div id="l12rows"></div>';
   h+='<p class="hint" id="l12more" style="text-align:center;margin:14px 0"></p>';
+  /* بند ٢: التمارين اللي بالرسمة كانت مبنية في كود مش موصول بأي صفحة — بتتضاف هنا بنفس البحث والفلتر */
+  if(typeof mmpCardsHTML==='function')h+=mmpCardsHTML();
   return h;
 }
 
@@ -201,8 +203,18 @@ function lib12Filter(){
     r.style.display=show?'':'none';
     if(ok)vis++;
   }
+  /* بند ٢: التمارين بالرسمة بتدخل نفس البحث والفلتر والعدّاد */
+  var mmpAll=document.querySelectorAll('#dmmps .mmpitem'),mmpVis=0;
+  for(i=0;i<mmpAll.length;i++){
+    var it=mmpAll[i],ok2=true;
+    if(L12.t&&ok2)ok2=(L12.t==='__none__')?(!it.dataset.topic):(it.dataset.topic===L12.t);
+    if(q&&ok2)ok2=(it.dataset.name||'').indexOf(q)>=0;
+    it.style.display=ok2?'':'none';
+    if(ok2)mmpVis++;
+  }
+  var mh=$('dmmpsh'); if(mh)mh.style.display=mmpVis?'':'none';
   var c=$('l12count');
-  if(c)c.textContent=anyFilter||q?('النتائج: '+arNum(vis)+' من '+arNum(DATA.drills.length)+' تمرينًا'):('كل التمارين: '+arNum(DATA.drills.length)+' تمرينًا');
+  if(c)c.textContent=(anyFilter||q)?('النتائج: '+arNum(vis+mmpVis)+' من '+arNum(DATA.drills.length+mmpAll.length)+' تمرينًا'+(mmpVis?' · منها '+arNum(mmpVis)+' بالرسمة':'')):('كل التمارين: '+arNum(DATA.drills.length+mmpAll.length)+' تمرينًا — '+arNum(vis+mmpVis)+' ظاهر');
   var m=$('l12more');
   if(m){
     var left=paginate?Math.max(0,DATA.drills.length-L12.shown):0;
