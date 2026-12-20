@@ -3646,6 +3646,7 @@ function drillsBoot(){
     F.drills=F.drills||{};Object.keys(P.facets||{}).forEach(function(k){F.drills[k]=P.facets[k]});
     var LK=P.links||{};
     (DATA.drills||[]).forEach(function(x){if(x.lesson_ids&&x.lesson_ids.length)x.lesson_ids=x.lesson_ids.filter(function(lid){return !(LK[lid]&&LK[lid]!==x.id)})});
+    Object.keys(LK).forEach(function(lid){var dd=DBYID[LK[lid]];if(dd){dd.lesson_ids=dd.lesson_ids||[];if(dd.lesson_ids.indexOf(lid)<0)dd.lesson_ids.push(lid)}});
     add.forEach(function(d){if(!DBYID[d.id]){DATA.drills.push(d);DBYID[d.id]=d}});
     window.__ldDrills=0;try{render()}catch(e){}
   };
