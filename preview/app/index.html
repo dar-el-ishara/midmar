@@ -2604,66 +2604,79 @@ function sectionMindSVG(sid){
   const total=DATA.lessons.filter(l=>l.s===sid).length;
   const n=groups.length;
   if(!n)return '';
-  const CW=mindCardW(), BELT=44, cx=CW/2;
+  const CW=mindCardW(), BELT=44, cx=CW/2, GAP=10;
   const nameStr=String(s.name||'');
   const inner=Math.max(52,Math.min(112,Math.round(mindMeasure(nameStr,13.5)/2)+14));
   const cols=(typeof MBG!=='undefined'&&MBG.length)?MBG:['#58A6FF','#2ED47A','#FFC24B','#FF7A18','#E85C08'];
   const items=groups.map(function(g,i){
     var label=String(g.name||'').replace(/\u2026/g,'،');
-    var fs=12, lines=mindWrapLabel(label,fs,106);
+    var fs=12, lines=mindWrapLabel(label,fs,100);
     var wmax=0; lines.forEach(function(t){wmax=Math.max(wmax,mindMeasure(t,fs))});
-    if(wmax>106){fs=11;wmax=0;lines.forEach(function(t){wmax=Math.max(wmax,mindMeasure(t,fs))})}
-    var bw=Math.max(84,Math.min(150,Math.ceil(wmax)+22));
+    if(wmax>100){fs=11;wmax=0;lines.forEach(function(t){wmax=Math.max(wmax,mindMeasure(t,fs))})}
+    var bw=Math.max(84,Math.min(126,Math.ceil(wmax)+22));
     var bh=lines.length>1?48:34;
-    return {g:g,i:i,lines:lines,fs:fs,bw:bw,bh:bh,col:cols[i%cols.length]};
+    return {g:g,lines:lines,fs:fs,w:bw,h:bh+22,col:cols[i%cols.length],ang:-Math.PI/2+(i+0.5)*2*Math.PI/n};
   });
-  var ang=items.map(function(d){return -Math.PI/2+(d.i+0.5)*2*Math.PI/n});
-  var RxCap=260, Rx=RxCap;
-  items.forEach(function(d,k){
-    var c=Math.abs(Math.cos(ang[k])), room=cx-BELT-d.bw/2;
-    Rx=Math.min(Rx, c>0.08?room/c:RxCap);
-  });
-  Rx=Math.max(60,Math.min(RxCap,Rx));
-  function rectAt(d,k,Rx,Ry){
-    var x=Math.cos(ang[k])*Rx, y=Math.sin(ang[k])*Ry;
-    return {x0:x-d.bw/2,x1:x+d.bw/2,y0:y-(d.bh+22)/2,y1:y+(d.bh+22)/2,x:x,y:y};
-  }
-  function distRect(r){
-    var dx=r.x0>0?r.x0:(r.x1<0?-r.x1:0), dy=r.y0>0?r.y0:(r.y1<0?-r.y1:0);
-    return Math.sqrt(dx*dx+dy*dy);
-  }
-  var Ry=Math.max(Rx,90), rs=null;
-  for(var t=0;t<700;t++){
-    var cand=items.map(function(d,k){return rectAt(d,k,Rx,Ry)}), ok=true;
-    for(var a=0;a<cand.length&&ok;a++){
-      if(distRect(cand[a])<inner+10){ok=false;break}
-      for(var b=a+1;b<cand.length;b++){
-        if(cand[a].x0-8<cand[b].x1&&cand[b].x0-8<cand[a].x1&&cand[a].y0-8<cand[b].y1&&cand[b].y0-8<cand[a].y1){ok=false;break}
+  /* نصف قطر أفقي أقصى يسمح بمرور الصندوق داخل الحزام */
+  var Rx=cx-BELT-Math.max.apply(null,items.map(function(d){return d.w/2}));
+  items.forEach(function(d){var c=Math.abs(Math.cos(d.ang));if(c>0.08)Rx=Math.min(Rx,(cx-BELT-d.w/2)/c)});
+  Rx=Math.max(70,Rx);
+  var Ry=Math.max(110,Rx*1.15);
+  items.forEach(function(d){d.x=cx+Math.cos(d.ang)*Rx; d.y=Math.sin(d.ang)*Ry});
+  /* استرخاء: ما فيش صندوقين يتلامسوا، وما فيش صندوق يلمس دايرة المركز */
+  function clampX(d){d.x=Math.max(BELT+d.w/2,Math.min(CW-BELT-d.w/2,d.x))}
+  items.forEach(clampX);
+  for(var it=0;it<400;it++){
+    var moved=false;
+    for(var a=0;a<items.length;a++){
+      for(var b=a+1;b<items.length;b++){
+        var p=items[a],q=items[b];
+        var ox=Math.min(p.x+p.w/2,q.x+q.w/2)-Math.max(p.x-p.w/2,q.x-q.w/2)+GAP;
+        var oy=Math.min(p.y+p.h/2,q.y+q.h/2)-Math.max(p.y-p.h/2,q.y-q.h/2)+GAP;
+        if(ox>0&&oy>0){
+          moved=true;
+          if(oy<=ox){
+            var sg=(p.y===q.y)?(a%2?1:-1):(p.y<q.y?-1:1);
+            p.y+=sg*oy/2; q.y-=sg*oy/2;
+          }else{
+            var sx=(p.x===q.x)?(a%2?1:-1):(p.x<q.x?-1:1);
+            p.x+=sx*ox/2; q.x-=sx*ox/2; clampX(p); clampX(q);
+          }
+        }
+      }
+      var dd=Math.sqrt(items[a].x*items[a].x+(items[a].y)*(items[a].y));
+      var need=inner+8;
+      var dx=items[a].x-cx, dy=items[a].y;
+      var lim=Math.min(dx>0?dx-(need+items[a].w/2)*0+0:0,0);
+      if(Math.abs(dx)<need+items[a].w/2-GAP){
+        /* الصندوق قريب أفقيًا من المركز: أبعد رأسيًا */
+        var req=need+items[a].h/2;
+        if(Math.abs(dy)<req){items[a].y=dy>=0?req:-req;moved=true}
       }
     }
-    if(ok){rs=cand;break}
-    Ry+=5;
+    if(!moved)break;
   }
-  if(!rs)rs=items.map(function(d,k){return rectAt(d,k,Rx,Ry)});
-  var half=0;
-  rs.forEach(function(r){half=Math.max(half,Math.max(Math.abs(r.y0),Math.abs(r.y1)))});
-  var H=Math.max(2*(inner+20),Math.round(2*half+20));
-  var cy=H/2, paths='', nodes='';
-  items.forEach(function(d,k){
-    var r=rs[k], x=r.x, y=cy+r.y, col=d.col, c=Math.cos(ang[k]), si=Math.sin(ang[k]);
+  var top=0,bot=0;
+  items.forEach(function(d){top=Math.min(top,d.y-d.h/2);bot=Math.max(bot,d.y+d.h/2)});
+  var H=Math.max(Math.round(bot-top+24),Math.round(2*inner+40));
+  var cy=-top+12;
+  var paths='',nodes='';
+  items.forEach(function(d){
+    var x=d.x, y=cy+d.y, col=d.col;
+    var c=Math.cos(d.ang), si=Math.sin(d.ang);
     var p0x=cx+c*inner, p0y=cy+si*inner;
-    var tx=Math.abs(c)>0.001?(d.bw/2)/Math.abs(c):1e9;
-    var ty=Math.abs(si)>0.001?(d.bh/2)/Math.abs(si):1e9;
+    var tx=Math.abs(c)>0.001?(d.w/2)/Math.abs(c):1e9;
+    var ty=Math.abs(si)>0.001?((d.h-22)/2)/Math.abs(si):1e9;
     var tt=Math.min(tx,ty);
     var p1x=x-c*tt, p1y=y-si*tt;
     paths+='<path d="M '+p0x.toFixed(1)+' '+p0y.toFixed(1)+' L '+p1x.toFixed(1)+' '+p1y.toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="2" opacity=".55"/>';
-    var bx=r.x0, by=y-d.bh/2;
-    nodes+='<g><rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+d.bw+'" height="'+d.bh+'" rx="10" fill="'+col+'1f" stroke="'+col+'" stroke-width="1.2"/>';
+    var bx=x-d.w/2, by=y-(d.h-22)/2;
+    nodes+='<g><rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+d.w+'" height="'+(d.h-22)+'" rx="10" fill="'+col+'1f" stroke="'+col+'" stroke-width="1.2"/>';
     var ty0=y-((d.lines.length-1)*8)+4.5;
     d.lines.forEach(function(txt,li){
-      nodes+='<text x="'+(bx+d.bw/2).toFixed(1)+'" y="'+(ty0+li*16).toFixed(1)+'" text-anchor="middle" font-size="'+d.fs+'" fill="var(--txt)">'+esc(txt)+'</text>';
+      nodes+='<text x="'+x.toFixed(1)+'" y="'+(ty0+li*16).toFixed(1)+'" text-anchor="middle" font-size="'+d.fs+'" fill="var(--txt)">'+esc(txt)+'</text>';
     });
-    nodes+='<text x="'+(bx+d.bw/2).toFixed(1)+'" y="'+(by+d.bh+17).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--dim2)">'+arNum(d.g.items.length)+' درس</text></g>';
+    nodes+='<text x="'+x.toFixed(1)+'" y="'+(by+(d.h-22)+17).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--dim2)">'+arNum(d.g.items.length)+' درس</text></g>';
   });
   nodes+='<circle cx="'+cx+'" cy="'+cy+'" r="'+inner+'" fill="var(--org)" opacity=".14" stroke="var(--org)" stroke-width="2"/>'
        +'<text x="'+cx+'" y="'+(cy-3)+'" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--txt)">'+esc(nameStr)+'</text>'
