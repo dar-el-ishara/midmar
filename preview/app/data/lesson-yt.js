@@ -12855,5 +12855,40 @@ window.MDM_LESSON_YT = {
    "الجري أخطر من الدراجة لأن التكلفة الميكانيكية أعلى (فرملة غريبة وارتطام)، والدراجة والمشي على منحدر بدائل أأمن — ومفيش حد جرعة واضح في الأبحاث، فالأفضل تفكير بـ«عنقود مخاطر» مش برقم",
    "ناقص: خطة أسبوع للمدرب وربط الحمل بجدول المباريات — الفيديو مراجعة أبحاث عامة مش كرة قدم"
   ]
+ },
+ "09-025": {
+  "id": "w2mbvtpQKrM",
+  "t": "Distance and displacement in one dimension | One-dimensional motion | AP Physics 1 | Khan Academy",
+  "ch": "Khan Academy",
+  "by": "خان أكاديمي — الفرق بين المسافة (طول المسار) والإزاحة (من نقطة لنقطة) بشرح مرئي قصير",
+  "en": 1
+ },
+ "09-066": {
+  "id": "OHGE68ZS8g4",
+  "t": "Three stages of learning movement",
+  "ch": "Sport Science Collective",
+  "by": "قناة علوم رياضية — مراحل تعلم المهارة الثلاث (معرفية، ترابطية، تلقائية) في دقيقتين",
+  "en": 1
+ },
+ "12-034": {
+  "id": "X5YyunLZzBc",
+  "t": "FIFA 11+ Injury Prevention Program (Plus FREE Handouts)",
+  "ch": "E3 Rehab",
+  "by": "E3 Rehab (علاج طبيعي) — برنامج FIFA 11+ كامل لوقاية إصابات الجزء السفلي بترتيب الحصة",
+  "en": 1
+ },
+ "12-035": {
+  "id": "4wW4aZPCVx0",
+  "t": "The Nordic Hamstring Debate: What The Evidence Actually Says",
+  "ch": "Global Performance Insights",
+  "by": "مراجعة أدلة — إيه اللي الأبحاث بتقوله فعلًا عن تمرين النوردك للهامسترنج",
+  "en": 1
+ },
+ "seed-fb2": {
+  "id": "-sxiQzCWMWs",
+  "t": "13 Small Sided Games for Youth Soccer Practice Sessions (SSG's) - Use Constraints to Teach",
+  "ch": "Coach KW - 7v7 & 9v9 Soccer",
+  "by": "مدرب ناشئين — ١٣ لعبة مصغّرة بقواعد تُقيّد اللعب لتوجيه السلوك داخل الحصة",
+  "en": 1
  }
 };
