@@ -409,7 +409,8 @@ html[data-theme="light"] .body p,html[data-theme="light"] .body li{opacity:1}
 .dcard{min-width:0}
 .dcard .dt{overflow-wrap:anywhere}
 .vitem .vth{width:86px;height:52px;border-radius:11px;background:#000;overflow:hidden;flex:none;display:grid;place-items:center;position:relative}
-.vitem .vth img{width:100%;height:100%;object-fit:cover;opacity:.92}
+.vitem .vth img{width:100%;height:100%;object-fit:cover;opacity:1;filter:brightness(1.42) contrast(1.05) saturate(1.06)}
+.vitem .vth:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.18));pointer-events:none}
 .vitem .vth .pl{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:#fff;font-size:20px;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .vitem .vt{font-size:13.5px;font-weight:800;line-height:1.5}
 .vitem .vm{font-size:11.5px;color:var(--dim2);margin-top:2px}
