@@ -3621,12 +3621,16 @@ function applyLoad(){
 function drillApplyHTML(lid){
   var AP=(window.MDM_LESSON_APPLY||{})[lid];
   if(AP){
-    var st=AP.steps||AP;
-    if(st&&st.length){
-      return '<h2><svg class="ico"><use href="#i-ball"/></svg>طبّق على الملعب</h2><div class="card"><ol style="margin:0;padding-right:18px">'
-        +st.map(function(x){return '<li style="margin-bottom:8px;line-height:1.8">'+esc(typeof x==='string'?x:(x.t||''))+'</li>'}).join('')
-        +'</ol></div>';
+    var st=AP.steps||[];
+    var head='<h2><svg class="ico"><use href="#i-ball"/></svg>طبّق على الملعب</h2>';
+    if(st.length){
+      return head+'<div class="card"><ol style="margin:0;padding-right:18px">'
+        +st.map(function(x){return '<li style="margin-bottom:9px;line-height:1.85">'+esc(typeof x==='string'?x:(x.t||''))+'</li>'}).join('')
+        +'</ol>'
+        +(AP.basis?'<p class="hint" style="margin:10px 0 0">من الدرس: '+esc(AP.basis)+'</p>':'')
+        +'</div>';
     }
+    if(AP.why)return head+'<div class="card"><p class="mut" style="margin:0">'+esc(AP.why)+'</p></div>';
   }
   var l=LBYID[lid]||{};
   var d=(DATA.drills||[]).filter(function(x){return x.lesson_ids&&x.lesson_ids.indexOf(lid)>=0})[0];
