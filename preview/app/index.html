@@ -2589,16 +2589,25 @@ function sectionMindSVG(sid){
     const x=cx+Math.cos(a)*R, y=cy+Math.sin(a)*R;
     const col=cols[i%cols.length];
     const label=String(g.name||'').replace(/\u2026/g,'،');
-    const lines=(typeof mindSplit==='function')?mindSplit(label):[label];
-    const bh=lines.length>1?46:34, bw=Math.max(104,Math.min(150,Math.ceil(mindMeasure(label,11))+26));
+    var lines=[];
+    (function(){
+      var words=label.split(/\s+/),cur='';
+      words.forEach(function(w){
+        if((cur+' '+w).trim().length<=18){cur=(cur+' '+w).trim()}
+        else{if(cur)lines.push(cur);cur=w}
+      });
+      if(cur)lines.push(cur);
+      if(lines.length>3){lines=lines.slice(0,3);lines[2]=lines[2].slice(0,16)+'…'}
+    })();
+    const bh=lines.length>2?58:(lines.length>1?46:34);
+    var wmax=0; lines.forEach(function(s){wmax=Math.max(wmax,mindMeasure(s,11))});
+    const bw=Math.max(96,Math.min(152,Math.ceil(wmax)+24));
     paths+='<path d="M '+cx+' '+cy+' Q '+((cx+x)/2)+' '+((cy+y)/2-14)+' '+x+' '+y+'" fill="none" stroke="'+col+'" stroke-width="2" opacity=".55"/>';
     nodes+='<g><rect x="'+(x-bw/2)+'" y="'+(y-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="10" fill="'+col+'1f" stroke="'+col+'" stroke-width="1.2"/>';
-    if(lines.length>1){
-      nodes+='<text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="11.5" fill="var(--txt)">'+esc(lines[0])+'</text>'
-            +'<text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="11.5" fill="var(--txt)">'+esc(lines[1])+'</text>';
-    } else {
-      nodes+='<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11.5" fill="var(--txt)">'+esc(lines[0])+'</text>';
-    }
+    var ty=y-((lines.length-1)*7)+4;
+    lines.forEach(function(s,li){
+      nodes+='<text x="'+x+'" y="'+(ty+li*14)+'" text-anchor="middle" font-size="11" fill="var(--txt)">'+esc(s)+'</text>';
+    });
     nodes+='<text x="'+x+'" y="'+(y+bh/2+13)+'" text-anchor="middle" font-size="10.5" fill="var(--dim2)">'+arNum(g.items.length)+' درس</text></g>';
   });
   nodes+='<circle cx="'+cx+'" cy="'+cy+'" r="'+inner+'" fill="var(--org)" opacity=".14" stroke="var(--org)" stroke-width="2"/>'
