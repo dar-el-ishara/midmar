@@ -2580,7 +2580,7 @@ function sectionMindSVG(sid){
   const total=DATA.lessons.filter(l=>l.s===sid).length;
   const n=groups.length;
   if(!n)return '';
-  const CW=660, CH=600, cx=CW/2, cy=CH/2, R=206;
+  const CW=720, CH=620, cx=CW/2, cy=CH/2, R=196;
   const inner=Math.max(76,Math.min(150,Math.ceil(mindMeasure(String(s.name||''),12))+52));
   let paths='', nodes='';
   const cols=(typeof MBG!=='undefined'&&MBG.length)?MBG:['#58A6FF','#2ED47A','#FFC24B','#FF7A18','#E85C08'];
@@ -2602,7 +2602,7 @@ function sectionMindSVG(sid){
     const bh=lines.length>2?58:(lines.length>1?46:34);
     var wmax=0; lines.forEach(function(s){wmax=Math.max(wmax,mindMeasure(s,11))});
     const bw=Math.max(96,Math.min(152,Math.ceil(wmax)+24));
-    var bx=Math.max(10,Math.min(CW-bw-10,x-bw/2));
+    var bx=Math.max(34,Math.min(CW-bw-34,x-bw/2));
     var ax=bx+bw/2;
     paths+='<path d="M '+cx+' '+cy+' Q '+((cx+ax)/2)+' '+((cy+y)/2-14)+' '+ax+' '+y+'" fill="none" stroke="'+col+'" stroke-width="2" opacity=".55"/>';
     nodes+='<g><rect x="'+bx+'" y="'+(y-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="10" fill="'+col+'1f" stroke="'+col+'" stroke-width="1.2"/>';
@@ -2610,7 +2610,7 @@ function sectionMindSVG(sid){
     lines.forEach(function(s,li){
       nodes+='<text x="'+ax+'" y="'+(ty+li*14)+'" text-anchor="middle" font-size="11" fill="var(--txt)">'+esc(s)+'</text>';
     });
-    nodes+='<text x="'+ax+'" y="'+(y+bh/2+13)+'" text-anchor="middle" font-size="10.5" fill="var(--dim2)">'+arNum(g.items.length)+' درس</text></g>';
+    nodes+='<text x="'+ax+'" y="'+(y+bh/2+20)+'" text-anchor="middle" font-size="12" fill="var(--dim2)">'+arNum(g.items.length)+' درس</text></g>';
   });
   nodes+='<circle cx="'+cx+'" cy="'+cy+'" r="'+inner+'" fill="var(--org)" opacity=".14" stroke="var(--org)" stroke-width="2"/>'
        +'<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="13" font-weight="800" fill="var(--txt)">'+esc(String(s.name||''))+'</text>'
