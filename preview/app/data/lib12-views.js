@@ -16,7 +16,7 @@ var LIB12=[
   {id:'academy',n:'إدارة الأكاديميات',d:'التنظيم والإدارة وتشغيل الأكاديمية.',secs:['manage']}
 ];
 var LV_AR={1:'مبتدئ',2:'متوسط',3:'متقدم'};
-var L12={age:0,lv:0,g:'',b:'',t:'',shown:40};
+var L12={age:0,lv:0,g:'',b:'',t:'',kind:'field',shown:40};
 function lib12Spec(id){for(var i=0;i<LIB12.length;i++)if(LIB12[i].id===id)return LIB12[i];return null}
 function lib12Facets(){var F=window.MIDMAR_DRILL_FACETS;return (F&&F.drills)?F.drills:null}
 function lib12Goals(){var F=window.MIDMAR_DRILL_FACETS;return (F&&F.meta&&F.meta.goals)?F.meta.goals:[]}
@@ -26,7 +26,7 @@ function lib12Drills(sp){if(!sp||!sp.drills)return 0;var F=lib12Facets();return 
 function lib12LessonsUnique(){var seen={},n=0;for(var i=0;i<LIB12.length;i++){var sp=LIB12[i];for(var j=0;j<DATA.lessons.length;j++){var l=DATA.lessons[j];if(sp.secs.indexOf(l.s)>=0&&!seen[l.id]){seen[l.id]=1;n++}}}return n}
 /* تدقيق: أي درس في التطبيق مش تابع لأي تخصص من الـ١٢ (المفروض صفر) */
 function lib12Orphans(){var seen={},out=[];for(var i=0;i<LIB12.length;i++){var sp=LIB12[i];for(var j=0;j<DATA.lessons.length;j++){if(sp.secs.indexOf(DATA.lessons[j].s)>=0)seen[DATA.lessons[j].id]=1}}for(var k=0;k<DATA.lessons.length;k++)if(!seen[DATA.lessons[k].id])out.push(DATA.lessons[k].id);return out}
-function lib12Reset(){L12.age=0;L12.lv=0;L12.g='';L12.b='';L12.t='';L12.shown=40}
+function lib12Reset(){L12.age=0;L12.lv=0;L12.g='';L12.b='';L12.t='';L12.kind='field';L12.shown=40}
 
 function vLib12(){
   var F=lib12Facets(),nd=F?Object.keys(F).length:0,h='';
@@ -109,6 +109,7 @@ function lib12DrillBlock(sp){
   h2+=lib12Chips('العمر',ageItems(),'age');
   h2+=lib12Chips('المستوى',[{v:1,t:'مبتدئ'},{v:2,t:'متوسط'},{v:3,t:'متقدم'}],'lv');
   h2+=lib12Chips('الهدف',goalItems(),'g');
+  h2+=lib12Chips('نوع التمرين',[{v:'field',t:'حصص/ملعب'},{v:'theory',t:'نظري'}],'kind');
   h2+=lib12Chips('النوع',blockItems(F),'b');
   h2+=lib12Chips('الموضوع',topicItems(F),'t');
   h2+='<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><p class="hint" id="l12count" style="margin:0;flex:1"></p><button class="btn ghost sm" onclick="lib12Clear()" style="min-height:44px">مسح الفلاتر</button></div>';
@@ -173,7 +174,8 @@ function lib12Row(d){
   sub.push(f.t?f.t:'غير مصنّف');
   if(f.lv&&LV_AR[f.lv])sub.push(LV_AR[f.lv]);
   if(d.minutes)sub.push(arNum(d.minutes)+' د');
-  return '<a class="row drillrow" data-a0="'+(f.a0==null?'':f.a0)+'" data-a1="'+(f.a1==null?'':f.a1)+'" data-lv="'+(f.lv==null?'':f.lv)+'" data-g="'+(f.g||'')+'" data-b="'+(f.b||'')+'" data-t="'+(f.t||'')+'" data-name="'+esc(nm)+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(sub.join(' · '))+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+  var kk=(d.kind==='theory'||f.b==='نظري'||f.t==='تطبيق نظري')?'theory':'field';
+  return '<a class="row drillrow" data-kind="'+kk+'" data-a0="'+(f.a0==null?'':f.a0)+'" data-a1="'+(f.a1==null?'':f.a1)+'" data-lv="'+(f.lv==null?'':f.lv)+'" data-g="'+(f.g||'')+'" data-b="'+(f.b||'')+'" data-t="'+(f.t||'')+'" data-name="'+esc(nm)+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(sub.join(' · '))+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
 }
 function lib12Load(n){
   var box=$('l12rows');if(!box)return;
@@ -198,6 +200,7 @@ function lib12Filter(){
     if(L12.g&&ok)ok=(L12.g==='__none__')?(!d.g):(d.g===L12.g);
     if(L12.b&&ok)ok=(d.b===L12.b);
     if(L12.t&&ok)ok=(L12.t==='__none__')?(!d.t):(d.t===L12.t);
+    if(L12.kind&&ok)ok=(d.kind===L12.kind);
     if(q&&ok)ok=(d.name||'').indexOf(q)>=0;
     var show=ok&&(!paginate||i<L12.shown);
     r.style.display=show?'':'none';
