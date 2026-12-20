@@ -3607,7 +3607,12 @@ function drillApplyHTML(lid){
   var secName=(SEC[l.s]||{}).name||'القسم';
   var libHref='#/lib/'+encodeURIComponent(l.s||'football');
   if(!d){
-    return '<h2><svg class="ico"><use href="#i-ball"/></svg>طبّق على الملعب</h2><div class="card">'
+    var secHasDrills=(DATA.drills||[]).some(function(x){
+      return (x.lesson_ids||[]).some(function(id){var ll=LBYID[id];return ll&&ll.s===l.s});
+    });
+    var head='<h2><svg class="ico"><use href="#i-ball"/></svg>طبّق على الملعب</h2>';
+    if(!secHasDrills)return head+'<div class="card"><p class="mut" style="margin:0">مفيش تمارين مرتبطة بالقسم ده لسه.</p></div>';
+    return head+'<div class="card">'
       +'<p class="mut" style="margin:0 0 8px">مفيش تمرين مربوط بالدرس ده لسه.</p>'
       +'<a class="row" href="'+libHref+'"><span class="n"><span class="t">مكتبة التمارين — '+esc(secName)+'</span><span class="s">شوف تمارين القسم واختار اللي يناسبك</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'
       +'</div>';
