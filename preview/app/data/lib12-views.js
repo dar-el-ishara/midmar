@@ -189,7 +189,7 @@ function lib12Load(n){
 function lib12Filter(){
   var box=$('l12rows');if(!box)return;
   var q=norm(($('l12q')||{value:''}).value);
-  var anyFilter=(L12.age||L12.lv||L12.g||L12.b||L12.t);
+  var anyFilter=(L12.age||L12.lv||L12.g||L12.b||L12.t||(L12.kind&&L12.kind!=='field'));
   var paginate=!q&&!anyFilter;
   lib12Load(paginate?Math.max(40,L12.shown):DATA.drills.length);
   var rows=box.querySelectorAll('.drillrow'),vis=0,i,r,d,ok;
