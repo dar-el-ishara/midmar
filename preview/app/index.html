@@ -3611,7 +3611,23 @@ function lessonRow(l,idx,withSec){   const d=S.done[l.id];   const secN=(withSec
 var DRILLMAP={'06-001':'ex01','06-002':'ex02','06-009':'ex03','06-004':'ex04','seed-fb2':'ex05','16-029':'ex06','06-021':'ex07','06-007':'ex08','06-010':'ex09','16-018':'ex10','06-022':'ex11','07-002':'ex12','06-023':'ex13','06-020':'ex14','06-019':'ex15','10-105':'ex16','06-024':'ex17','06-003':'ex18','16-013':'ex19','16-040':'ex20'};
 function mmpEx(id){try{return (typeof MMPS!=='undefined')?MMPS.byId(id):null}catch(e){return null}}
 function mmpSvg(id,size){var e=mmpEx(id);if(!e||!e.fn)return'';try{return e.fn({size:size||760})}catch(err){return''}}
+function applyLoad(){
+  if(window.MDM_LESSON_APPLY||window.__apFail)return !!window.MDM_LESSON_APPLY;
+  if(!window.__apLoad){window.__apLoad=1;var sc=document.createElement('script');sc.src='data/lesson-apply.js';
+    sc.onload=function(){window.__apLoad=0;render()};
+    sc.onerror=function(){window.__apLoad=0;window.__apFail=1};document.head.appendChild(sc)}
+  return false;
+}
 function drillApplyHTML(lid){
+  var AP=(window.MDM_LESSON_APPLY||{})[lid];
+  if(AP){
+    var st=AP.steps||AP;
+    if(st&&st.length){
+      return '<h2><svg class="ico"><use href="#i-ball"/></svg>طبّق على الملعب</h2><div class="card"><ol style="margin:0;padding-right:18px">'
+        +st.map(function(x){return '<li style="margin-bottom:8px;line-height:1.8">'+esc(typeof x==='string'?x:(x.t||''))+'</li>'}).join('')
+        +'</ol></div>';
+    }
+  }
   var l=LBYID[lid]||{};
   var d=(DATA.drills||[]).filter(function(x){return x.lesson_ids&&x.lesson_ids.indexOf(lid)>=0})[0];
   var secName=(SEC[l.s]||{}).name||'القسم';
@@ -4262,6 +4278,7 @@ function injectRehabFigs(lid,html){
   }catch(e){return html}
 }
 function vLesson(lid){
+  applyLoad();
   const l=LBYID[lid];
   if(!l)return '<h1>الدرس غير موجود</h1>';
   if(!l.b){if(!chunkFailed(l.s))loadChunk(l.s,function(){render()});return lessonLoadingHTML(l)}
