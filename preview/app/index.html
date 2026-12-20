@@ -2580,7 +2580,7 @@ function sectionMindSVG(sid){
   const total=DATA.lessons.filter(l=>l.s===sid).length;
   const n=groups.length;
   if(!n)return '';
-  const CW=520, CH=520, cx=CW/2, cy=CH/2, R=176;
+  const CW=660, CH=600, cx=CW/2, cy=CH/2, R=206;
   const inner=Math.max(76,Math.min(150,Math.ceil(mindMeasure(String(s.name||''),12))+52));
   let paths='', nodes='';
   const cols=(typeof MBG!=='undefined'&&MBG.length)?MBG:['#58A6FF','#2ED47A','#FFC24B','#FF7A18','#E85C08'];
@@ -2590,7 +2590,7 @@ function sectionMindSVG(sid){
     const col=cols[i%cols.length];
     const label=String(g.name||'').replace(/\u2026/g,'،');
     const lines=(typeof mindSplit==='function')?mindSplit(label):[label];
-    const bh=lines.length>1?46:34, bw=Math.max(112,Math.min(176,Math.ceil(mindMeasure(label,11.5))+28));
+    const bh=lines.length>1?46:34, bw=Math.max(104,Math.min(150,Math.ceil(mindMeasure(label,11))+26));
     paths+='<path d="M '+cx+' '+cy+' Q '+((cx+x)/2)+' '+((cy+y)/2-14)+' '+x+' '+y+'" fill="none" stroke="'+col+'" stroke-width="2" opacity=".55"/>';
     nodes+='<g><rect x="'+(x-bw/2)+'" y="'+(y-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="10" fill="'+col+'1f" stroke="'+col+'" stroke-width="1.2"/>';
     if(lines.length>1){
