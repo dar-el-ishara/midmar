@@ -269,6 +269,12 @@ html[data-theme="light"] .mindsvg text{fill:#0E1621}
 .mindwrap .mindsvg{width:100%;height:auto;display:block}
 .mindwrap.big{padding:10px}
 .mindsvg{display:block;width:100%;height:auto}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.pday{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--txt);font-weight:800;font-size:14px}
+.pday small{display:block;font-size:9.5px;font-weight:600;color:var(--dim2);margin-top:2px}
+.pday.done{border-color:rgba(46,212,122,.6);background:rgba(46,212,122,.12)}
+.pday.started{border-color:rgba(232,92,8,.6);background:rgba(232,92,8,.10)}
+.pday.cur{outline:2px solid var(--org);outline-offset:1px}
 .mcards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
 @media(max-width:430px){.mcards{grid-template-columns:1fr}}
 .mcard{display:block;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
@@ -3513,6 +3519,8 @@ function render(){
   if(page==='home')html=vHome();
   else if(page==='path')html=vPath();
   else if(page==='learn')html=vLearn();
+  else if(page==='plan')html=vPlan();
+  else if(page==='day')html=vDay(+parts[1]);
   else if(page==='stage')html=vStage(+parts[1]);
   else if(page==='section')html=vSection(parts[1]);
   else if(page==='lesson')html=vLesson(parts[1]);
@@ -3801,6 +3809,99 @@ function vReview(){
   return h;
 }
 function newSession(){S.ses=null;save();render()}
+/* ================= خطة الـ١٠٠ يوم ================= */
+var DPLAN=null;
+function planLoad(){
+  if(window.MDM_DAILY_PLAN)return true;
+  if(!window.__dplanLoad){window.__dplanLoad=1;var sc=document.createElement('script');sc.src='data/daily-plan.js';
+    sc.onload=function(){window.__dplanLoad=0;DPLAN=null;render()};
+    sc.onerror=function(){window.__dplanLoad=0;window.__dplanFail=1;render()};document.head.appendChild(sc)}
+  return false;
+}
+function dailyPlan(){if(!DPLAN)DPLAN=(window.MDM_DAILY_PLAN||{}).list||[];return DPLAN}
+function dayById(n){var L=dailyPlan();for(var i=0;i<L.length;i++)if(L[i].n===+n)return L[i];return null}
+function dayLessons(d){return (d?d.lessons:[]).map(function(id){return LBYID[id]}).filter(Boolean)}
+function dayDone(d){return dayLessons(d).filter(function(l){return S.done[l.id]}).length}
+function dayState(d){
+  var k=dayDone(d),t=dayLessons(d).length;
+  if(t&&k>=t)return 'done';
+  if(k>0||(S.days&&S.days[d.n]))return 'started';
+  return 'new';
+}
+function dayOpen(n){if(!S.days)S.days={};if(!S.days[n]){S.days[n]={started:Date.now()};save()}}
+function dayQs(d){
+  var out=[];
+  dayLessons(d).forEach(function(l){(l.q||[]).forEach(function(q,qi){if(out.length<5)out.push({id:l.id,qi:qi})})});
+  return out;
+}
+function nextDayN(){
+  var L=dailyPlan();
+  for(var i=0;i<L.length;i++){if(dayState(L[i])!=='done')return L[i].n}
+  return L.length?L[L.length-1].n:1;
+}
+function vPlan(){
+  if(!planLoad())return '<h1>خطة الـ١٠٠ يوم</h1><div class="card"><p class="mut">'+(window.__dplanFail?'تعذّر تحميل الخطة.':'جارٍ تحميل الخطة…')+'</p></div>';
+  var L=dailyPlan();
+  if(!L.length)return '<h1>خطة الـ١٠٠ يوم</h1><div class="card"><p class="mut">الخطة فاضية.</p></div>';
+  var doneN=L.filter(function(d){return dayState(d)==='done'}).length;
+  var nx=nextDayN();
+  var h='<button class="backbtn" onclick="go(\'#/home\')"><svg class="ico sm"><use href="#i-chev"/></svg>الرئيسية</button>';
+  h+='<h1>خطة الـ١٠٠ يوم</h1>';
+  h+='<p class="mut">'+arNum(L.length)+' يومًا × '+arNum(3)+' دروس = '+arNum(L.length*3)+' درسًا بترتيب المسار. كل يوم: الدروس + ٥ أسئلة من نفس الدروس + ملاحظة + تمرين.</p>';
+  h+='<div class="card"><div class="kv"><b>أيام خلصتها</b><span>'+arNum(doneN)+' من '+arNum(L.length)+'</span></div>'
+    +'<div class="kv"><b>الدرس اللي جاي</b><span>يوم '+arNum(nx)+'</span></div>'
+    +'<div class="pbar" style="margin-top:8px"><i style="width:'+pctOf(doneN,L.length)+'%"></i></div></div>';
+  h+='<a class="btn block" href="#/day/'+nx+'">'+(doneN?'كمّل من يوم '+arNum(nx):'ابدأ يوم ١')+'</a>';
+  h+='<div class="pgrid">'+L.map(function(d){
+    var st=dayState(d);
+    return '<a class="pday '+st+(d.n===nx?' cur':'')+'" href="#/day/'+d.n+'">'+arNum(d.n)+'<small>'+(st==='done'?'خلص':(st==='started'?'بدأ':'لسه'))+'</small></a>';
+  }).join('')+'</div>';
+  return h;
+}
+function vDay(n){
+  if(!planLoad())return '<h1>يوم '+arNum(n)+'</h1><div class="card"><p class="mut">جارٍ تحميل الخطة…</p></div>';
+  var d=dayById(n);
+  if(!d)return '<h1>اليوم غير موجود</h1><p class="mut">ارجع لخطة الـ١٠٠ يوم.</p>';
+  dayOpen(d.n);
+  var ls=dayLessons(d),dn=dayDone(d),st=dayState(d);
+  var h='<button class="backbtn" onclick="go(\'#/plan\')"><svg class="ico sm"><use href="#i-chev"/></svg>خطة الـ١٠٠ يوم</button>';
+  h+='<h1>يوم '+arNum(d.n)+' <span class="mut" style="font-size:13px;font-weight:600">من '+arNum(dailyPlan().length)+'</span></h1>';
+  h+='<div class="card"><div class="kv"><b>حالة اليوم</b><span>'+(st==='done'?'خلص ✓':(st==='started'?'بدأ':'لسه ما بدأتش'))+'</span></div>'
+    +'<div class="kv"><b>تقدّم اليوم</b><span>'+arNum(dn)+' من '+arNum(ls.length)+' دروس</span></div>'
+    +'<div class="pbar" style="margin-top:8px"><i style="width:'+pctOf(dn,ls.length)+'%"></i></div></div>';
+  h+='<h2>دروس اليوم</h2>'+ls.map(function(l,i){return lessonRow(l,i+1,true)}).join('');
+  var nx=ls.filter(function(l){return !S.done[l.id]})[0]||ls[0];
+  if(nx)h+='<a class="btn block" href="#/lesson/'+esc(nx.id)+'">'+(dn?'كمّل الدرس اللي بعده':'ابدأ أول درس')+'</a>';
+  var qs=dayQs(d);
+  if(qs.length){
+    var right=0,answered=0;
+    qs.forEach(function(x){var a=(S.quiz[x.id]||{})[x.qi];if(a!=null){answered++;if(a===LBYID[x.id].q[x.qi].c)right++}});
+    h+='<h2>اختبار اليوم ('+arNum(qs.length)+' أسئلة)</h2>';
+    qs.forEach(function(x,idx){
+      var l=LBYID[x.id],q=l.q[x.qi],a=(S.quiz[x.id]||{})[x.qi];
+      h+='<div class="card"><b style="font-size:14px">'+arNum(idx+1)+'. '+esc(q.q)+'</b><div style="margin-top:8px">';
+      q.o.forEach(function(op,oi){
+        var cls='';
+        if(a!=null)cls=oi===q.c?'ok':(oi===a?'bad':'');
+        h+='<button class="qopt '+cls+'" '+(a!=null?'disabled':'')+' onclick="ansQ(\''+x.id+'\','+x.qi+','+oi+')">'+esc(op)+'</button>';
+      });
+      h+='</div>';
+      if(a!=null){
+        h+='<p class="qtip" style="color:'+(a===q.c?'var(--grn)':'var(--red)')+'">'+(a===q.c?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+esc(q.o[q.c]))+'</p>';
+        if(q.why)h+='<p class="qtip">'+esc(q.why)+'</p>';
+      }
+      h+='</div>';
+    });
+    if(answered===qs.length)h+='<div class="card"><b style="font-size:15px">درجتك: '+arNum(right)+' من '+arNum(qs.length)+' · '+arNum(pctOf(right,qs.length))+'٪</b></div>';
+    else h+='<p class="hint">جاوبت '+arNum(answered)+' من '+arNum(qs.length)+'</p>';
+  }
+  if(ls[0])h+=drillApplyHTML(ls[0].id);
+  h+='<h2>ملاحظة اليوم</h2><div class="card"><textarea rows="3" style="width:100%;border-radius:10px;padding:10px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-family:inherit" onchange="if(!S.notes)S.notes={};S.notes[\'day-'+d.n+'\']=this.value;save();showMsg(\'تم الحفظ\')" placeholder="جملة واحدة: إيه أهم حاجة خدتها النهارده؟">'+esc(((S.notes||{})['day-'+d.n])||'')+'</textarea></div>';
+  var prev=d.n>1?'<a class="btn ghost sm" href="#/day/'+(d.n-1)+'"><svg class="ico sm"><use href="#i-chevl"/></svg>يوم '+arNum(d.n-1)+'</a>':'<span></span>';
+  var nxt=d.n<dailyPlan().length?'<a class="btn ghost sm" href="#/day/'+(d.n+1)+'">يوم '+arNum(d.n+1)+'<svg class="ico sm"><use href="#i-chev"/></svg></a>':'<span></span>';
+  h+='<div class="split" style="margin-top:10px">'+prev+nxt+'</div>';
+  return h;
+}
 function sesShell(inner,step){
   let h='<button class="backbtn" onclick="go(\'#/review\')"><svg class="ico sm"><use href="#i-chev"/></svg>جلسة اليوم</button>';
   h+='<div class="pbar" style="margin:8px 0 14px"><i style="width:'+Math.round((step/6)*100)+'%"></i></div>';
@@ -3915,6 +4016,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
   if(resume)h+='<a class="card glass" href="#/lesson/'+resume.id+'" style="display:block"><span class="badge org">كمّل من حيث توقفت</span><b style="display:block;margin-top:8px;font-size:15.5px">'+esc(resume.t)+'</b><span class="mut">'+esc(SEC[resume.s]?SEC[resume.s].name:'')+'</span></a>';
   else if(next)h+='<a class="card glass" href="#/lesson/'+next.id+'" style="display:block"><span class="badge org">'+(last?'كمّل من هنا':'ابدأ من هنا')+'</span><b style="display:block;margin-top:8px;font-size:15.5px">'+esc(next.t)+'</b><span class="mut">'+(last?'اللي بعد آخر درس خلصته':'أول درس في المسار')+'</span></a>';
 
+  h+='<a class="card glass" href="#/plan" style="display:block;border-color:rgba(88,166,255,.35)"><div style="display:flex;align-items:center;gap:10px"><span class="badge blu">خطة الـ١٠٠ يوم</span><span class="mut" style="margin-right:auto;font-size:12px">١٠٠ يوم × ٣ دروس</span><svg class="ico chev"><use href="#i-chev"/></svg></div><p class="mut" style="margin:6px 0 0;font-size:12.5px">اقرأ ٣ دروس في اليوم، حل ٥ أسئلة، وسجّل ملاحظتك — والخطة تتابع معاك.</p></a>';
   h+='<a class="card glass" href="#/review" style="display:block;border-color:rgba(232,92,8,.35)"><div style="display:flex;align-items:center;gap:10px"><span class="badge org">جلسة اليوم</span><span class="mut" style="margin-right:auto;font-size:12px">'+(duePill()?duePill()+' درسًا للمراجعة':'مفيش دروس مستحقة النهاردة')+' · ٢٥ دقيقة</span><svg class="ico chev"><use href="#i-chev"/></svg></div><b style="display:block;margin-top:8px;font-size:15px">٣ دروس + خمسة أسئلة + ملاحظة</b><span class="mut" style="font-size:12.5px">مراجعة متباعدة: ٣ أيام ← أسبوع ← ٣ أسابيع ← شهر</span></a>';
 
   h+='<h2><svg class="ico"><use href="#i-path"/></svg>مسارك الآن — '+stageName(st)+'</h2>';
@@ -3963,6 +4065,7 @@ function vPath(){
     h+='<div class="tl" style="--dot:'+s.c+'"><a href="#/stage/'+s.n+'" style="display:block;text-decoration:none;color:inherit"><div class="stage-card" style="margin:0"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+s.d+'</span><div class="pbar" style="margin-top:7px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div><span class="s" style="margin-top:4px">'+dn+' / '+ls.length+' '+lessonWord(ls.length)+'</span></span></div></a></div>';
   });
   h+='</div>';
+  h+='<a class="card glass" href="#/plan" style="display:block;border-color:rgba(88,166,255,.35)"><div style="display:flex;align-items:center;gap:10px"><span class="badge blu">خطة الـ١٠٠ يوم</span><span class="mut" style="margin-right:auto;font-size:12px">١٠٠ يوم × ٣ دروس</span><svg class="ico chev"><use href="#i-chev"/></svg></div><p class="mut" style="margin:6px 0 0;font-size:12.5px">نفس ترتيب المسار مقسوم على ١٠٠ يوم.</p></a>';
   h+='<h2><svg class="ico"><use href="#i-clock"/></svg>خطة مقترحة</h2><div class="card"><p class="mut" style="margin:0 0 8px">بمعدل '+PER_WEEK+' دروس أسبوعيًا (حوالي 45 دقيقة للدرس + مراجعة):</p>';
   var wk=0;STAGES.forEach(s=>{const n=lessonsOfStage(s.n).length,w=Math.ceil(n/PER_WEEK);wk+=w;h+='<div class="kv"><b>'+stageName(s.n)+'</b><span>'+w+' أسبوعًا — '+n+' '+lessonWord(n)+'</span></div>'});
   h+='<div class="kv"><b>الإجمالي</b><span>'+wk+' أسبوعًا (حوالي '+Math.round(wk/4.3)+' شهرًا)</span></div></div>';
