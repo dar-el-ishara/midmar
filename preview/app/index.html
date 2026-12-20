@@ -2608,7 +2608,8 @@ function sectionMindSVG(sid){
     nodes+='<g><rect x="'+bx+'" y="'+(y-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="10" fill="'+col+'1f" stroke="'+col+'" stroke-width="1.2"/>';
     var ty=y-((lines.length-1)*7)+4;
     lines.forEach(function(s,li){
-      nodes+='<text x="'+ax+'" y="'+(ty+li*14)+'" text-anchor="middle" font-size="11" fill="var(--txt)">'+esc(s)+'</text>';
+      var need=mindMeasure(s,11), fit=(need>bw-14)?(' textLength="'+(bw-14)+'" lengthAdjust="spacingAndGlyphs"'):'';
+      nodes+='<text x="'+ax+'" y="'+(ty+li*14)+'" text-anchor="middle" font-size="11"'+fit+' fill="var(--txt)">'+esc(s)+'</text>';
     });
     nodes+='<text x="'+ax+'" y="'+(y+bh/2+20)+'" text-anchor="middle" font-size="12" fill="var(--dim2)">'+arNum(g.items.length)+' درس</text></g>';
   });
