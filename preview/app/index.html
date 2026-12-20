@@ -4766,6 +4766,7 @@ function vUnit(uid){
 }
 function unitsPage(){return vTrain()}
 function vDrills(){
+  try{drillsBoot()}catch(e){}
   let h='<h1>مكتبة التمارين</h1><p class="mut">'+DATA.drills.length+' تمرينًا — ابحث أو فلتر بالموضوع.</p>';
   h+='<input type="search" id="dq" placeholder="ابحث باسم التمرين…" oninput="filterDrills()">';
   const topics=[...new Set(DATA.drills.map(d=>d.topic).filter(Boolean))];
@@ -7293,6 +7294,7 @@ function evDel(ts){
 /* ================= boot ================= */
 S.stage=S.stage||0;
 render();
+try{drillsBoot()}catch(e){}
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
