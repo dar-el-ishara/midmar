@@ -2658,6 +2658,7 @@ function sectionMindSVG(sid){
   }
   var top=0,bot=0;
   items.forEach(function(d){top=Math.min(top,d.y-d.h/2);bot=Math.max(bot,d.y+d.h/2)});
+  top=Math.min(top,-inner-14); bot=Math.max(bot,inner+14);
   var H=Math.max(Math.round(bot-top+46),Math.round(2*inner+52));
   var cy=-top+23;
   var paths='',nodes='';
