@@ -4069,7 +4069,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
    +'<a class="tile" href="#/sources" style="grid-column:1/-1"><svg class="ico"><use href="#i-book"/></svg><b>فهرس المصادر</b><span>كل مرجع في التطبيق مرة واحدة، والدروس اللي بترجعله</span></a>'
    +'</div>';
   if(needBackup())h+='<h2><svg class="ico"><use href="#i-lock"/></svg>نسخة احتياطية</h2><div class="card tight" style="border-color:rgba(255,92,92,.45)"><b style="font-size:13.5px">تقدّمك محفوظ على الجهاز بس</b><p class="mut" style="margin:5px 0 9px;font-size:12.5px">مسح بيانات المتصفح أو تغيير الموبايل بيضيّع كل التقدم والملاحظات. نزّل نسخة كل فترة — دوسة واحدة.</p><button class="btn ghost sm" onclick="exportData()">نزّل نسخة احتياطية الآن</button> <a class="btn ghost sm" href="#/settings">الإعدادات</a></div>';
-  h+='<footer>مِضمار MIDMAR — '+TOT.lessons+' '+lessonWord(TOT.lessons)+' • '+TOT.drills+' تمرينًا • '+TOT.units+' وحدة • '+TOT.books+' مرجعًا<br>يعمل بالكامل بدون إنترنت — بياناتك على جهازك</footer>';
+  h+='<footer>مِضمار MIDMAR — '+TOT.lessons+' '+lessonWord(TOT.lessons)+' • '+TOT.drills+' تمرينًا • '+TOT.units+' وحدة • '+arNum(UNIQBOOKS.length)+' كتابًا'+((function(){try{var n=(typeof srcIndex==='function'?(srcIndex()||[]).length:0);return n?(' · '+arNum(n)+' مرجعًا'):''}catch(e){return ''}})())<br>يعمل بالكامل بدون إنترنت — بياناتك على جهازك</footer>';
   return h;
 }
 function nextLesson(){
