@@ -3636,6 +3636,22 @@ function lessonRow(l,idx,withSec){   const d=S.done[l.id];   const secN=(withSec
 var DRILLMAP={'06-001':'ex01','06-002':'ex02','06-009':'ex03','06-004':'ex04','seed-fb2':'ex05','16-029':'ex06','06-021':'ex07','06-007':'ex08','06-010':'ex09','16-018':'ex10','06-022':'ex11','07-002':'ex12','06-023':'ex13','06-020':'ex14','06-019':'ex15','10-105':'ex16','06-024':'ex17','06-003':'ex18','16-013':'ex19','16-040':'ex20'};
 function mmpEx(id){try{return (typeof MMPS!=='undefined')?MMPS.byId(id):null}catch(e){return null}}
 function mmpSvg(id,size){var e=mmpEx(id);if(!e||!e.fn)return'';try{return e.fn({size:size||760})}catch(err){return''}}
+function drillsBoot(){
+  if(window.__ldDrills||window.__ldFail)return !!window.MDM_LESSON_DRILLS;
+  window.__ldDrills=1;
+  var sc=document.createElement('script');sc.src='data/lesson-drills.js';
+  sc.onload=function(){
+    var P=window.MDM_LESSON_DRILLS||{}, add=P.drills||[], F=(window.MIDMAR_DRILL_FACETS=window.MIDMAR_DRILL_FACETS||{});
+    F.drills=F.drills||{};Object.keys(P.facets||{}).forEach(function(k){F.drills[k]=P.facets[k]});
+    var LK=P.links||{};
+    (DATA.drills||[]).forEach(function(x){if(x.lesson_ids&&x.lesson_ids.length)x.lesson_ids=x.lesson_ids.filter(function(lid){return !(LK[lid]&&LK[lid]!==x.id)})});
+    add.forEach(function(d){if(!DBYID[d.id]){DATA.drills.push(d);DBYID[d.id]=d}});
+    window.__ldDrills=0;try{render()}catch(e){}
+  };
+  sc.onerror=function(){window.__ldDrills=0;window.__ldFail=1};
+  document.head.appendChild(sc);
+  return false;
+}
 function applyLoad(){
   if(window.MDM_LESSON_APPLY||window.__apFail)return !!window.MDM_LESSON_APPLY;
   if(!window.__apLoad){window.__apLoad=1;var sc=document.createElement('script');sc.src='data/lesson-apply.js';
@@ -3661,6 +3677,7 @@ function drillApplyHTML(lid){
   var tp=String(l.tp||'').trim();
   var d=(DATA.drills||[]).filter(function(x){
     if(!(x.lesson_ids&&x.lesson_ids.indexOf(lid)>=0))return false;
+    if(x.kind)return true;
     var dt=String(x.topic||'').trim();
     return !tp||!dt||dt.indexOf(tp)>=0||tp.indexOf(dt)>=0;
   })[0];
@@ -4314,6 +4331,7 @@ function injectRehabFigs(lid,html){
 }
 function vLesson(lid){
   applyLoad();
+  drillsBoot();
   const l=LBYID[lid];
   if(!l)return '<h1>الدرس غير موجود</h1>';
   if(!l.b){if(!chunkFailed(l.s))loadChunk(l.s,function(){render()});return lessonLoadingHTML(l)}
@@ -4751,7 +4769,10 @@ function vDrills(){
   let h='<h1>مكتبة التمارين</h1><p class="mut">'+DATA.drills.length+' تمرينًا — ابحث أو فلتر بالموضوع.</p>';
   h+='<input type="search" id="dq" placeholder="ابحث باسم التمرين…" oninput="filterDrills()">';
   const topics=[...new Set(DATA.drills.map(d=>d.topic).filter(Boolean))];
+  const blocks=[...new Set(DATA.drills.map(d=>d.block).filter(Boolean))];
   h+='<div class="chips" style="margin-top:10px"><span class="chip on" data-f="" onclick="chipFilter(this,\'\')">الكل</span>'+topics.map(t=>'<span class="chip" data-f="'+esc(t)+'" onclick="chipFilter(this)">'+esc(t)+'</span>').join('')+'</div>';
+  h+='<div class="chips" style="margin-top:6px"><span class="chip on" data-bk="" onclick="blockFilter(this)">كل المراحل</span>'+blocks.map(b=>'<span class="chip" data-bk="'+esc(b)+'" onclick="blockFilter(this)">'+esc(b)+'</span>').join('')+'</div>';
+  h+='<div class="chips" style="margin-top:6px"><span class="chip on" data-fld="all" onclick="fieldFilter(this)">حصص/ملعب</span><span class="chip" data-fld="theory" onclick="fieldFilter(this)">نظري بس</span></div>';
   drillShown=60;
   h+='<p class="hint" id="dcount" style="margin:8px 0 4px"></p>';
   h+=mmpCardsHTML();
@@ -4761,11 +4782,21 @@ function vDrills(){
 }
 let drillShown=60;
 function drillRow(d,i){
-  return '<a class="row drillrow" data-topic="'+esc(d.topic||'')+'" data-name="'+esc(norm(d.n+' '+(d.name_en||'')+' '+(d.goal||'')))+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+(d.name_en?esc(d.name_en)+' · ':'')+esc(d.topic||'')+(d.minutes?' · '+d.minutes+' د':'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+  return '<a class="row drillrow" data-topic="'+esc(d.topic||'')+'" data-block="'+esc(d.block||'')+'" data-kind="'+esc(d.kind||'field')+'" data-name="'+esc(norm(d.n+' '+(d.name_en||'')+' '+(d.goal||'')))+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+(d.name_en?esc(d.name_en)+' · ':'')+esc(d.topic||'')+(d.minutes?' · '+d.minutes+' د':'')+(d.kind==='theory'?' · نظري':'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
 }
-let drillTopic='';
+let drillTopic='';let drillBlock='';let drillKind='all';
 function chipFilter(el){
   const t=el.dataset.f||'';drillTopic=t;
+  el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');filterDrills();
+}
+function blockFilter(el){
+  drillBlock=el.dataset.bk||'';
+  el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');filterDrills();
+}
+function fieldFilter(el){
+  drillKind=el.dataset.fld||'all';
   el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
   el.classList.add('on');filterDrills();
 }
@@ -4776,12 +4807,14 @@ function drillsLoad(n){
 }
 function filterDrills(){
   const q=norm(($('dq')||{value:''}).value);
-  const paginate=!q&&!drillTopic;
+  const paginate=!q&&!drillTopic&&!drillBlock&&drillKind==='all';
   drillsLoad(paginate?Math.max(60,drillShown):DATA.drills.length);
   const all=[...document.querySelectorAll('#drows .drillrow')];
   let vis=0;
   all.forEach((r,i)=>{
-    const ok=(!q||r.dataset.name.includes(q))&&(!drillTopic||r.dataset.topic===drillTopic);
+    const ok=(!q||r.dataset.name.includes(q))&&(!drillTopic||r.dataset.topic===drillTopic)
+      &&(!drillBlock||r.dataset.block===drillBlock)
+      &&(drillKind==='all'?r.dataset.kind!=='theory':r.dataset.kind==='theory');
     const show=ok&&(!paginate||i<drillShown);
     r.style.display=show?'':'none';
     if(show)vis++;
@@ -4836,7 +4869,7 @@ function vDrill(did){
   h+=drillBoardHTML(d.id);
   h+='<div class="card">';
   const kv=(k,v)=>{if(v)h+='<div class="kv"><b>'+k+'</b><span>'+esc(v)+'</span></div>'};
-  kv('المرحلة',d.block);kv('الموضوع',d.topic);
+  kv('المرحلة',d.block);kv('الموضوع',d.topic);if(d.kind==='theory')kv('النوع','تمرين نظري — مش تمرين ملعب');
   if(d.minutes!=null)kv('المدة',minsAr(d.minutes));
   kv('اللاعبون',d.players);
   var _fa=((window.MIDMAR_DRILL_FACETS||{}).drills||{})[d.id];
