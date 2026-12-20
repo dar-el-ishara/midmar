@@ -408,6 +408,8 @@ html[data-theme="light"] .body p,html[data-theme="light"] .body li{opacity:1}
 .vitem .vt,.vitem .vm{overflow-wrap:anywhere}
 .dcard{min-width:0}
 .dcard .dt{overflow-wrap:anywhere}
+.mradial{--mz:1;overflow:auto}
+.mradial .mindsvg{width:calc(100% * var(--mz));max-width:none;margin:0 auto}
 .vgroup{margin-bottom:6px}
 .vser{font-size:13.5px;margin:14px 0 8px;color:var(--org2);display:flex;align-items:center;gap:8px}
 .vser .vn{font-size:11.5px;color:var(--dim2);font-weight:600}
@@ -2555,6 +2557,7 @@ var MZ=1;
 function mzSet(d){
   MZ=d===0?1:Math.min(1.8,Math.max(0.9,MZ+(d>0?0.2:-0.2)));
   var t=document.getElementById('mtree'); if(t)t.style.setProperty('--mz',MZ.toFixed(2));
+  var r=document.getElementById('mradial'); if(r)r.style.setProperty('--mz',MZ.toFixed(2));
   var l=document.getElementById('mzlbl'); if(l)l.textContent=arNum(Math.round(MZ*100))+'٪';
 }
 function mzHTML(){
@@ -2570,12 +2573,46 @@ function vMindIndex(){
   }).join('')+'</div>';
   return h;
 }
+/* خريطة قسم دائرية: القسم في المركز، والفروع حواليه بعدد دروس كل فرع */
+function sectionMindSVG(sid){
+  const s=SEC[sid]||{name:sid};
+  const groups=mindGroups(sid);
+  const total=DATA.lessons.filter(l=>l.s===sid).length;
+  const n=groups.length;
+  if(!n)return '';
+  const CW=520, CH=520, cx=CW/2, cy=CH/2, R=176;
+  const inner=Math.max(76,Math.min(150,Math.ceil(mindMeasure(String(s.name||''),12))+52));
+  let paths='', nodes='';
+  const cols=(typeof MBG!=='undefined'&&MBG.length)?MBG:['#58A6FF','#2ED47A','#FFC24B','#FF7A18','#E85C08'];
+  groups.forEach(function(g,i){
+    const a=-Math.PI/2 + (i*2*Math.PI/n);
+    const x=cx+Math.cos(a)*R, y=cy+Math.sin(a)*R;
+    const col=cols[i%cols.length];
+    const label=String(g.name||'').replace(/\u2026/g,'،');
+    const lines=(typeof mindSplit==='function')?mindSplit(label):[label];
+    const bh=lines.length>1?46:34, bw=Math.max(112,Math.min(176,Math.ceil(mindMeasure(label,11.5))+28));
+    paths+='<path d="M '+cx+' '+cy+' Q '+((cx+x)/2)+' '+((cy+y)/2-14)+' '+x+' '+y+'" fill="none" stroke="'+col+'" stroke-width="2" opacity=".55"/>';
+    nodes+='<g><rect x="'+(x-bw/2)+'" y="'+(y-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="10" fill="'+col+'1f" stroke="'+col+'" stroke-width="1.2"/>';
+    if(lines.length>1){
+      nodes+='<text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="11.5" fill="var(--txt)">'+esc(lines[0])+'</text>'
+            +'<text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="11.5" fill="var(--txt)">'+esc(lines[1])+'</text>';
+    } else {
+      nodes+='<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11.5" fill="var(--txt)">'+esc(lines[0])+'</text>';
+    }
+    nodes+='<text x="'+x+'" y="'+(y+bh/2+13)+'" text-anchor="middle" font-size="10.5" fill="var(--dim2)">'+arNum(g.items.length)+' درس</text></g>';
+  });
+  nodes+='<circle cx="'+cx+'" cy="'+cy+'" r="'+inner+'" fill="var(--org)" opacity=".14" stroke="var(--org)" stroke-width="2"/>'
+       +'<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="13" font-weight="800" fill="var(--txt)">'+esc(String(s.name||''))+'</text>'
+       +'<text x="'+cx+'" y="'+(cy+16)+'" text-anchor="middle" font-size="10.5" fill="var(--dim2)">'+arNum(total)+' درس · '+arNum(n)+' فرع</text>';
+  return '<svg viewBox="0 0 '+CW+' '+CH+'" class="mindsvg" preserveAspectRatio="xMidYMid meet">'+paths+nodes+'</svg>';
+}
 function vMind(sid){
   const s=SEC[sid]||{name:sid};
   let h='<button class="backbtn" onclick="go(\'#/mind\')"><svg class="ico sm"><use href="#i-chev"/></svg>الخرائط</button>';
   h+='<h1>خريطة '+esc(s.name)+'</h1>';
   h+=mzHTML();
-  h+='<div class="mindwrap big">'+mindTree(sid)+'</div>';
+  h+='<div class="mindwrap big mradial" id="mradial">'+sectionMindSVG(sid)+'</div>';
+  h+='<h2>الفروع بالتفصيل</h2><div class="mindwrap big">'+mindTree(sid)+'</div>';
   return h;
 }
 
