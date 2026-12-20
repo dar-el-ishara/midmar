@@ -3601,12 +3601,27 @@ var DRILLMAP={'06-001':'ex01','06-002':'ex02','06-009':'ex03','06-004':'ex04','s
 function mmpEx(id){try{return (typeof MMPS!=='undefined')?MMPS.byId(id):null}catch(e){return null}}
 function mmpSvg(id,size){var e=mmpEx(id);if(!e||!e.fn)return'';try{return e.fn({size:size||760})}catch(err){return''}}
 function drillApplyHTML(lid){
-  var ds=(DATA.drills||[]).filter(function(x){return x.lesson_ids&&x.lesson_ids.indexOf(lid)>=0});
-  if(!ds.length)return '';
-  var d=ds[0];
+  var D=DATA.drills||[], l=LBYID[lid]||{}, d=null, how='';
+  var own=D.filter(function(x){return x.lesson_ids&&x.lesson_ids.indexOf(lid)>=0});
+  if(own.length){d=own[0];how='own'}
+  if(!d&&l.tp){
+    var tp=String(l.tp).trim();
+    var byT=D.filter(function(x){return String(x.topic||'').trim()===tp});
+    if(byT.length){d=byT[0];how='topic'}
+  }
+  if(!d&&l.s){
+    var sn=(SEC[l.s]||{}).name||'';
+    var byS=D.filter(function(x){var t=String(x.topic||'');return t&&sn&&(t.indexOf(sn)>=0||sn.indexOf(t)>=0)});
+    if(byS.length){d=byS[0];how='sec'}
+  }
+  if(!d&&D.length){
+    var h=0;for(var i=0;i<lid.length;i++)h=(h*31+lid.charCodeAt(i))>>>0;
+    d=D[h%D.length];how='any'
+  }
+  if(!d)return '';
   return '<h2><svg class="ico"><use href="#i-ball"/></svg>طبّق على الملعب</h2><div class="card">'
    +'<a class="row" href="#/drill/'+esc(d.id)+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(d.topic||'')+(d.minutes?' · '+arNum(d.minutes)+' د':'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'
-   +'<p class="hint" style="margin:6px 0 0">تمرين واحد من '+arNum((DATA.drills||[]).length)+' تمرينًا — دوس عليه يفتح التفاصيل والرسمة.</p></div>';
+   +'<p class="hint" style="margin:6px 0 0">'+(how==='any'?'مفيش تمرين مربوط بالدرس ده — ده تمرين من المكتبة، دوس عليه يفتح التفاصيل والرسمة.':'تمرين واحد من '+arNum((DATA.drills||[]).length)+' تمرينًا — دوس عليه يفتح التفاصيل والرسمة.')+'</p></div>';
 }
 function lessonDrillHTML(lid){
   var ex=DRILLMAP[lid]; if(!ex)return '';
