@@ -4152,7 +4152,13 @@ function mtPlaylist(pl){
   var u='https://www.youtube.com/playlist?list='+pl;
   return 'intent://www.youtube.com/playlist?list='+pl+'#Intent;scheme=https;package=io.yash.meetube;S.browser_fallback_url='+encodeURIComponent(u)+';end';
 }
-function coursesList(){return ((window.MDM_COURSES||{}).courses)||[]}
+function coursesGroups(){
+  var M=window.MDM_COURSES||{};
+  if(M.groups&&M.groups.length)return M.groups;
+  if(M.courses&&M.courses.length)return [{id:'all',n:'كورسات',courses:M.courses}];
+  return [];
+}
+function coursesList(){var a=[];coursesGroups().forEach(function(g){(g.courses||[]).forEach(function(c){a.push(c)})});return a}
 function courseCard(c){
   var meta=[];
   if(c.ch)meta.push(c.ch);
@@ -4173,12 +4179,17 @@ function vCourses(){
   var h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>تعلّم</button>';
   h+='<h1>كورسات</h1><p class="mut">'+arNum(C.length)+' كورس يوتيوب كامل مرتب بالموضوع. كل كورس بيفتح على مي تيوب، ولو مش متثبت بيفتح على يوتيوب.</p>';
   if(!C.length)return h+'<div class="card"><p style="margin:0">ملف الكورسات مش محمّل.</p></div>';
-  var beg=C.filter(function(c){return /^مبتدئ/.test(c.lvl||'')}).sort(function(a,b){return (a.epsn||999)-(b.epsn||999)}).slice(0,5);
-  if(beg.length){h+='<h2>ابدأ بأنهي واحد</h2><div class="card"><ol style="margin:0;padding-right:18px">'+beg.map(function(c){
-    return '<li style="margin-bottom:10px;line-height:1.7"><a href="'+esc(mtPlaylist(c.pl))+'" style="color:var(--org2);font-weight:800;text-decoration:none">'+esc(c.n)+'</a><span style="display:block;font-size:12px;color:var(--dim)">'+esc(c.tp)+' · '+esc(c.lvl||'')+(c.epsn?' · '+arNum(c.epsn)+' حلقة':'')+'</span></li>'}).join('')+'</ol></div>'}
-  var groups={},order=[];
-  C.forEach(function(c){if(!groups[c.tp]){groups[c.tp]=[];order.push(c.tp)}groups[c.tp].push(c)});
-  order.forEach(function(tp){h+='<h2>'+esc(tp)+'</h2>'+groups[tp].map(courseCard).join('')});
+  coursesGroups().forEach(function(g){
+    if(g.n)h+='<h2 style="margin-top:20px">'+esc(g.n)+'</h2>';
+    if(g.d)h+='<p class="mut" style="margin:0 0 10px">'+esc(g.d)+'</p>';
+    var gc=g.courses||[];
+    var beg=gc.filter(function(c){return /^مبتدئ/.test(c.lvl||'')}).sort(function(a,b){return (a.epsn||999)-(b.epsn||999)}).slice(0,5);
+    if(gc.length>=6&&beg.length>=3)h+='<div class="card" style="margin-bottom:12px"><div style="font-weight:800;margin-bottom:6px">ابدأ بأنهي واحد</div><ol style="margin:0;padding-right:18px">'+beg.map(function(c){
+      return '<li style="margin-bottom:8px;line-height:1.6"><a href="'+esc(mtPlaylist(c.pl))+'" style="color:var(--org2);font-weight:700;text-decoration:none">'+esc(c.n)+'</a><span style="display:block;font-size:12px;color:var(--dim)">'+esc(c.tp||'')+(c.epsn?' · '+arNum(c.epsn)+' حلقة':'')+'</span></li>'}).join('')+'</ol></div>';
+    var sub={},ord=[];
+    gc.forEach(function(c){var k=c.sub||c.tp||'';if(!sub[k]){sub[k]=[];ord.push(k)}sub[k].push(c)});
+    ord.forEach(function(k){if(k&&ord.length>1)h+='<h3 style="font-size:14px;margin:14px 0 8px">'+esc(k)+'</h3>';h+=sub[k].map(courseCard).join('')});
+  });
   return h;
 }
 function vLearn(){
