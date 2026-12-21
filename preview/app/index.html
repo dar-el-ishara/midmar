@@ -4157,28 +4157,45 @@ function mtPlaylist(pl){
   var u='https://www.youtube.com/playlist?list='+pl;
   return 'intent://www.youtube.com/playlist?list='+pl+'#Intent;scheme=https;package=io.yash.meetube;S.browser_fallback_url='+encodeURIComponent(u)+';end';
 }
+function mtVideo(vid){
+  var u='https://www.youtube.com/watch?v='+vid;
+  return 'intent://www.youtube.com/watch?v='+vid+'#Intent;scheme=https;package=io.yash.meetube;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+}
 function coursesGroups(){
   var M=window.MDM_COURSES||{};
-  if(M.groups&&M.groups.length)return M.groups;
-  if(M.courses&&M.courses.length)return [{id:'all',n:'كورسات',courses:M.courses}];
-  return [];
+  var g=(M.groups&&M.groups.length)?M.groups:((M.courses&&M.courses.length)?[{id:'all',n:'كورسات',courses:M.courses}]:[]);
+  var P=window.MDM_PSE;
+  if(P&&P.group)g=g.concat([P.group]);
+  return g;
 }
 function coursesList(){var a=[];coursesGroups().forEach(function(g){(g.courses||[]).forEach(function(c){a.push(c)})});return a}
 function courseCard(c){
   var meta=[];
   if(c.ch)meta.push(c.ch);
-  meta.push(c.eps?(c.epsn?arNum(c.epsn)+' حلقة':'حلقات'):'');
+  if(c.eps)meta.push(c.eps);
   if(c.dur)meta.push(c.dur.split('(')[0].trim());
   if(c.yr)meta.push(c.yr);
   if(c.lvl)meta.push(c.lvl);
   var sub=meta.filter(Boolean).join(' · ');
-  return '<a class="card" href="'+esc(mtPlaylist(c.pl))+'" style="display:block;margin-bottom:10px;text-decoration:none;color:inherit">'
-    +'<div style="font-size:11px;color:var(--org2);font-weight:800;margin-bottom:4px">'+esc(c.tp)+'</div>'
+  if(c.typ)sub=sub?(sub+' · '+c.typ):c.typ;
+  var href=c.vid?mtVideo(c.vid):(c.pl?mtPlaylist(c.pl):'');
+  var open=href
+    ? '<a class="card" href="'+esc(href)+'" style="display:block;margin-bottom:10px;text-decoration:none;color:inherit">'
+    : '<div class="card" style="display:block;margin-bottom:10px">';
+  var close=href?'</a>':'</div>';
+  return open
+    +(c.tp?'<div style="font-size:11px;color:var(--org2);font-weight:800;margin-bottom:4px">'+esc(c.tp)+'</div>':'')
     +'<div style="font-weight:800;line-height:1.5">'+esc(c.n)+'</div>'
+    +(c.en?'<div style="font-size:11.5px;color:var(--dim);margin-top:2px;direction:ltr;text-align:right;unicode-bidi:isolate">'+esc(c.en)+'</div>':'')
     +'<div style="font-size:12px;color:var(--dim);margin-top:6px;line-height:1.6">'+esc(sub)+'</div>'
     +(c.why?'<div style="font-size:12px;color:var(--dim);margin-top:6px;line-height:1.7">'+esc(c.why)+'</div>':'')
-    +'<div style="font-size:11.5px;color:var(--org2);font-weight:700;margin-top:8px">افتح على مي تيوب ↗</div>'
-    +'</a>';
+    +(c.voc&&c.voc.length?'<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">'+c.voc.map(function(v){
+        return '<div style="font-size:12px;line-height:1.85"><b style="direction:ltr;unicode-bidi:isolate">'+esc(v.en)+'</b> — '+esc(v.ar)+' <span style="color:var(--dim)">('+esc(v.pr)+')</span></div>';
+      }).join('')+'</div>':'')
+    +(c.vid?'<div style="font-size:11.5px;color:var(--org2);font-weight:700;margin-top:8px">افتح الفيديو على مي تيوب ↗</div>'
+           :(c.pl?'<div style="font-size:11.5px;color:var(--org2);font-weight:700;margin-top:8px">افتح على مي تيوب ↗</div>'
+                 :'<div style="font-size:11.5px;color:var(--dim);font-weight:700;margin-top:8px">الجزء ده مش متاح في الفيديوهات الرسمية</div>'))
+    +close;
 }
 function vCourses(){
   var C=coursesList();
@@ -7489,6 +7506,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 <script src="data/lesson-yt.js?v=108"></script>
 <script src="data/lesson-gap.js?v=28"></script>
 <script src="data/courses.js?v=1"></script>
+<script src="data/premier-skills-courses.js?v=1"></script>
 <script src="load-axis.js?v=1"></script>
 <script>
 /* ===== ماتشات الفيديو والملاحظات — كله محلي على الجهاز (IndexedDB) ===== */
