@@ -3653,6 +3653,7 @@ function drillsBoot(){
     (DATA.drills||[]).forEach(function(x){if(x.lesson_ids&&x.lesson_ids.length)x.lesson_ids=x.lesson_ids.filter(function(lid){return !(LK[lid]&&LK[lid]!==x.id)})});
     Object.keys(LK).forEach(function(lid){var dd=DBYID[LK[lid]];if(dd){dd.lesson_ids=dd.lesson_ids||[];if(dd.lesson_ids.indexOf(lid)<0)dd.lesson_ids.push(lid)}});
     add.forEach(function(d){if(!DBYID[d.id]){DATA.drills.push(d);DBYID[d.id]=d}});
+    try{if(typeof TOT!=='undefined'&&TOT)TOT.drills=DATA.drills.length}catch(e){}
     window.__ldDrills=0;try{render()}catch(e){}
   };
   sc.onerror=function(){window.__ldDrills=0;window.__ldFail=1};
@@ -4882,8 +4883,8 @@ function filterDrills(){
   const mh=$('dmmpsh'); if(mh)mh.style.display=mmpVis?'':'none';
   const dc=$('dcount');
   if(dc){
-    const total=DATA.drills.length+document.querySelectorAll('#dmmps .mmpitem').length;
-    dc.textContent=(q||drillTopic)?('النتائج: '+vis+' من '+total+' تمرينًا'+(mmpVis?' · منها '+mmpVis+' بالرسمة':'')):('كل التمارين: '+total+' تمرينًا — '+(vis+mmpVis)+' ظاهر الآن');
+    const total=DATA.drills.length;
+    dc.textContent=(q||drillTopic)?('النتائج: '+vis+' من '+total+' تمرينًا'+(mmpVis?' · منها '+mmpVis+' بالرسمة':'')):('كل التمارين: '+total+' تمرينًا — '+vis+' ظاهر الآن'+(mmpVis?' · +'+mmpVis+' تمارين بالرسمة':''));
   }
   const m=$('dmore');
   if(m){const left=paginate?Math.max(0,all.length-drillShown):0;
