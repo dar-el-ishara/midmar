@@ -12820,5 +12820,413 @@ window.MDM_LESSON_YT = {
   "t": "Planning And Periodisation | Preparing For Performance vs Preparing For Development | FA Learning",
   "ch": "England Football Learning",
   "by": "الاتحاد الإنجليزي (FA Learning) مع د. ماثيو بورتاس (مسؤول التعليم البدني في الاتحاد): مبادئ التخطيط والتنظيم على مراحل، نماذج الأسبوع التدريبي، وليه نغيّر شكل التدريب بين مرحلة ومرحلة وإزاي نوزّع الحمل والتخفيف — نفس سؤال الدرس: إزاي نزيد الحمل وإزاي نبدّل المراحل عبر الأسابيع، في سياق كرة القدم."
+ },
+ "15-008": {
+  "id": "03nZvOi0XpM",
+  "t": "How To Optimise Your Football Club Finances",
+  "ch": "The Club Hub",
+  "by": "فيديو من The Club Hub ضمن سلسلة حوكمة الأندية: مستشار أندية في الاتحاد الإنجليزي ومحاسبون يشرحون الضوابط المالية وميزانية الأندية الصغيرة، يغطي الجانب المالي من الدرس.",
+  "en": 1,
+  "w": []
+ },
+ "15-011": {
+  "id": "NigcbjQCVFA",
+  "t": "Webinar | Using video to support observations and feedback in coaching",
+  "ch": "England Football Learning",
+  "by": "ندوة من England Football Learning عن استخدام الفيديو في الملاحظة والتغذية الراجعة داخل التدريب، وتطوير المدرب، تطابق محور تقييم المدرب وتطويره.",
+  "en": 1,
+  "w": []
+ },
+ "15-013": {
+  "id": "xLvQNn3wPJo",
+  "t": "Club Support Series Registrations Part 10: Registration and de-registration management",
+  "ch": "Football Victoria",
+  "by": "شرح رسمي من اتحاد Football Victoria لإدارة تسجيل اللاعبين وإلغاء التسجيل في منصة النادي، يطابق خطوات تسجيل لاعب جديد حتى اكتمال ملفه.",
+  "en": 1,
+  "w": []
+ },
+ "15-019": {
+  "id": "NXL6gG9eBec",
+  "t": "Grass Pitch Maintenance Programme - Anstey Nomads",
+  "ch": "LeicestershireCFA",
+  "by": "دراسة حالة من اتحاد مقاطعة ليسترشير عن برنامج صيانة الملاعب العشبية وتقارير تقييم الملعب، تطابق دورة بلاغ الصيانة ومتابعتها.",
+  "en": 1,
+  "w": []
+ },
+ "17-016": {
+  "id": "X2u-ZKTHAPU",
+  "t": "Are Your Words Motivating Or Demotivating Your Athletes?",
+  "ch": "Coach Her Game",
+  "by": "فيديو تدريبي عن الكلمات التي تحفّز اللاعب أو تكسره، وكيف تجعله يتجاوز الخطأ بسرعة بدل الاقتصار على التصحيح.",
+  "en": 1,
+  "w": []
+ },
+ "seed-ps1": {
+  "id": "X2mpGadNmKE",
+  "t": "GCSE PE - GOAL SETTING & SMARTER TARGETS - (Sports Psychology 9.1)",
+  "ch": "igpecomplete",
+  "by": "درس منهج PE عن وضع الأهداف ونموذج SMARTER في علم النفس الرياضي، يطابق محور الدافعية ووضع الأهداف.",
+  "en": 1,
+  "w": []
+ },
+ "coach-004": {
+  "id": "epbR-Uh1AUY",
+  "t": "How to Structure Your Weekly Training as a Soccer Player",
+  "ch": "Seoul Physio",
+  "by": "شرح من Seoul Physio لكيفية توزيع رفع الأثقال والسرعة والتحمل والاستشفاء على أيام الأسبوع حول المباراة، يطابق توزيع عمل العضلات على الأسبوع والحصة.",
+  "en": 1,
+  "w": []
+ },
+ "coach-007": {
+  "id": "_aKORNdm_GI",
+  "t": "Thomas Frank coaching MASTERCLASS | Inside The Mind",
+  "ch": "Sky Sports Premier League",
+  "by": "ماستر كلاس مع مدرب برينتفورد Thomas Frank عن التغيير داخل الماتش: تغييرات المنافس، الحفاظ على تقدم، الطرد المبكر، وتوقيت التبديلات.",
+  "en": 1,
+  "w": []
+ },
+ "coach-009": {
+  "id": "6i7iccW1pBc",
+  "t": "Webinar - Dominic Rajna - “Staff Management - Case Study\" #Coaching #Coach #Football #Management",
+  "ch": "Football Courses",
+  "by": "ندوة إدارة جهاز فني من مدرب برخصة UEFA A: أدوار الجهاز، محاسبة العامل لو أداؤه قلّ، وتصحيحه بعيدًا عن الفريق.",
+  "en": 1,
+  "w": []
+ },
+ "coach-010": {
+  "id": "lxxmn8qy8KY",
+  "t": "Unit 3: Match-Day Operations and Logistics",
+  "ch": "Zambian Institute Of Sport",
+  "by": "وحدة من المعهد الزامبي للرياضة عن عمليات يوم المباراة واللوجستيات: التخطيط المسبق وتوزيع الموارد والمسؤوليات.",
+  "en": 1,
+  "w": []
+ },
+ "14-008": {
+  "id": "o9ODot0tPL8",
+  "t": "Self-Coaching Through Time: The Science of Video Feedback",
+  "ch": "up+gen",
+  "by": "شرح لنتائج بحثية عن التغذية الراجعة بالفيديو وكيف تخدم التعلّم وبناء الثقة.",
+  "en": 1,
+  "w": []
+ },
+ "14-015": {
+  "id": "o9CEhcS5Q2U",
+  "t": "Youth Soccer Player Evaluation Best Practices",
+  "ch": "Coach Rory Soccer",
+  "by": "شرح عملي لتقييم اللاعب الشاب: ماذا تكتب، وكيف تناقش التقييم مع اللاعب والأهل بلغة مفيدة.",
+  "en": 1,
+  "w": []
+ },
+ "14-017": {
+  "id": "D9rDUPg3Qak",
+  "t": "Football Stats Explained In 11 Minutes",
+  "ch": "football explained",
+  "by": "شرح لقراءة إحصائيات المباراة ومصطلحاتها، يطابق درس قراءة الإحصاءات صح.",
+  "en": 1,
+  "w": []
+ },
+ "21-010": {
+  "id": "SpJ8V05qkIs",
+  "t": "7 MISTAKES To Avoid To Become A Football Scout & Analyst",
+  "ch": "Liam Henshaw",
+  "by": "محلل كرة قدم محترف يشرح أخطاء شائعة في التحليل والكشافة، يطابق درس أخطاء التحليل الشائعة.",
+  "en": 1,
+  "w": []
+ },
+ "10-111": {
+  "id": "G7ZS5Cp_2As",
+  "t": "The Biomechanics of a Soccer Kick",
+  "ch": "Southwest Research Institute",
+  "by": "معهد أبحاث (SwRI) يفكّ سلسلة حركة الركلة في كرة القدم على مستوى الميكانيكا الحيوية.",
+  "en": 1,
+  "w": []
+ },
+ "12-026": {
+  "id": "_55YmblG9YM",
+  "t": "Concussion management and return to learn",
+  "ch": "DocMikeEvans",
+  "by": "د. مايك إيفانز: إدارة الارتجاج والعودة للتعلم/الدراسة، يطابق مراحل العودة بعد الارتجاج.",
+  "en": 1,
+  "w": []
+ },
+ "12-031": {
+  "id": "teSfJqbz0QA",
+  "t": "Mayo Clinic Concussion Video Series: Removing from play",
+  "ch": "Mayo Clinic",
+  "by": "Mayo Clinic: ليه لازم اللاعب يخرج من الملعب فورًا بعد الارتجاج.",
+  "en": 1,
+  "w": []
+ },
+ "12-032": {
+  "id": "2v8vlXgGXwE",
+  "t": "How To Treat A Fracture & Fracture Types - First Aid Training - St John Ambulance",
+  "ch": "St John Ambulance",
+  "by": "St John Ambulance: أنواع الكسور وكيف تثبّتها وتتعامل معها.",
+  "en": 1,
+  "w": []
+ },
+ "12-033": {
+  "id": "PmmhxW0vVXA",
+  "t": "How to Treat Nose Bleeds - First Aid Training - St John Ambulance",
+  "ch": "St John Ambulance",
+  "by": "St John Ambulance: خطوات إيقاف نزيف الأنف بأمان.",
+  "en": 1,
+  "w": []
+ },
+ "12-036": {
+  "id": "atqOhXfipzA",
+  "t": "The Critical Question For Patient Adherence When Prescribing Rehab Exercises",
+  "ch": "The 'Go-To' Physio",
+  "by": "خبير علاج طبيعي: السؤال الحاسم الذي يحدد التزام اللاعب ببرنامج التأهيل.",
+  "en": 1,
+  "w": []
+ },
+ "12-038": {
+  "id": "gk8vHYPgQJo",
+  "t": "Goal Setting in Rehabilitation - Armadale Hospital",
+  "ch": "TRACS WA",
+  "by": "مستشفى Armadale: كيف تُوضع أهداف التأهيل مع المريض خطوة بخطوة.",
+  "en": 1,
+  "w": []
+ },
+ "12-040": {
+  "id": "61urGQrmeNM",
+  "t": "How to Treat Shock - First Aid Training - St John Ambulance",
+  "ch": "St John Ambulance",
+  "by": "St John Ambulance: علامات الصدمة والتعامل الأولي معها.",
+  "en": 1,
+  "w": []
+ },
+ "12-041": {
+  "id": "4GiX3Dpj-BY",
+  "t": "Save A Life: Recognizing & Responding to Anaphylaxis (2025)",
+  "ch": "FARE",
+  "by": "FARE (منظمة حساسية الغذاء): التعرف على التأق والاستجابة له حتى وصول الإسعاف.",
+  "en": 1,
+  "w": []
+ },
+ "12-042": {
+  "id": "ryCCnBlQHv0",
+  "t": "Asthma attack: First aid steps and key action",
+  "ch": "British Red Cross",
+  "by": "الصليب الأحمر البريطاني: خطوات نوبة الربو وإجراء المفتاح (مساعدته على أخذ البخاخة).",
+  "en": 1,
+  "w": []
+ },
+ "12-045": {
+  "id": "7Zz9PcEPuiE",
+  "t": "Unit 4 ( EMERGENCY PREPAREDNESS & MATCH-DAY RESPONSE)",
+  "ch": "Zambian Institute Of Sport",
+  "by": "المعهد الزامبي للرياضة: الاستعداد للطوارئ والاستجابة يوم المباراة، متى يتوقف اللعب ومن يقرر.",
+  "en": 1,
+  "w": []
+ },
+ "12-046": {
+  "id": "NLTfOXqpl34",
+  "t": "Spinal Immobilisation: The Basics",
+  "ch": "EM CapeTown",
+  "by": "كلية الطب بجامعة كيب تاون: أساسيات تثبيت العمود الفقري والرقبة.",
+  "en": 1,
+  "w": []
+ },
+ "12-047": {
+  "id": "hdVKpUR513M",
+  "t": "How to Treat an Asthma Attack - First Aid Training - St John Ambulance",
+  "ch": "St John Ambulance",
+  "by": "St John Ambulance: علامات نوبة الربو الحادة وكيف تساعد حتى وصول الإسعاف.",
+  "en": 1,
+  "w": []
+ },
+ "12-048": {
+  "id": "GWZUIleOC9Q",
+  "t": "Eye Injuries",
+  "ch": "X-Plain Patient Education",
+  "by": "برنامج تعليم مرضى (X-Plain): إصابات العين، الجسم الغريب والخدش والضربة والكيماوي.",
+  "en": 1,
+  "w": []
+ },
+ "12-049": {
+  "id": "OnZXjdBNxi8",
+  "t": "Can You Reinsert Your Knocked Out Tooth?",
+  "ch": "FreeMedEducation",
+  "by": "شرح طبي لكسر السن وخلعه وهل يمكن إعادته ووقت التوجه للطبيب.",
+  "en": 1,
+  "w": []
+ },
+ "10-081": {
+  "id": "ZDuzMwyhDiE",
+  "t": "MLS Performance Panel: Travel, Heat and Fixture Congestion in U.S. Soccer",
+  "ch": "Firstbeat Global",
+  "by": "لجنة أداء في MLS (LAFC وأتلانتا) عن إدارة الحمل بين المباريات المتقاربة: السفر والحرارة وتسلسل المباريات.",
+  "en": 1,
+  "w": []
+ },
+ "10-077": {
+  "id": "-1PQY4S5fFE",
+  "t": "The Absolute Best Way to Recover From Exercise",
+  "ch": "Institute of Human Anatomy",
+  "by": "معهد التشريح البشري: ما تفعله الراحة النشطة وما لا تفعله في الاستشفاء.",
+  "en": 1,
+  "w": []
+ },
+ "10-032": {
+  "id": "iaayzIgf-vo",
+  "t": "OPT Model: Phase 2 – Strength Endurance Training",
+  "ch": "National Academy of Sports Medicine (NASM)",
+  "by": "NASM: تعريف تحمل القوة وتدريبه وقياسه في نموذج OPT.",
+  "en": 1,
+  "w": []
+ },
+ "12-001": {
+  "id": "laZnzPYo9sQ",
+  "t": "Sever’s disease: What is this foot injury, and how can you get better?",
+  "ch": "Dr. David Geier",
+  "by": "د. ديفيد جير (جراح عظام): مرض سيفر وألم الكعب عند الأطفال وعلاجه.",
+  "en": 1,
+  "w": []
+ },
+ "10-042": {
+  "id": "LcHEM0LUako",
+  "t": "PERFECT RUNNING FORM: Running Cadence, Simplified",
+  "ch": "James Dunne",
+  "by": "مدرب جري: الإيقاع (الكادنس) وزمن التلامس وعلاقتهما بميكانيكية الجري.",
+  "en": 1,
+  "w": []
+ },
+ "10-044": {
+  "id": "7vLjckwJh1Y",
+  "t": "What is Agility? How Does it Differ from Change of Direction.",
+  "ch": "Sport Science Collective",
+  "by": "Sport Science Collective: الفرق بين الرشاقة وتغيير الاتجاه، المفهومان داخل كلمة واحدة.",
+  "en": 1,
+  "w": []
+ },
+ "10-045": {
+  "id": "3s9ktqnObME",
+  "t": "Why Max Velocity Training Should Be a Priority: Sprinting In-Season to Build Speed",
+  "ch": "Coach Tony Holler",
+  "by": "Coach Tony Holler: تدريب السرعة القصوى وأولويته داخل الموسم.",
+  "en": 1,
+  "w": []
+ },
+ "10-046": {
+  "id": "fCtVIuwpP-Q",
+  "t": "Change of Direction Deficit: A More Isolated Measure of COD Performance Than Total 505 Time",
+  "ch": "Strength of Science",
+  "by": "Strength of Science: عجز تغيير الاتجاه كقياس أدق من زمن الاختبار الكلي.",
+  "en": 1,
+  "w": []
+ },
+ "10-049": {
+  "id": "neltTfQz2Eg",
+  "t": "15.0 Introduction to Motor Control",
+  "ch": "UChicago Online",
+  "by": "محاضرة جامعة شيكاغو: مقدمة في التحكم الحركي وكيف يُخطط الجسم للحركة.",
+  "en": 1,
+  "w": []
+ },
+ "10-050": {
+  "id": "cIsi6F6Rz1E",
+  "t": "How does flexibility relate to range of motion and what’s the difference?",
+  "ch": "Bendable Body",
+  "by": "شرح الفرق بين المرونة ومدى الحركة وتعريف كل منهما.",
+  "en": 1,
+  "w": []
+ },
+ "10-052": {
+  "id": "rQWAzTlDh0k",
+  "t": "Does Static Stretching Hurt Performance? The Truth About Pre-Game Stretching: 5-Minute Science Break",
+  "ch": "Physio Hub",
+  "by": "مراجعة أدلة عن الإطالة الثابتة قبل الأداء: هل تضر بالقوة؟",
+  "en": 1,
+  "w": []
+ },
+ "10-053": {
+  "id": "lwydmy8RpJ4",
+  "t": "Warm up (Raise, Activate and Mobility, Potentiate: RAMP)",
+  "ch": "PS Football Training",
+  "by": "بناء الإحماء بنموذج RAMP في كرة القدم: ترتيب المراحل ومحتواها.",
+  "en": 1,
+  "w": []
+ },
+ "10-054": {
+  "id": "336eHlGncfE",
+  "t": "Sore Muscles after Workout | Does Stretching help? - Explained by Science (17 studies)",
+  "ch": "Yiannis Christoulas",
+  "by": "مراجعة ١٧ دراسة عن الإطالة بعد التمرين وأثرها على الألم.",
+  "en": 1,
+  "w": []
+ },
+ "10-056": {
+  "id": "mb2-l_YYGEY",
+  "t": "Can You Get Flexible Without Stretching? The Truth About Full-Range Strength Training!",
+  "ch": "Coach Bachmann",
+  "by": "هل تكفي القوة في نهاية المدى؟ شرح التحكم والقوة عند أقصى مدى حركة.",
+  "en": 1,
+  "w": []
+ },
+ "08-095": {
+  "id": "9pRPFCRWNTg",
+  "t": "The Ultimate Match Day Nutrition Guide (Science-Based)",
+  "ch": "Julius Football Performance",
+  "by": "دليل تغذية يوم المباراة للاعب كرة القدم: قبل وأثناء وبعد المباراة.",
+  "en": 1,
+  "w": []
+ },
+ "08-101": {
+  "id": "YSFguvVEZ4E",
+  "t": "How To Train With No Equipment | Full Training Session Using Only A Ball",
+  "ch": "7mlc",
+  "by": "7mlc: حصة كاملة بدون أدوات بالكرة فقط.",
+  "en": 1,
+  "w": []
+ },
+ "08-102": {
+  "id": "_2wKgjkExYg",
+  "t": "STEP MODEL VIDEO2019",
+  "ch": "ScottishDisability",
+  "by": "نموذج STEP (المساحة، المهمة، الأدوات، الأشخاص) لتعديل التمرين وتبسيطه.",
+  "en": 1,
+  "w": []
+ },
+ "08-104": {
+  "id": "3U5JOM_DDlk",
+  "t": "Fix Your Boring Drills With This One Simple Trick",
+  "ch": "Coach Ricky Soccer",
+  "by": "Coach Ricky Soccer: لماذا يمل اللاعبون وكيف تغيّر التمرين الممل.",
+  "en": 1,
+  "w": []
+ },
+ "08-106": {
+  "id": "upx9NiJrouA",
+  "t": "What To Do When Player Numbers Change At Training",
+  "ch": "Coerver Coaching - Soccer Training Experts",
+  "by": "Coerver Coaching: ماذا تفعل في الحصة لما عدد اللاعبين يقل أو يزيد.",
+  "en": 1,
+  "w": []
+ },
+ "16-067": {
+  "id": "IkhpN92hNk0",
+  "t": "12 Common Training Load Monitoring Mistakes",
+  "ch": "Adam Virgile",
+  "by": "محاضرة جامعية (EXSC 268) عن أخطاء مراقبة الحمل التدريبي وحسابه بالـRPE.",
+  "en": 1,
+  "w": []
+ },
+ "09-006": {
+  "id": "yaF0CaNuUIc",
+  "t": "KIDDO: Developing a Child's Fundamental Movement Skills",
+  "ch": "KIDDO",
+  "by": "KIDDO: المهارات الحركية الأساسية عند الطفل وكيف تتطور.",
+  "en": 1,
+  "w": []
+ },
+ "09-017": {
+  "id": "DbkG8aTaWxE",
+  "t": "ACL injuries in female youth players Miss Morgan Bailey",
+  "ch": "Women's Football Hub",
+  "by": "Women's Football Hub: إصابات ACL عند لاعبات الناشئات وعوامل الخطر في سن النمو.",
+  "en": 1,
+  "w": []
  }
 };
