@@ -135,7 +135,7 @@ var _lr=window.lessonRow;
 if(typeof _lr==='function'){
   window.lessonRow=function(l,idx,withSec){
     var h=_lr(l,idx,withSec);
-    if(l&&HAS[l.id])h=h.replace('<span class="n">','<span class="n"><span style="display:inline-block;font-size:9.5px;font-weight:800;color:#FF7A18;background:rgba(255,122,24,.13);border-radius:6px;padding:1px 6px;margin-bottom:3px">▶ فيديو</span>');
+    if(l&&HAS[l.id])h=h.replace('<span class="n">','<span class="n"><span style="display:inline-block;font-size:12.5px;font-weight:800;color:#AC4703;background:rgba(255,122,24,.13);border-radius:6px;padding:1px 6px;margin-bottom:3px">▶ فيديو</span>');
     return h;
   };
 }

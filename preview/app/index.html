@@ -668,10 +668,55 @@ mark.hl{background:rgba(255,122,24,.32);color:inherit;border-radius:4px;padding:
 .mlegend{font-size:11.5px;color:var(--dim2);margin-top:8px;line-height:1.9}
 .mlegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px}
 .urow{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px;line-height:1.85}
-.urow b{flex:0 0 auto;width:20px;height:20px;border-radius:6px;background:rgba(233,106,42,.13);color:#e96a2a;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:4px}
+.urow b{flex:0 0 auto;width:20px;height:20px;border-radius:6px;background:rgba(233,106,42,.13);color:var(--org2);font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:4px}
 .urow span{flex:1}
 </style>
-<style>.lesson-page .badge{min-height:44px;display:inline-flex;align-items:center;padding:0 10px}.btn.sm{min-height:44px}</style>
+<style>.lesson-page .badge{min-height:44px;display:inline-flex;align-items:center;padding:0 10px}.btn.sm{min-height:44px}
+/* ============================================================
+   2026-12-21 · قابلية القراءة: تباين مضمون + حد أدنى لحجم الخط
+   ألوان وأحجام فقط — مفيش أي تغيير في المحتوى ولا في الترتيب ولا في شكل الكروت.
+   ============================================================ */
+
+/* 1) أرقام المراحل (.stage-card .dot) كانت بتاخد ألوان الثيم الغامق على خلفية فاتحة:
+      ١٫٥١:١ و ١٫٧٦:١ و ٢٫٢٥:١ و ٢٫٣٠:١ — دلوقتي بتاخد توكنز الثيم نفسها */
+.stage-card .dot.s0{background:rgba(88,166,255,.16);color:#58A6FF;border:1px solid rgba(88,166,255,.36)}
+.stage-card .dot.s1{background:rgba(46,212,122,.16);color:#2ED47A;border:1px solid rgba(46,212,122,.36)}
+.stage-card .dot.s2{background:rgba(255,194,75,.16);color:#FFC24B;border:1px solid rgba(255,194,75,.36)}
+.stage-card .dot.s3{background:rgba(255,122,24,.16);color:#FF7A18;border:1px solid rgba(255,122,24,.36)}
+.stage-card .dot.s4{background:rgba(167,139,250,.16);color:#A78BFA;border:1px solid rgba(167,139,250,.36)}
+html[data-theme="light"] .stage-card .dot.s0{background:rgba(27,87,199,.12);color:#1B57C7;border-color:rgba(27,87,199,.34)}
+html[data-theme="light"] .stage-card .dot.s1{background:rgba(14,124,87,.12);color:#0C704F;border-color:rgba(14,124,87,.34)}
+html[data-theme="light"] .stage-card .dot.s2{background:rgba(122,92,14,.14);color:#7A5C0E;border-color:rgba(122,92,14,.34)}
+html[data-theme="light"] .stage-card .dot.s3{background:rgba(172,71,3,.12);color:#AC4703;border-color:rgba(172,71,3,.34)}
+html[data-theme="light"] .stage-card .dot.s4{background:rgba(95,65,191,.12);color:#5F41BF;border-color:rgba(95,65,191,.34)}
+
+/* 2) حد أدنى ١٤px لنص المحتوى (كان ٩٫٥–١٣٫٥px) */
+#view p,#view li,#view dd,#view blockquote,#view figcaption,
+#view .mut,#view .hint,#view .row .s,#view .scard p,#view .vmiss,
+#view .ytt,#view .kv b,#view .kv span,#view .term p,#view .term .en,
+#view .mleaf,#view .mcard .mut,#view .qopt,#view .tch-model,
+#view .term .pr,#view .tile b,#view .mrow td,#view .mrow th,
+#view .lesson-page .body p,#view .lesson-page .body li{font-size:14px}
+
+/* نصوص المحتوى اللي حجمها متحدد inline في الكود (١١٨٩ عنصر عند ١٢px وأمثالها) */
+#view [style*="font-size:9.5px"],#view [style*="font-size:10px"],#view [style*="font-size:10.5px"],
+#view [style*="font-size:11px"],#view [style*="font-size:11.5px"],#view [style*="font-size:12px"],
+#view [style*="font-size:12.5px"],#view [style*="font-size:13px"],#view [style*="font-size:13.5px"],
+#view [style*="font-size:13.8px"]{font-size:14px!important}
+
+/* عناصر الواجهة (شرايط، وسوم، عدّادات): ١٢٫٥px بدل ١٠٫٥–١١٫٥px —
+   ١٤px هنا بيكسر شريط التبويب الخمسة والعدّادات الدائرية */
+nav.bottom a,.badge,.vtag,.num,.btn.sm,.backbtn,.stage-card .s,.brand span,.mstat span,
+.scard .hd .en,.mfig figcaption,.vitem .vm,.ring .rt i,.mtree .mmore-l,
+#view .tile span,#view .page > footer{font-size:12.5px}
+.pday small{font-size:11.5px}
+
+/* 3) السطور الطويلة: على الشاشات العريضة بس، عمود النص يتقفل عند ٧٠ حرف
+   (على الموبايل ٤٣٠px السطر أصلاً ٤٣–٦٥ حرف، فالـrule مش بتأثر عليه) */
+@media (min-width:760px){
+  #view p,#view li,#view .row .t,#view .kv span{max-width:70ch}
+}
+</style>
 <script src="data/lib-facets.js"></script>
 <script src="data/lib12-views.js?v=2"></script>
 </head>
@@ -4111,7 +4156,7 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
   h+='<h2><svg class="ico"><use href="#i-chart"/></svg>المراحل الخمس</h2>';
   h+=STAGES.map(s=>{
     const ls=lessonsOfStage(s.n),dn=ls.filter(id=>S.done[id]).length;
-    return '<a class="stage-card" href="#/stage/'+s.n+'"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+dn+' / '+ls.length+' '+lessonWord(ls.length)+'</span><div class="pbar" style="margin-top:6px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+    return '<a class="stage-card" href="#/stage/'+s.n+'"><span class="dot s'+s.n+'">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+dn+' / '+ls.length+' '+lessonWord(ls.length)+'</span><div class="pbar" style="margin-top:6px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
   }).join('');
 
   
@@ -4140,7 +4185,7 @@ function vPath(){
   h+='<div class="timeline">';
   STAGES.forEach(s=>{
     const ls=lessonsOfStage(s.n),dn=ls.filter(id=>S.done[id]).length;
-    h+='<div class="tl" style="--dot:'+s.c+'"><a href="#/stage/'+s.n+'" style="display:block;text-decoration:none;color:inherit"><div class="stage-card" style="margin:0"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+s.d+'</span><div class="pbar" style="margin-top:7px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div><span class="s" style="margin-top:4px">'+dn+' / '+ls.length+' '+lessonWord(ls.length)+'</span></span></div></a></div>';
+    h+='<div class="tl" style="--dot:'+s.c+'"><a href="#/stage/'+s.n+'" style="display:block;text-decoration:none;color:inherit"><div class="stage-card" style="margin:0"><span class="dot s'+s.n+'">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+s.d+'</span><div class="pbar" style="margin-top:7px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div><span class="s" style="margin-top:4px">'+dn+' / '+ls.length+' '+lessonWord(ls.length)+'</span></span></div></a></div>';
   });
   h+='</div>';
   h+='<a class="card glass" href="#/plan" style="display:block;border-color:rgba(88,166,255,.35)"><div style="display:flex;align-items:center;gap:10px"><span class="badge blu">خطة الـ١٠٠ يوم</span><span class="mut" style="margin-right:auto;font-size:12px">١٠٠ يوم × ٣ دروس</span><svg class="ico chev"><use href="#i-chev"/></svg></div><p class="mut" style="margin:6px 0 0;font-size:12.5px">نفس ترتيب المسار مقسوم على ١٠٠ يوم.</p></a>';
@@ -4220,7 +4265,7 @@ function vLearn(){
   let h='<h1>تعلّم</h1><p class="mut">'+SECORDER.length+' فرعًا علميًا مرتبة من الأساسيات للتطبيق المتقدم.</p>';
   h+='<h2><svg class="ico"><use href="#i-path"/></svg>حسب المرحلة</h2>';
   h+=STAGES.map(s=>{const ls=lessonsOfStage(s.n),dn=ls.filter(id=>S.done[id]).length;
-    return '<a class="stage-card" href="#/stage/'+s.n+'"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+dn+'/'+ls.length+'</span><div class="pbar" style="margin-top:6px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('');
+    return '<a class="stage-card" href="#/stage/'+s.n+'"><span class="dot s'+s.n+'">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+dn+'/'+ls.length+'</span><div class="pbar" style="margin-top:6px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('');
   h+='<h2><svg class="ico"><use href="#i-book"/></svg>الفروع</h2>';
   h+='<a class="scard" href="#/centers"><div class="hd"><b>دروس المراكز (٥–١٦ سنة)</b><span class="en">Youth</span></div><p>مسار خاص بتدريب البراعم والناشئين بترتيب عمرى.</p></a>';
   h+='<a class="scard" href="#/courses"><div class="hd"><b>كورسات</b><span class="en">Courses</span></div><p>'+arNum(coursesList().length)+' كورس يوتيوب كامل مرتب بالموضوع — من فسيولوجيا التمرين لإدارة الأكاديمية.</p></a>';
@@ -4783,7 +4828,7 @@ function vUnit(uid){
   if(u.video&&u.video.intent){
     h+='<a class="card" href="'+esc(u.video.intent)+'" style="display:block;padding:12px;margin-bottom:12px">'
       +'<div style="display:flex;gap:12px;align-items:center">'
-      +'<span style="flex:none;width:96px;height:56px;border-radius:10px;background:#1B2430;border:1px solid var(--line);display:grid;place-items:center;font-size:20px;color:var(--org2)">&#9654;</span>'
+      +'<span style="flex:none;width:96px;height:56px;border-radius:10px;background:#1B2430;border:1px solid var(--line);display:grid;place-items:center;font-size:20px;color:#FFB27A">&#9654;</span>'
       +'<span style="flex:1;min-width:0"><b style="font-size:14px;display:block">'+esc(u.video.title_ar||'')+'</b>'
       +'<span class="mut" style="font-size:12px">'+esc(u.video.duration||'')+' · يفتح في مي تيوب</span></span>'
       +'<svg class="ico chev"><use href="#i-chev"/></svg></div></a>';
