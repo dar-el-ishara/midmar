@@ -3546,6 +3546,7 @@ function render(){
   if(page==='home')html=vHome();
   else if(page==='path')html=vPath();
   else if(page==='learn')html=vLearn();
+  else if(page==='courses')html=vCourses();
   else if(page==='plan')html=vPlan();
   else if(page==='day')html=vDay(+parts[1]);
   else if(page==='stage')html=vStage(+parts[1]);
@@ -4147,6 +4148,39 @@ function vPath(){
 }
 
 /* ================= learn ================= */
+function mtPlaylist(pl){
+  var u='https://www.youtube.com/playlist?list='+pl;
+  return 'intent://www.youtube.com/playlist?list='+pl+'#Intent;scheme=https;package=io.yash.meetube;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+}
+function coursesList(){return ((window.MDM_COURSES||{}).courses)||[]}
+function courseCard(c){
+  var meta=[];
+  if(c.ch)meta.push(c.ch);
+  meta.push(c.eps?(c.epsn?arNum(c.epsn)+' حلقة':'حلقات'):'');
+  if(c.dur)meta.push(c.dur.split('(')[0].trim());
+  if(c.lvl)meta.push(c.lvl);
+  var sub=meta.filter(Boolean).join(' · ');
+  return '<a class="card" href="'+esc(mtPlaylist(c.pl))+'" style="display:block;margin-bottom:10px;text-decoration:none;color:inherit">'
+    +'<div style="font-size:11px;color:var(--org2);font-weight:800;margin-bottom:4px">'+esc(c.tp)+'</div>'
+    +'<div style="font-weight:800;line-height:1.5">'+esc(c.n)+'</div>'
+    +'<div style="font-size:12px;color:var(--dim);margin-top:6px;line-height:1.6">'+esc(sub)+'</div>'
+    +(c.why?'<div style="font-size:12px;color:var(--dim);margin-top:6px;line-height:1.7">'+esc(c.why)+'</div>':'')
+    +'<div style="font-size:11.5px;color:var(--org2);font-weight:700;margin-top:8px">افتح على مي تيوب ↗</div>'
+    +'</a>';
+}
+function vCourses(){
+  var C=coursesList();
+  var h='<button class="backbtn" onclick="go(\'#/learn\')"><svg class="ico sm"><use href="#i-chev"/></svg>تعلّم</button>';
+  h+='<h1>كورسات</h1><p class="mut">'+arNum(C.length)+' كورس يوتيوب كامل مرتب بالموضوع. كل كورس بيفتح على مي تيوب، ولو مش متثبت بيفتح على يوتيوب.</p>';
+  if(!C.length)return h+'<div class="card"><p style="margin:0">ملف الكورسات مش محمّل.</p></div>';
+  var beg=C.filter(function(c){return /^مبتدئ/.test(c.lvl||'')}).sort(function(a,b){return (a.epsn||999)-(b.epsn||999)}).slice(0,5);
+  if(beg.length){h+='<h2>ابدأ بأنهي واحد</h2><div class="card"><ol style="margin:0;padding-right:18px">'+beg.map(function(c){
+    return '<li style="margin-bottom:10px;line-height:1.7"><a href="'+esc(mtPlaylist(c.pl))+'" style="color:var(--org2);font-weight:800;text-decoration:none">'+esc(c.n)+'</a><span style="display:block;font-size:12px;color:var(--dim)">'+esc(c.tp)+' · '+esc(c.lvl||'')+(c.epsn?' · '+arNum(c.epsn)+' حلقة':'')+'</span></li>'}).join('')+'</ol></div>'}
+  var groups={},order=[];
+  C.forEach(function(c){if(!groups[c.tp]){groups[c.tp]=[];order.push(c.tp)}groups[c.tp].push(c)});
+  order.forEach(function(tp){h+='<h2>'+esc(tp)+'</h2>'+groups[tp].map(courseCard).join('')});
+  return h;
+}
 function vLearn(){
   let h='<h1>تعلّم</h1><p class="mut">'+SECORDER.length+' فرعًا علميًا مرتبة من الأساسيات للتطبيق المتقدم.</p>';
   h+='<h2><svg class="ico"><use href="#i-path"/></svg>حسب المرحلة</h2>';
@@ -4154,6 +4188,7 @@ function vLearn(){
     return '<a class="stage-card" href="#/stage/'+s.n+'"><span class="dot" style="background:'+s.h+'22;color:'+s.h+';border:1px solid '+s.h+'55">'+(s.n?s.n:'أ')+'</span><span class="n"><b>'+s.t+'</b><span class="s">'+dn+'/'+ls.length+'</span><div class="pbar" style="margin-top:6px"><i style="width:'+pctOf(dn,ls.length)+'%;background:'+s.c+'"></i></div></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('');
   h+='<h2><svg class="ico"><use href="#i-book"/></svg>الفروع</h2>';
   h+='<a class="scard" href="#/centers"><div class="hd"><b>دروس المراكز (٥–١٦ سنة)</b><span class="en">Youth</span></div><p>مسار خاص بتدريب البراعم والناشئين بترتيب عمرى.</p></a>';
+  h+='<a class="scard" href="#/courses"><div class="hd"><b>كورسات</b><span class="en">Courses</span></div><p>'+arNum(coursesList().length)+' كورس يوتيوب كامل مرتب بالموضوع — من فسيولوجيا التمرين لإدارة الأكاديمية.</p></a>';
   h+='<a class="scard" href="#/glossary"><div class="hd"><b>معجم المصطلحات</b><span class="en">Glossary</span></div><p>كل مصطلح عربي/إنجليزي مع تعريفه.</p></a>';
   h+='<a class="scard" href="#/sources"><div class="hd"><b>فهرس المصادر</b><span class="en">Sources</span></div><p>كل مرجع في التطبيق مرة واحدة، بعدد الدروس اللي بترجعله ولينكه لو موجود.</p></a>';
   h+='<a class="scard" href="#/norms"><div class="hd"><b>جداول القياس المرجعية</b><span class="en">Norms</span></div><p>'+DATA.norms.tables.length+' اختبارًا بمدى استرشادي لكل فئة عمرية، وقارن قياسك.</p></a>';
@@ -7435,7 +7470,8 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 <script src="lesson-videos-31.js?v=9"></script>
 <script src="data/media-placements.js?v=1"></script>
 <script src="data/lesson-yt.js?v=108"></script>
-<script src="data/lesson-gap.js?v=28"></script>
+<script src="data/lesson-gap.js?v=28">
+<script src="data/courses.js?v=1" defer></script></script>
 <script src="load-axis.js?v=1"></script>
 <script>
 /* ===== ماتشات الفيديو والملاحظات — كله محلي على الجهاز (IndexedDB) ===== */

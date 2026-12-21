@@ -40,6 +40,7 @@ function vLib12(){
     if(!sub)h+='<span class="badge" style="align-self:center">لسه</span>';
     h+='<svg class="ico chev"><use href="#i-chev"/></svg></a>';
   }
+  h+='<a class="scard" href="#/courses" style="display:block;margin-top:12px"><div class="hd"><b>كورسات</b><span class="en">Courses</span></div><p>'+arNum(((window.MDM_COURSES||{}).courses||[]).length)+' كورس يوتيوب كامل مرتب بالموضوع — فسيولوجيا، تشريح، ميكانيكا، تغذية، نفس، إصابات، تحليل، إدارة.</p></a>';
   h+='<p class="hint" style="margin-top:14px">التمارين كلها في كرة القدم. باقي التخصصات دروس علمية، ومفيش عليها تمارين مسجّلة.</p>';
   return h;
 }
