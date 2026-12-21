@@ -4351,9 +4351,7 @@ function rvOf(lid){
   return s||'';
 }
 function rvChip(lid){
-  /* الشيب مش بيتعرض: مفيش ولا درس اتراجع علميًا فعليًا، والحالة محفوظة في rvOf/RV_SET بس.
-     أول ما تبقى فيه مراجعة حقيقية (RV_SET) نرجّع السطرين اللي تحت. */
-  return '';
+  /* SYS-1: الشيب كان بيرجّع '' فكان بيخفي تحذير «يحتاج مراجعة مختص» عن كل الدروس الطبية. */
   var st=rvOf(lid);if(!st)return '';
   var x=RV_LBL[st]||RV_LBL.draft;
   return '<div class="lmeta rvline"><span class="badge '+x[0]+'" title="حالة المراجعة العلمية للدرس">'+x[1]+'</span></div>';
