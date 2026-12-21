@@ -144,6 +144,10 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 .searchbar input{flex:1}
 
 /* ---------- quiz ---------- */
+.skel{padding:6px 0}
+.skel-h{height:18px;width:45%;background:var(--card2);border-radius:8px;margin:14px 0 10px;animation:skp 1.1s ease-in-out infinite}
+.skel-l{height:13px;background:var(--card2);border-radius:7px;margin:8px 0;animation:skp 1.1s ease-in-out infinite}
+@keyframes skp{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}
 .qopt{display:block;width:100%;text-align:right;background:var(--surface);border:1px solid var(--line2);color:var(--txt);border-radius:12px;padding:11px 14px;margin:7px 0;font-size:14px;line-height:1.6}
 .qopt:disabled{opacity:.95}
 .qopt.ok{background:rgba(46,212,122,.14);border-color:var(--grn);color:var(--grn);font-weight:700}
@@ -1724,7 +1728,7 @@ function lessonLoadingHTML(l){
   var fail=chunkFailed(l.s);
   return '<button class="backbtn" onclick="go(\'#/section/'+l.s+'\')">رجوع</button><h1 class="lesson-h">'+esc(l.t)+'</h1>'+
    (fail?'<div class="card"><b>تعذّر تحميل نص الدرس</b><p class="mut" style="margin:6px 0 0">اتأكد من الاتصال وجرّب تاني.</p><button class="btn" style="margin-top:10px" onclick="retryChunk(\''+l.s+'\')">إعادة المحاولة</button></div>'
-        :'<div class="card"><p class="mut">جارٍ تحميل نص الدرس…</p></div>');
+        :'<div class="skel"><div class="skel-h"></div><div class="skel-l"></div><div class="skel-l"></div><div class="skel-l" style="width:70%"></div><div class="skel-h" style="margin-top:18px"></div><div class="skel-l"></div><div class="skel-l"></div><div class="skel-l" style="width:55%"></div></div>');
 }
 var DEEPON=false,DEEPDONE=false,DEEPPCT=0;
 function deepRemainingKB(){var t=0;DATA.sections.forEach(function(x){if(!chunkReady(x.id))t+=(CHUNK_KB[x.id]||0)});return t}
@@ -7343,6 +7347,7 @@ function evDel(ts){
 S.stage=S.stage||0;
 render();
 try{drillsBoot()}catch(e){}
+try{var _m=(location.hash||'').match(/#\/lesson\/([^\/?]+)/);if(_m){var _l=LBYID[decodeURIComponent(_m[1])];if(_l&&typeof loadChunk==='function')loadChunk(_l.s,function(){try{render()}catch(e){}})}}catch(e){}
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
