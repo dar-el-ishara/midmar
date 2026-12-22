@@ -3353,7 +3353,10 @@ function vSources(){
     h+='<div class="card"><b>بنجهّز الفهرس</b><p class="mut" style="margin:6px 0 0">بنقرأ مراجع الدروس من كل الأقسام — بيتحمّل مرة واحدة وبيفضل محفوظ على الجهاز.</p>'
       +'<div class="pbar"><i id="srcbar" style="width:'+Math.round(done/n*100)+'%"></i></div>'
       +'<p class="hint" id="srcpct" style="margin-top:6px">'+arNum(done)+' من '+arNum(n)+' قسمًا</p></div>';
-    return h;
+    var sk='<div class="skel">';
+    for(var z=0;z<6;z++)sk+='<div class="skel-l" style="width:'+(z%3===0?'62%':(z%3===1?'88%':'74%'))+'"></div>';
+    sk+='</div>';
+    return h+sk;
   }
   var fail=srcFailList();
   if(fail.length){
