@@ -6618,7 +6618,7 @@ function weak(){var t=TS();if(!t.__weak||typeof t.__weak!=='object')t.__weak={};
 function markWeak(term,lid){if(!term)return;var w=weak();if(!w[term])w[term]={n:0,l:lid};w[term].n++;try{save()}catch(e){}}
 
 /* ---------- بناء خطوات الدرس ---------- */
-var CACHE={};
+var CACHE={};window.CACHE=CACHE;
 function buildSegments(l){
   var segs=[],cur=null;
   (l.b||[]).forEach(function(b){
@@ -7545,6 +7545,7 @@ function evDel(ts){
 <script src="data/lesson-parts.js"></script>
 <script src="data/drill-index.js"></script>
 <script src="data/teach-seed.js"></script>
+<script src="data/teach-seed-loader.js"></script>
 <script>(function(){try{var S=window.MDM_TEACH_SEED||{},C=window.MDM_TEACH_SCI||{};for(var k in S){TSEED[k]=S[k];}for(var k2 in C){TSCI[k2]=C[k2];}}catch(e){}})();</script>
 <script>
 /* ================= boot ================= */
