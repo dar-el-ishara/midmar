@@ -198,7 +198,7 @@ function lib12Row(d){
   if(f.lv&&LV_AR[f.lv])sub.push(LV_AR[f.lv]);
   if(d.minutes)sub.push(arNum(d.minutes)+' د');
   var kk=(d.kind==='theory'||f.b==='نظري'||f.t==='تطبيق نظري')?'theory':'field';
-  return '<a class="row drillrow" data-kind="'+kk+'" data-a0="'+(f.a0==null?'':f.a0)+'" data-a1="'+(f.a1==null?'':f.a1)+'" data-lv="'+(f.lv==null?'':f.lv)+'" data-g="'+(f.g||'')+'" data-b="'+(f.b||'')+'" data-t="'+(f.t||'')+'" data-name="'+esc(nm)+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(sub.join(' · '))+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+  return '<a class="row drillrow" data-kind="'+kk+'" data-a0="'+(f.a0==null?'':f.a0)+'" data-a1="'+(f.a1==null?'':f.a1)+'" data-lv="'+(f.lv==null?'':f.lv)+'" data-g="'+(f.g||'')+'" data-b="'+(f.b||'')+'" data-t="'+(f.t||'')+'" data-name="'+esc(nm)+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(sub.join(' · '))+'</span></span>'+(typeof drillChip==='function'?drillChip(d):'')+'<svg class="ico chev"><use href="#i-chev"/></svg></a>';
 }
 function lib12Load(n){
   var box=$('l12rows');if(!box)return;

@@ -731,7 +731,7 @@ nav.bottom a,.badge,.vtag,.num,.btn.sm,.backbtn,.stage-card .s,.brand span,.msta
 }
 </style>
 <script src="data/lib-facets.js"></script>
-<script src="data/lib12-views.js?v=2"></script>
+<script src="data/lib12-views.js?v=3"></script>
 </head>
 <body>
 <svg style="display:none" aria-hidden="true">
@@ -3862,7 +3862,7 @@ function drillApplyHTML(lid){
       +'</div>';
   }
   return '<h2><svg class="ico"><use href="#i-ball"/></svg>طبّق على الملعب</h2><div class="card">'
-   +'<a class="row" href="#/drill/'+esc(d.id)+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(d.topic||'')+(d.minutes?' · '+arNum(d.minutes)+' د':'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'
+   +'<a class="row" href="#/drill/'+esc(d.id)+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(d.topic||'')+(d.minutes?' · '+arNum(d.minutes)+' د':'')+'</span></span>'+drillChip(d)+'<svg class="ico chev"><use href="#i-chev"/></svg></a>'
    +'<p class="hint" style="margin:6px 0 0">تمرين مربوط بالدرس — دوس عليه يفتح التفاصيل والرسمة.</p></div>';
 }
 function lessonDrillHTML(lid){
@@ -4609,7 +4609,7 @@ function vLesson(lid){
      (prev?'<a class="btn ghost sm" href="#/lesson/'+prev.id+'"><svg class="ico sm"><use href="#i-chevl"/></svg>السابق</a>':'<span></span>')+
      (next?'<a class="btn ghost sm" href="#/lesson/'+next.id+'">التالي<svg class="ico sm"><use href="#i-chev"/></svg></a>':'<span></span>')+'</div>';
   var _ldr=DATA.drills.filter(function(x){return x.lesson_ids&&x.lesson_ids.indexOf(l.id)>=0}).slice(0,4);
-  if(_ldr.length)h+='<h2>تمارين تطبّقها</h2><div class="card">'+_ldr.map(function(x){return '<a class="row" href="#/drill/'+esc(x.id)+'"><span class="n"><span class="t">'+esc(x.n)+'</span><span class="s">'+esc(x.topic||'')+(x.minutes?' · '+arNum(x.minutes)+' د':'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('')+'</div>';
+  if(_ldr.length)h+='<h2>تمارين تطبّقها</h2><div class="card">'+_ldr.map(function(x){return '<a class="row" href="#/drill/'+esc(x.id)+'"><span class="n"><span class="t">'+esc(x.n)+'</span><span class="s">'+esc(x.topic||'')+(x.minutes?' · '+arNum(x.minutes)+' د':'')+'</span></span>'+drillChip(x)+'<svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('')+'</div>';
   return h;
 }
 function revealOpen(btn){const p=document.createElement('p');p.className='mut';p.style.marginTop='8px';p.textContent=btn.dataset.m||'';btn.replaceWith(p)}
@@ -4993,7 +4993,7 @@ function vUnit(uid){
   if(u.coach_notes)h+='<h2>ملاحظات المدرب</h2><div class="card"><p style="margin:0">'+esc(u.coach_notes)+'</p></div>';
   if(u.drillIds&&u.drillIds.length){
     var _ud=u.drillIds.map(function(id){return DBYID[id]}).filter(Boolean);
-    if(_ud.length)h+='<h2>تمارين الوحدة ('+arNum(_ud.length)+')</h2><div class="card">'+_ud.map(function(x,i){return '<a class="row" href="#/drill/'+esc(x.id)+'"><span class="n"><span class="t">'+arNum(i+1)+'. '+esc(x.n)+'</span><span class="s">'+esc(x.topic||'')+(x.minutes?' · '+arNum(x.minutes)+' د':'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('')+'</div>';
+    if(_ud.length)h+='<h2>تمارين الوحدة ('+arNum(_ud.length)+')</h2><div class="card">'+_ud.map(function(x,i){return '<a class="row" href="#/drill/'+esc(x.id)+'"><span class="n"><span class="t">'+arNum(i+1)+'. '+esc(x.n)+'</span><span class="s">'+esc(x.topic||'')+(x.minutes?' · '+arNum(x.minutes)+' د':'')+'</span></span>'+drillChip(x)+'<svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('')+'</div>';
   }
   return h;
 }
@@ -5016,7 +5016,7 @@ function vDrills(){
 }
 let drillShown=60;
 function drillRow(d,i){
-  return '<a class="row drillrow" data-topic="'+esc(d.topic||'')+'" data-block="'+esc(d.block||'')+'" data-kind="'+esc(d.kind||'field')+'" data-name="'+esc(norm(d.n+' '+(d.name_en||'')+' '+(d.goal||'')))+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+(d.name_en?esc(d.name_en)+' · ':'')+esc(d.topic||'')+(d.minutes?' · '+d.minutes+' د':'')+(d.kind==='theory'?' · نظري':'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+  return '<a class="row drillrow" data-topic="'+esc(d.topic||'')+'" data-block="'+esc(d.block||'')+'" data-kind="'+esc(d.kind||'field')+'" data-name="'+esc(norm(d.n+' '+(d.name_en||'')+' '+(d.goal||'')))+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+(d.name_en?esc(d.name_en)+' · ':'')+esc(d.topic||'')+(d.minutes?' · '+d.minutes+' د':'')+(d.kind==='theory'?' · نظري':'')+'</span></span>'+drillChip(d)+'<svg class="ico chev"><use href="#i-chev"/></svg></a>';
 }
 let drillTopic='';let drillBlock='';let drillKind='all';
 function chipFilter(el){
@@ -5134,7 +5134,7 @@ function vDrill(did){
   var _sim=[];
   if(d.lesson_ids&&d.lesson_ids.length)DATA.drills.forEach(function(x){if(x.id!==d.id&&x.lesson_ids&&x.lesson_ids.some(function(i){return d.lesson_ids.indexOf(i)>=0})&&_sim.indexOf(x)<0)_sim.push(x)});
   if(_sim.length<3&&d.topic)DATA.drills.forEach(function(x){if(x.id!==d.id&&x.topic===d.topic&&_sim.indexOf(x)<0)_sim.push(x)});
-  if(_sim.length)h+='<h2>تمارين مشابهة</h2><div class="card">'+_sim.slice(0,4).map(function(x){return '<a class="row" href="#/drill/'+esc(x.id)+'"><span class="n"><span class="t">'+esc(x.n)+'</span><span class="s">'+esc(x.topic||'')+(x.minutes?' · '+arNum(x.minutes)+' د':'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('')+'</div>';
+  if(_sim.length)h+='<h2>تمارين مشابهة</h2><div class="card">'+_sim.slice(0,4).map(function(x){return '<a class="row" href="#/drill/'+esc(x.id)+'"><span class="n"><span class="t">'+esc(x.n)+'</span><span class="s">'+esc(x.topic||'')+(x.minutes?' · '+arNum(x.minutes)+' د':'')+'</span></span>'+drillChip(x)+'<svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('')+'</div>';
   return h;
 }
 
@@ -6801,7 +6801,7 @@ function bodyOf(l,step,t){
     var h='<div class="tch-body">'+bodyHTML({b:ex.length?ex:blocks.slice(0,2)})+'</div>';
     var dr=drillsFor(l,3);
     if(dr.length)h+='<p class="mut" style="font-size:12.5px;margin-top:8px">تدريبات من مكتبة مضمار تقدر تطبّقها على الفكرة دي:</p>'+dr.map(function(d){
-      return '<a class="row" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(short(d.goal||'',70))+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+      return '<a class="row" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(short(d.goal||'',70))+'</span></span>'+drillChip(d)+'<svg class="ico chev"><use href="#i-chev"/></svg></a>';
     }).join('');
     return h;
   }
@@ -6833,7 +6833,7 @@ function seedBody(l,step,t){
     else if(s.ex)h+='<div class="enc-ex"><b>◆ مثال واقعي من الميدان</b><p>'+esc(s.ex)+'</p></div>';
     else h+='<p class="mut">الجزء ده نظري — التطبيق بيبدأ من الخطوة اللي بعد كذا جزء.</p>';
     var dr=drillsFor(l,3);
-    if(dr.length)h+=dr.map(function(d){return '<a class="row" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(short(d.goal||'',70))+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('');
+    if(dr.length)h+=dr.map(function(d){return '<a class="row" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(short(d.goal||'',70))+'</span></span>'+drillChip(d)+'<svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('');
     return h+'</div>';
   }
   var out='<div class="tch-body">';
@@ -6960,7 +6960,7 @@ function applyHTML(l,t,step){
   var dr=drillsFor(l,4);
   if(dr.length){
     h+='<p style="margin-top:12px"><b>تدريبات مرتبطة:</b></p>';
-    h+=dr.map(function(d){return '<a class="row" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(short(d.goal||'',80))+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('');
+    h+=dr.map(function(d){return '<a class="row" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(short(d.goal||'',80))+'</span></span>'+drillChip(d)+'<svg class="ico chev"><use href="#i-chev"/></svg></a>'}).join('');
   }
   h+='</div>' + (step&&step.sci&&step.sci.length?'<div class="tch-body"><p style="font-size:13px;color:var(--dim2)"><b>الحس العلمي للمهمة دي:</b></p>'+step.sci.map(function(x){return '<p>'+esc(x)+'</p>'}).join('')+'</div>':'') + '</div>';
   return h;
@@ -7928,7 +7928,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
     if(d.players){ var pv=String(d.players).trim(); meta.push(/^[\d٠-٩]+$/.test(pv)? an(pv)+' لاعب' : pv); }
     return '<a class="card glass" href="#/drill/'+id+'" style="display:block;margin-bottom:8px">'
       +'<b style="display:block;font-size:14px">'+e(d.n||id)+'</b>'
-      +(meta.length?'<span class="mut" style="font-size:12px">'+e(meta.join(' · '))+'</span>':'')+'</a>';
+      +(meta.length?'<span class="mut" style="font-size:12px">'+e(meta.join(' · '))+'</span>':'')+(typeof drillChip==='function'?drillChip(d):'')+'</a>';
   }
   function lessonRow(id){
     return '<a class="card glass" href="#/lesson/'+id+'" style="display:block;margin-bottom:8px">'
