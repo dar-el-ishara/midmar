@@ -3005,7 +3005,8 @@ function streakInfo(){
     if(prev&&Math.round((dt-prev)/86400000)===1)run++;else run=1;
     if(run>best)best=run;prev=dt;
   });
-  return {now:n,best:best,days:Object.keys(S.days).length};
+  var realDays=Object.keys(S.days).filter(function(k){return /^\d{4}-\d{1,2}-\d{1,2}$/.test(k)}).length;
+  return {now:n,best:best,days:realDays};
 }
 var BACKUP_DAYS=14;
 function needBackup(){
@@ -3618,6 +3619,7 @@ function diffBadge(n){
 }
 
 /* ================= router ================= */
+function vMissing(page){return '<h1>الصفحة مش موجودة</h1><div class="card"><p class="mut" style="margin:0">المسار <bdi dir="ltr">#/'+esc(page||'')+'</bdi> مش مربوط بأي شاشة في التطبيق.</p><a class="btn" style="margin-top:10px" href="#/home">الرئيسية</a></div>';}
 function render(){
   applyWhyText();
   const h=(location.hash||'#/home').slice(2);
@@ -3657,8 +3659,8 @@ function render(){
   else if(page==='scilib')html=vSciLib();
   else if(page==='sources')html=vSources();
   else if(page==='load')html=(window.LAX&&LAX.page)?LAX.page(parts[1],parts[2]):vHome();
-  else if(page==='refs'){location.replace('#/home');return;}
-  else if(page==='visual'){location.replace('#/home');return;}
+  else if(page==='refs')html=vMissing(page);
+  else if(page==='visual')html=vMissing(page);
   else if(page==='videos'){location.replace('#/home');return;}
   else if(page==='media')html=vMedia();
   else if(page==='mind')html=parts[1]?vMind(parts[1]):vMindIndex();
@@ -5275,7 +5277,7 @@ function vSettings(){
   h+='<h2>الاسم</h2><div class="card" style="padding:12px 14px"><div class="kv" style="margin-bottom:6px"><b>اسمك في التطبيق</b><span>بيظهر في الرئيسية</span></div><input type="text" id="nm2" value="'+esc(S.name||'')+'" placeholder="اكتب اسمك" onchange="S.name=this.value;save();showMsg(\'تم الحفظ\')"></div>';
   h+='<h2>المظهر</h2><div class="card"><div class="kv"><b>الوضع الحالي</b><span>'+theme+'</span></div><button class="btn ghost sm" onclick="toggleTheme();render()">بدّل الفاتح/الغامق</button></div>';
   h+='<h2>سلسلة الأيام</h2><div class="card"><div class="kv"><b>السلسلة الحالية</b><span>'+sk.now+' يوم</span></div><div class="kv"><b>أفضل سلسلة</b><span>'+sk.best+' يوم</span></div><div class="kv"><b>أيام فيها نشاط</b><span>'+sk.days+'</span></div><p class="hint" style="margin:8px 0 0">بتزيد يوم لما تخلّص درس أو تحل سؤال أو تخلّص جلسة اليوم.</p></div>';
-  h+='<h2>النسخة الاحتياطية</h2><div class="card"><p class="mut" style="margin:0 0 8px">كل بياناتك على الجهاز. آخر نسخة: '+esc(lastB)+'.</p><button class="btn ghost sm" onclick="exportData()">تصدير نسخة (JSON)</button> <button class="btn ghost sm" onclick="$(\'imp2\').click()">استيراد</button><input type="file" id="imp2" accept=".json" style="display:none" onchange="importData(this)"><p class="hint" style="margin:8px 0 0">تنبيه النسخة الاحتياطية بيظهر على الرئيسية كل '+BACKUP_DAYS+' يوم لو مفيش نسخة جديدة.</p></div>';
+  h+='<h2>النسخة الاحتياطية</h2><div class="card"><p class="mut" style="margin:0 0 8px">كل بياناتك على الجهاز. آخر نسخة: '+esc(lastB)+'.</p><button class="btn ghost sm" onclick="exportData()">تصدير نسخة (JSON)</button> <button class="btn ghost sm" onclick="$(\'imp2\').click()">استيراد</button><input type="file" id="imp2" accept=".json" style="display:none" onchange="importData(this)"><p class="hint" id="impstatus" style="margin:8px 0 0">آخر استيراد: —</p><p class="hint" style="margin:8px 0 0">تنبيه النسخة الاحتياطية بيظهر على الرئيسية كل '+BACKUP_DAYS+' يوم لو مفيش نسخة جديدة.</p></div>';
   h+='<h2>بياناتي</h2><div class="card"><p class="mut" style="margin:0 0 8px">مسح كل البيانات بيرجّع التطبيق زي أول مرة — من غير رجعة.</p><button class="btn ghost sm" onclick="confirmDelete(this)" style="color:var(--red);border-color:var(--line2)">مسح كل البيانات</button></div>';
   h+='<h2>عن التطبيق</h2><div class="card"><div class="kv"><b>الدروس</b><span>'+REALN+'</span></div><div class="kv"><b>التمارين</b><span>'+DATA.drills.length+'</span></div><div class="kv"><b>المراجع</b><span>'+DATA.library.length+'</span></div><p class="hint" style="margin:8px 0 0">الصفحة والدروس اللي فتحتها بتشتغل أوفلاين بعد أول فتح؛ أي درس جديد محتاج نت مرة واحدة. بياناتك محفوظة على جهازك.</p></div>';
   return h;
@@ -5328,7 +5330,7 @@ function importData(inp){
       try{localStorage.setItem(KEY+'_before_import',JSON.stringify(S))}catch(_){}
       S=Object.assign(S,p);
       migrateState();
-      save();showMsg('تم الاستيراد');render();
+      save();try{localStorage.setItem(KEY+'_imp_ok','1')}catch(_){};showMsg('تم الاستيراد');render();
     }catch(e){
       showMsg('ملف غير صالح — بياناتك الحالية زي ما هي');
     }
