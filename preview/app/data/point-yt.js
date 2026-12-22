@@ -40,8 +40,8 @@ function intent(id){
   return 'intent://www.youtube.com/watch?v='+id+'#Intent;scheme=https;package=io.yash.meetube;S.browser_fallback_url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+';end';
 }
 function esc2(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function blockText(b){return b?((b.t==='ul')?(b.items||[]).join(' '):String(b.x||'')):'';}
-function h36(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=(x*16777619)>>>0}return (x>>>0).toString(16).slice(0,8);}
+function blockText(b){return b?((b.items&&b.items.length)?b.items.join(' '):String(b.x==null?'':b.x)):'';}
+function h36(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return (x>>>0).toString(16).slice(0,8);}
 window.pointYtHTML=function(lid,idx,blocks){
   var D=(window.YT_POINTS||{})[lid];
   var BANK=window.YT_BANK||{};
