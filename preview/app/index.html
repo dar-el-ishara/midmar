@@ -3068,7 +3068,7 @@ const UNIQBOOKS=(function(){
   return out;
 })();
 const PER_WEEK=5;  /* وتيرة الخطة: دروس في الأسبوع — تُستخدم في حساب الأسابيع وفي نص الخطة */
-const TOT={lessons:DATA.lessons.length,drills:DATA.drills.length,units:DATA.units.length,books:UNIQBOOKS.length,sections:DATA.sections.length,branches:DATA.sections.length,centers:DATA.lessons.filter(function(l){return l.s==='centers'}).length};
+const TOT={lessons:DATA.lessons.length,drills:(window.MDM_LESSON_DRILLS?DATA.drills.length:0),units:DATA.units.length,books:UNIQBOOKS.length,sections:DATA.sections.length,branches:DATA.sections.length,centers:DATA.lessons.filter(function(l){return l.s==='centers'}).length};
 const stageOf=id=>ST[id]==null?2:ST[id];
 const lessonsOfStage=n=>ORD.order.filter(id=>stageOf(id)===n&&LBYID[id]);
 const doneReal=()=>DATA.lessons.filter(l=>isReal(l)&&S.done[l.id]).length;
@@ -7519,6 +7519,7 @@ function evDel(ts){
 S.stage=S.stage||0;
 render();
 try{drillIndexBoot()}catch(e){}
+try{drillsBoot()}catch(e){}
 try{var _m=(location.hash||'').match(/#\/lesson\/([^\/?]+)/);if(_m){var _l=LBYID[decodeURIComponent(_m[1])];if(_l&&typeof loadLessonPart==='function')loadLessonPart(_l,function(){try{render()}catch(e){}})}}catch(e){}
 </script>
 <script>
