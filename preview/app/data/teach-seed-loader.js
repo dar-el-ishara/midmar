@@ -5,6 +5,7 @@
 (function(){
 'use strict';
 window.TSEED=window.TSEED||{};window.TSCI=window.TSCI||{};
+window.MDM_DATA_V=window.MDM_DATA_V||'2026-12-22.2';
 window.TSEED_FILES={
   anatomy:'data/teach-seed-anatomy.js',
   biomech:'data/teach-seed-biomech.js',
@@ -40,7 +41,7 @@ window.TSEEDEnsure=function(lid){
   var k=window.TSEEDWhich(lid);
   if(!k||window.TSEED_DONE[k]||window.TSEED_LOADING[k])return;
   window.TSEED_LOADING[k]=1;
-  var s=document.createElement('script');s.src=window.TSEED_FILES[k];s.async=true;
+  var s=document.createElement('script');s.src=window.TSEED_FILES[k]+'?v='+(window.MDM_DATA_V||'');s.async=true;
   s.onload=function(){
     window.TSEED_DONE[k]=1;window.TSEED_LOADING[k]=0;
     try{
