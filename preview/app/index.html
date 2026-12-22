@@ -1810,7 +1810,7 @@ function lessonLoadingHTML(l){
         :'<div class="skel"><div class="skel-h"></div><div class="skel-l"></div><div class="skel-l"></div><div class="skel-l" style="width:70%"></div><div class="skel-h" style="margin-top:18px"></div><div class="skel-l"></div><div class="skel-l"></div><div class="skel-l" style="width:55%"></div></div>');
 }
 var DEEPON=false,DEEPDONE=false,DEEPPCT=0,DEEPFAIL=[];
-function deepRemainingKB(){var t=0;DATA.sections.forEach(function(x){if(!chunkReady(x.id))t+=(CHUNK_KB[x.id]||0)});return t}
+function deepRemainingKB(){var t=0;try{Object.keys(CHUNK_KB).forEach(function(k){if(!chunkReady(k))t+=CHUNK_KB[k]})}catch(e){}if(!t){try{t=Math.round((DATA.sidx?Object.keys(DATA.sidx).length:918)*1.4)}catch(e){t=0}}return t}
 function deepSearch(){
   var secs=DATA.sections.map(function(x){return x.id}).filter(function(s){return !chunkReady(s)});
   DEEPON=true;DEEPDONE=false;DEEPPCT=0;
@@ -5309,7 +5309,7 @@ function placeFinish(){
 }
 function exportData(){
   const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='midmar-backup.json';a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='midmar-backup.json';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){try{a.remove()}catch(e){}},1500);
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   S.backupAt=Date.now();save();showMsg('نزلت النسخة الاحتياطية ✓');
   setTimeout(function(){try{render()}catch(e){}},400);
@@ -5337,8 +5337,15 @@ function importData(inp){
   r.readAsText(f);
 }
 function confirmDelete(btn){
-  if(btn.dataset.armed){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
-  else{btn.dataset.armed='1';btn.textContent='اضغط مرة تانية للتأكيد';setTimeout(()=>{btn.dataset.armed='';btn.textContent='مسح كل البيانات'},4000)}
+  if(btn.dataset.armed){
+    try{localStorage.clear()}catch(e){}
+    try{if(window.indexedDB&&indexedDB.databases){indexedDB.databases().then(function(dbs){dbs.forEach(function(d){try{indexedDB.deleteDatabase(d.name)}catch(e){}})})}}catch(e){}
+    try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}}catch(e){}
+    try{for(var k in S)delete S[k]; S.done={};S.fav={};S.notes={};S.quiz={};S.exam={};S.srs={};S.days={};S.name='';S.last=null;S.started=null;S.placement=null}catch(e){}
+    showMsg('اتمسح كل حاجة — بنعيد التحميل');
+    setTimeout(function(){location.replace(location.pathname+'?r='+Date.now())},500);
+  }
+  else{btn.dataset.armed='1';btn.textContent='اضغط مرة تانية للتأكيد (بيمسح كل حاجة)';setTimeout(()=>{btn.dataset.armed='';btn.textContent='مسح كل البيانات'},5000)}
 }
 
 /* ================= search ================= */
@@ -5424,12 +5431,13 @@ function snipHTML(e,nq){
   return '<span class="mut" style="display:block;font-size:11.5px;margin-top:2px">'+(a>0?'… ':'')+hl(e.n.slice(a,b),nq)+(b<e.n.length?' …':'')+'</span>';
 }
 function searchGroups(){return [['lesson','الدروس'],['drill','التمارين'],['unit','الوحدات'],['book','المراجع'],['term','المصطلحات'],['img','الصور'],['vid','الفيديوهات']]}
+function stemVars(t){var out=[t];var m=t.match(/^(وال|بال|كال|فال|ال|لل)(.+)$/);if(m)out.push(m[2]);var b=m?m[2]:t;['ات','ون','ين','ها','هم','ة','ه','ي'].forEach(function(s){if(b.length>3&&b.slice(-s.length)===s)out.push(b.slice(0,-s.length))});return out.filter(function(x,i,a){return a.indexOf(x)===i})}
 function searchBuckets(q){
   const nq=norm(q);
   const g={lesson:[],drill:[],unit:[],book:[],vis:[],term:[],img:[],vid:[]};
   if(!nq)return {nq:nq,g:g,total:0};
   const idx=buildIndex();
-  for(let i=0;i<idx.length;i++){const e=idx[i];if(e.n.indexOf(nq)>=0)g[e.k].push(e)}
+  const tks=nq.split(' ').filter(Boolean);for(let i=0;i<idx.length;i++){const e=idx[i];var hit=e.n.indexOf(nq)>=0;if(!hit&&tks.length){hit=tks.every(function(t){return stemVars(t).some(function(v){return e.n.indexOf(v)>=0})})}if(hit)g[e.k].push(e)}
   let total=0;searchGroups().forEach(x=>total+=g[x[0]].length);
   return {nq:nq,g:g,total:total};
 }
@@ -5463,10 +5471,12 @@ function searchResults(q){
 function setSType(t){STYPE=t;render()}
 let SQLAST='';
 function vSearch(){
+  try{buildIndex()}catch(e){}
   const m=(location.hash.match(/[?&]q=([^&]*)/)||[])[1];
   const q=m?decodeURIComponent(m):'';
   if(q!==SQLAST){SQLAST=q;STYPE='all';DEEPON=false;DEEPDONE=false;DEEPPCT=0}
   let h='<h1>بحث شامل</h1><div class="searchbar"><input type="search" id="sq" value="'+esc(q)+'" placeholder="ابحث في الدروس والتمارين والمراجع والوسائط…" onkeydown="if(event.key===\'Enter\')doSearchGo()"><button class="btn" onclick="doSearchGo()">بحث</button></div>';
+  if(q && !DATA.sidx && window.__sidxLoad!==2){ return h+'<div class="card"><b>بنجهّز فهرس البحث</b><p class="mut" style="margin:6px 0 0">الفهرس الكامل لسه بيتحمّل — النتايج هتظهر كلها مرة واحدة بعد ثانية.</p></div>'; }
   if(q){
     if(DEEPON&&!DEEPDONE)h+='<div class="card"><p class="mut">جارٍ تحميل نصوص الأقسام… '+DEEPPCT+'٪</p></div>';
     else if(!DEEPDONE)h+='<p style="margin:8px 0"><button class="btn ghost sm" onclick="deepSearch()">دوّر في كل النصوص (≈'+deepRemainingKB()+' كيلو)</button></p>';
