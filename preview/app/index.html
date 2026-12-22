@@ -1734,7 +1734,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
 <script src="data/secvid-data.js?v=2"></script>
 <script src="data/secvid-alias.js"></script>
 <script src="data/secvid.js?v=55"></script>
-<script src="data/point-yt.js"></script>
+<script src="data/point-drill.js"></script><script src="data/point-yt.js"></script>
 <script src="data/secvid-approved.js"></script>
 <script src="data/rehab-figs.js"></script>
 <script>
@@ -5101,6 +5101,7 @@ function vDrill(did){
   let h='<button class="backbtn" onclick="go(\'#/lib/football\')"><svg class="ico sm"><use href="#i-chev"/></svg>مكتبة التمارين</button><h1>'+esc(d.n)+'</h1>';
   if(d.name_en)h+='<p class="mut" style="direction:ltr;text-align:right">'+escL(d.name_en)+'</p>';
   h+=drillBoardHTML(d.id);
+  if(typeof drillYtHTML==='function')h+=drillYtHTML(d.id);
   h+='<div class="card">';
   const kv=(k,v)=>{if(v)h+='<div class="kv"><b>'+k+'</b><span>'+esc(v)+'</span></div>'};
   kv('المرحلة',d.block);kv('الموضوع',d.topic);if(d.kind==='theory')kv('النوع','تمرين نظري — مش تمرين ملعب');
