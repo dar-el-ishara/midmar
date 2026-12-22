@@ -1,5 +1,5 @@
 /* مِضمار — service worker: الصفحة والأصول الأساسية أوفلاين، والصور والفيديو كاش أول استخدام */
-const V = 'midmar-v11';
+const V = 'midmar-v12';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => fetch(new Request(u,{cache:'reload'})).then(r => r && r.ok ? c.put(u, r) : null).catch(() => null)))).then(() => self.skipWaiting()));
