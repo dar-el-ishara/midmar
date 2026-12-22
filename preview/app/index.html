@@ -3619,7 +3619,7 @@ function diffBadge(n){
 }
 
 /* ================= router ================= */
-function vMissing(page){return '<h1>الصفحة مش موجودة</h1><div class="card"><p class="mut" style="margin:0">المسار <bdi dir="ltr">#/'+esc(page||'')+'</bdi> مش مربوط بأي شاشة في التطبيق.</p><a class="btn" style="margin-top:10px" href="#/home">الرئيسية</a></div>';}
+function vMissing(page){return '<div class="card"><b style="font-size:16px">الصفحة مش موجودة</b><p class="mut" style="margin:6px 0 0">المسار <bdi dir="ltr">#/'+esc(page||'')+'</bdi> مش مربوط بأي شاشة في التطبيق.</p><a class="btn" style="margin-top:10px" href="#/home">الرئيسية</a></div>';}
 function render(){
   applyWhyText();
   const h=(location.hash||'#/home').slice(2);

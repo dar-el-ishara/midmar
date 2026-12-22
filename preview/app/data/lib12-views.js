@@ -21,7 +21,18 @@ function lib12Spec(id){for(var i=0;i<LIB12.length;i++)if(LIB12[i].id===id)return
 function lib12Facets(){var F=window.MIDMAR_DRILL_FACETS;return (F&&F.drills)?F.drills:null}
 function lib12Goals(){var F=window.MIDMAR_DRILL_FACETS;return (F&&F.meta&&F.meta.goals)?F.meta.goals:[]}
 function lib12Lessons(sp){if(!sp||!sp.secs.length)return 0;var seen={},n=0;for(var i=0;i<DATA.lessons.length;i++){var l=DATA.lessons[i];if(sp.secs.indexOf(l.s)>=0&&!seen[l.id]){seen[l.id]=1;n++}}return n}
-function lib12Drills(sp){if(!sp||!sp.drills)return 0;var F=lib12Facets();return F?Object.keys(F).length:DATA.drills.length}
+function lib12Drills(sp){
+  if(!sp||!sp.secs||!sp.secs.length)return 0;
+  var P=window.MDM_LESSON_DRILLS||{},LK=P.links||{},ids={},n=0;
+  for(var lid in LK){
+    var l=(typeof LBYID!=='undefined')?LBYID[lid]:null;
+    if(!l||sp.secs.indexOf(l.s)<0)continue;
+    var d=LK[lid];
+    if(Object.prototype.toString.call(d)==='[object Array]'){for(var i=0;i<d.length;i++){var k=d[i]&&(d[i].id||d[i]);if(k&&!ids[k]){ids[k]=1;n++}}}
+    else if(d&&!ids[d]){ids[d]=1;n++}
+  }
+  return n;
+}
 /* عدد الدروس في الـ١٢ تخصص بمعرّفات فريدة — مش مجموع صفوف ومش رقم مكتوب بالإيد */
 function lib12LessonsUnique(){var seen={},n=0;for(var i=0;i<LIB12.length;i++){var sp=LIB12[i];for(var j=0;j<DATA.lessons.length;j++){var l=DATA.lessons[j];if(sp.secs.indexOf(l.s)>=0&&!seen[l.id]){seen[l.id]=1;n++}}}return n}
 /* تدقيق: أي درس في التطبيق مش تابع لأي تخصص من الـ١٢ (المفروض صفر) */
