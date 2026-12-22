@@ -1737,6 +1737,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
 <script src="data/point-yt.js"></script>
 <script src="data/secvid-approved.js"></script>
 <script src="data/rehab-figs.js"></script>
+<script src="data/lesson-figs.js?v=1"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('D40').textContent);
 /* ===== lazy lesson chunks (perf v1) ===== */
@@ -3717,7 +3718,7 @@ function lessonRow(l,idx,withSec){   const d=S.done[l.id];   const secN=(withSec
     else if(T==='note')h+='<div class="enc-prereq"><b>ملاحظة</b><span>'+esc(bl.x)+'</span></div>';
     else if(T==='quote')h+='<blockquote style="border-right:3px solid var(--org);padding:8px 14px;margin:12px 0;color:var(--dim);font-size:14.5px;line-height:1.9;background:var(--surface);border-radius:0 10px 10px 0">'+esc(bl.x)+'</blockquote>';
     else h+='<p>'+esc(bl.x)+'</p>';
-    if(T!=='h'&&typeof pointYtHTML==='function')h+=pointYtHTML(l.id,_pyt);
+    if(T!=='h'&&typeof pointYtHTML==='function')h+=pointYtHTML(l.id,_pyt,l.b);
   });
   return h;
 }
