@@ -1737,7 +1737,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
 <script src="data/point-yt.js"></script>
 <script src="data/secvid-approved.js"></script>
 <script src="data/rehab-figs.js"></script>
-<script src="data/lesson-figs.js?v=2"></script>
+<script>
+/* ===== رسمات الدروس: تتحمّل أول ما درس يتفتح، مش مع أول فتح التطبيق ===== */
+(function(){
+  var DONE=0,BUSY=0;
+  function figsLoad(){
+    if(DONE||BUSY)return;
+    BUSY=1;
+    var s=document.createElement('script');
+    s.src='data/lesson-figs.js?v=2';
+    s.async=true;
+    s.onload=function(){DONE=1;BUSY=0;};
+    s.onerror=function(){BUSY=0;}; /* لو فشل: الدرس يكمل بالنص، وبنجرب تاني مع الدرس اللي بعده */
+    document.head.appendChild(s);
+  }
+  function onLesson(){return (location.hash||'').indexOf('/lesson/')>=0;}
+  function check(){if(onLesson())figsLoad();}
+  window.addEventListener('hashchange',check);
+  check();
+})();
+</script>
 <script>
 const DATA = JSON.parse(document.getElementById('D40').textContent);
 /* ===== lazy lesson chunks (perf v1) ===== */

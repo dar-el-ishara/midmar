@@ -82,6 +82,23 @@ self.addEventListener('fetch', e => {
     return;
   }
 
+  /* (د) ملف رسمات الدروس: كاش أولًا — بيتحمّل مرة واحدة وبعدها كل الدروس من الكاش */
+  if (/\/data\/lesson-figs\.js$/.test(p)) {
+    e.respondWith((async () => {
+      const cached = await caches.match(req);
+      if (cached && cached.status === 200) return cached;
+      try {
+        const r = await fetch(req);
+        if (r && r.status === 200) { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)).catch(() => {}); return r; }
+        return cached || r;
+      } catch (err) {
+        const hit = await caches.match(req);
+        return hit || Response.error();
+      }
+    })());
+    return;
+  }
+
   /* (ج) أي حاجة تانية (دروس · JSON · سكربتات): شبكة → تحقق نوع المحتوى → كاش → كاش → خطأ.
      ممنوع نرجّع index.html هنا: بيرجع HTML مكان JS وده اللي بيعمل SyntaxError. */
   e.respondWith((async () => {
