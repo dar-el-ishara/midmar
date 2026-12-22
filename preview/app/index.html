@@ -1745,7 +1745,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
     if(DONE||BUSY)return;
     BUSY=1;
     var s=document.createElement('script');
-    s.src='data/lesson-figs.js?v=8';
+    s.src='data/lesson-figs.js?v=9';
     s.async=true;
     s.onload=function(){DONE=1;BUSY=0;};
     s.onerror=function(){BUSY=0;}; /* لو فشل: الدرس يكمل بالنص، وبنجرب تاني مع الدرس اللي بعده */
