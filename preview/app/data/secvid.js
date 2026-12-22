@@ -35,8 +35,9 @@
   var VERNOTE={title_only:'تحقق المستوى: الصفحة والعنوان بس — محتوى الفيديو مكانش متأكد بالفريم'};
   function lines(v){
     var h='';
-    for(var i=0;i<v.w.length;i++){
-      h+='<p class="secvid-line" style="position:static;font-size:13.5px;margin:'+(i?'7px':'10px')+' 0 0;line-height:1.8">'+esc(v.w[i])+'</p>';
+    var WL=v.w||[];
+    for(var i=0;i<WL.length;i++){
+      h+='<p class="secvid-line" style="position:static;font-size:13.5px;margin:'+(i?'7px':'10px')+' 0 0;line-height:1.8">'+esc(WL[i])+'</p>';
     }
     return h;
   }
