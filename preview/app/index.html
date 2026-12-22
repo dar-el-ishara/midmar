@@ -1734,6 +1734,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
 <script src="data/secvid-data.js?v=2"></script>
 <script src="data/secvid-alias.js"></script>
 <script src="data/secvid.js?v=55"></script>
+<script src="data/point-yt.js"></script>
 <script src="data/secvid-approved.js"></script>
 <script src="data/rehab-figs.js"></script>
 <script>
@@ -3702,9 +3703,10 @@ function stageName(n){return (+n||0)===0?'المرحلة الأساسية':'مر
 function stageBadge(n){const s=STAGES[n]||STAGES[2];return '<span class="badge" style="color:'+s.c+';border-color:'+s.h+'55;background:'+s.h+'18">'+stageName(n)+'</span>'}
 function lessonRow(l,idx,withSec){   const d=S.done[l.id];   const secN=(withSec&&l.s&&SEC[l.s])?SEC[l.s].name:'';   return '<a class="row" href="#/lesson/'+l.id+'">'+    (idx!=null?'<span class="num'+(d?' done':'')+'">'+(d?'✓':idx)+'</span>':'')+    '<span class="n"><span class="t">'+esc(l.t)+'</span>'+    (l.en?'<span class="s" style="direction:ltr;text-align:right">'+esc(l.en)+'</span>':'')+    '<span class="hint" style="font-size:10.5px;display:inline-block;margin-top:2px">'+(secN?'<span style="display:inline-block;padding:2px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line2);margin-inline-end:6px;font-size:10.5px;line-height:1.6">'+esc(secN)+'</span>':'')+diffLabel(l.difficulty)+'</span>'+    '</span><svg class="ico chev"><use href="#i-chev"/></svg></a>'; } function bodyHTML(l){
   if(!l.b)return '<div class="card"><p class="mut">جارٍ تحميل نص الدرس…</p></div>';
-  let h='';
+  let h='';let _pyt=0;
   (l.b||[]).forEach(bl=>{
     const T=bl.t;
+    if(T!=='h')_pyt++;
     if(T==='h')h+='<h3>'+esc(bl.x)+'</h3>';
     else if(T==='ul')h+='<ul>'+bl.items.map(it=>'<li>'+esc(it)+'</li>').join('')+'</ul>';
     else if(T==='steps')h+='<ol class="enc-steps">'+bl.items.map(it=>'<li>'+esc(it)+'</li>').join('')+'</ol>';
@@ -3715,6 +3717,7 @@ function lessonRow(l,idx,withSec){   const d=S.done[l.id];   const secN=(withSec
     else if(T==='note')h+='<div class="enc-prereq"><b>ملاحظة</b><span>'+esc(bl.x)+'</span></div>';
     else if(T==='quote')h+='<blockquote style="border-right:3px solid var(--org);padding:8px 14px;margin:12px 0;color:var(--dim);font-size:14.5px;line-height:1.9;background:var(--surface);border-radius:0 10px 10px 0">'+esc(bl.x)+'</blockquote>';
     else h+='<p>'+esc(bl.x)+'</p>';
+    if(T!=='h'&&typeof pointYtHTML==='function')h+=pointYtHTML(l.id,_pyt);
   });
   return h;
 }
