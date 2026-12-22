@@ -7526,6 +7526,7 @@ function evDel(ts){
 S.stage=S.stage||0;
 render();
 try{drillIndexBoot()}catch(e){}
+try{(function(){var c=navigator.connection||{};var okNet=(c.type==='wifi'||c.type==='ethernet'||(c.effectiveType==='4g'&&c.saveData!==true));if(!okNet)return;setTimeout(function(){try{if(typeof srcEnsure==='function'&&(location.hash||'').indexOf('#/sources')<0)srcEnsure()}catch(e){}},6000)})()}catch(e){}
 try{drillsBoot()}catch(e){}
 try{var _m=(location.hash||'').match(/#\/lesson\/([^\/?]+)/);if(_m){var _l=LBYID[decodeURIComponent(_m[1])];if(_l&&typeof loadLessonPart==='function')loadLessonPart(_l,function(){try{render()}catch(e){}})}}catch(e){}
 </script>
