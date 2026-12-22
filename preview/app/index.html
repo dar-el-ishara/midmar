@@ -2840,7 +2840,7 @@ function vMedia(){
   let h='<button class="backbtn" onclick="go(\'#/home\')"><svg class="ico sm"><use href="#i-chev"/></svg>الرئيسية</button>';
   h+='<h1>مكتبة الوسائط</h1>';
   h+='<p class="mut"><span id="mcnt">'+arNum(mc.imgs)+' صورة و '+arNum(mc.vids)+' فيديو</span>، مربوطة بدروسها. دوس على أي صورة تكبر.</p>';
-  h+='<div class="mtabs"><button class="chipv'+(MTAB==='img'?' on':'')+'" onclick="mTab(\'img\',this)">صور<bdi id="mcntImg" style="unicode-bidi:isolate;display:inline-block;margin-inline-start:6px">'+arNum(mc.imgs)+'</bdi></button><button class="chipv'+(MTAB==='vid'?' on':'')+'" onclick="mTab(\'vid\',this)">فيديوهات<bdi id="mcntVid" style="unicode-bidi:isolate;display:inline-block;margin-inline-start:6px">'+arNum(mc.vids)+'</bdi></button></div>';
+  h+='<div class="mtabs"><button class="chipv'+(MTAB==='img'?' on':'')+'" onclick="mTab(\'img\',this)">صور<bdi id="mcntImg" style="unicode-bidi:isolate;display:inline-block;margin:0 5px;letter-spacing:0">'+arNum(mc.imgs)+'</bdi></button><button class="chipv'+(MTAB==='vid'?' on':'')+'" onclick="mTab(\'vid\',this)">فيديوهات<bdi id="mcntVid" style="unicode-bidi:isolate;display:inline-block;margin:0 5px;letter-spacing:0">'+arNum(mc.vids)+'</bdi></button></div>';
   h+='<input type="search" placeholder="ابحث باسم الدرس أو الموضوع…" oninput="mSearch(this.value)">';
   h+='<div id="mlist"></div>';
   return h;
