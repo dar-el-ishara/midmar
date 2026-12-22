@@ -4440,7 +4440,8 @@ function appLessonVidHTML(l){
   try{
     if(typeof secVideoHTML!=='function'||!l)return '';
     /* الدرس اللي بقى فيه كارت فيديو قدام كل نقطة: مفيش كارت مجمّع في الآخر */
-    if(window.MDM_POINT_YT&&l&&window.MDM_POINT_YT[l.id]&&window.MDM_POINT_YT[l.id].length)return '';
+    var _PP=(window.YT_POINTS||window.MDM_POINT_YT||{});
+    if(l&&_PP[l.id]&&(_PP[l.id].length||Object.keys(_PP[l.id]).length))return '';
     var gl=((GNAME[l.s]||[])[GRP[l.id]])||'';
     /* فيديو مخصّص متحقَّق للدرس: يظهر دايماً، جنب فيديو التطبيق لو موجود */
     var LY=window.MDM_LESSON_YT||{};
