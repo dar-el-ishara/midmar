@@ -91,6 +91,17 @@ function vLibSpec(id){
     var n=0;for(var j=0;j<DATA.lessons.length;j++)if(DATA.lessons[j].s===sid)n++;
     h+='<a class="row" href="#/section/'+sid+'"><span class="n"><span class="t">'+esc(sec.name)+'</span><span class="s">'+arNum(n)+' درسًا</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
   }
+  h+='<h2>دروس التخصص</h2>';
+  for(var i2=0;i2<sp.secs.length;i2++){
+    var sid2=sp.secs[i2],sec2=(typeof SEC!=='undefined'&&SEC[sid2])?SEC[sid2]:null;
+    if(!sec2)continue;
+    var l2=DATA.lessons.filter(function(x){return x.s===sid2});
+    if(!l2.length)continue;
+    h+='<details class="mdet" style="margin-bottom:10px"><summary>'+esc(sec2.name)+' ('+arNum(l2.length)+')</summary>';
+    h+='<div style="margin-top:8px">'+l2.map(function(x){
+      return '<a class="row" href="#/lesson/'+encodeURIComponent(x.id)+'"><span class="n"><span class="t">'+esc(x.t)+'</span><span class="s">'+esc(x.id)+(x.lv?' · مستوى '+arNum(x.lv):'')+'</span></span><svg class="ico chev"><use href="#i-chev"/></svg></a>';
+    }).join('')+'</div></details>';
+  }
   if(sp.id==='coached')h+=lib12CoachedLinks();
   if(sp.drills)h+=lib12DrillBlock(sp);
   return h;
