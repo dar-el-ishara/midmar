@@ -42,24 +42,36 @@ function intent(id){
 function esc2(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function blockText(b){return b?((b.items&&b.items.length)?b.items.join(' '):String(b.x==null?'':b.x)):'';}
 function h36(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return (x>>>0).toString(16).slice(0,8);}
+function sysCheck(lid,D,blocks){
+  try{
+    if(D._sys!==undefined)return D._sys;
+    var set={},i,m=0;
+    for(i=0;i<blocks.length;i++){if(blocks[i].t==='h')continue;set[h36(blockText(blocks[i]).replace(/\s+/g,' ').trim())]=1;}
+    for(i=0;i<D.length;i++){if(!set[D[i].h])m++;}
+    D._sys=(m>D.length*0.3);
+    return D._sys;
+  }catch(e){return false;}
+}
 window.pointYtHTML=function(lid,idx,blocks){
   var D=(window.YT_POINTS||{})[lid];
   var BANK=window.YT_BANK||{};
   if(!D){ if(window.YTEnsure)window.YTEnsure(lid); return ''; }
+  if(blocks)sysCheck(lid,D,blocks);
   var row=null,i;
-  for(i=0;i<D.length;i++)if(D[i].n===idx){row=D[i];break;}
-  /* لو نص الدرس اتعدل ورقم النقطة اتحرك: نلاقيها بنصّها */
-  if(row&&row.h&&blocks){
+  /* المفتاح الثابت هو بصمة نص النقطة، مش رقمها: الكارت يتبع النص */
+  var hcur=null;
+  if(blocks){
     var cur=blocks.filter(function(b){return b.t!=='h';})[idx-1];
-    var t=blockText(cur);
-    if(h36(t.replace(/\s+/g,' ').trim())!==row.h){
-      var n=0;
-      for(var j=0;j<blocks.length;j++){
-        if(blocks[j].t==='h')continue;
-        n++;
-        if(h36(blockText(blocks[j]).replace(/\s+/g,' ').trim())===row.h){row={n:n,refs:row.refs};break;}
-      }
-    }
+    if(cur)hcur=h36(blockText(cur).replace(/\s+/g,' ').trim());
+  }
+  if(hcur){
+    for(i=0;i<D.length;i++)if(D[i].h===hcur){row=D[i];break;}
+  }
+  if(!row){
+    /* من غير نصوص البلوكات (نداء بالمعرّف والرقم فقط): نرجع للرقم */
+    if(!blocks){ for(i=0;i<D.length;i++)if(D[i].n===idx){row=D[i];break;} }
+    /* لو النصوص موجودة والاختلاف شامل للدرس (نسخة نص مختلفة) نرجع للرقم كمان */
+    else if(D._sys){ for(i=0;i<D.length;i++)if(D[i].n===idx){row=D[i];break;} }
   }
   if(!row)return '';
   var _ids=(row.refs||[]);
