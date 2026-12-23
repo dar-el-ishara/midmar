@@ -1734,7 +1734,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
 <script src="data/secvid-data.js?v=2"></script>
 <script src="data/secvid-alias.js"></script>
 <script src="data/secvid.js?v=55"></script>
-<script src="data/point-drill.js"></script><script src="data/point-yt.js?v=2026-12-22.386"></script>
+<script src="data/point-drill.js"></script><script src="data/point-yt.js?v=2026-12-22.387"></script>
 <script src="data/secvid-approved.js"></script>
 <script src="data/rehab-figs.js"></script>
 <script>
@@ -4541,6 +4541,26 @@ function rvChip(lid){
   return '<div class="lmeta rvline"><span class="badge '+x[0]+'" title="حالة المراجعة العلمية للدرس">'+x[1]+'</span></div>';
 }
 /* رسمات التأهيل: تتحط بعد الجملة اللي بتتكلم عنها، جوّه الدرس. */
+function injectLessonFigs(lid,html){
+  try{
+    var F=(window.MDM_LESSON_FIGS||{})[lid];
+    if(!F||!F.length)return html;
+    var out=html;
+    for(var i=0;i<F.length;i++){
+      var f=F[i], at=out.indexOf(f.a);
+      if(at<0)continue;
+      var m=out.slice(at).match(/<\/(p|li|h2|h3)>/);
+      if(!m)continue;
+      var cut=at+out.slice(at).indexOf(m[0])+m[0].length;
+      var fig='<figure class="lesson-fig" style="margin:12px 0 14px;padding:8px 8px 6px;border:1px solid #e6ddc9;border-radius:14px;background:#f8f4ea">'
+        +'<div style="width:100%;overflow:hidden">'+f.h+'</div>'
+        +'<figcaption style="margin-top:6px"><p style="margin:0;font-size:12.5px;line-height:1.7;color:#25302a">'+esc(f.cap||'')+'</p>'
+        +'<p style="margin:4px 0 0;font-size:11px;color:#6b7770">رسم توضيحي — مش صورة تنفيذ حقيقية</p></figcaption></figure>';
+      out=out.slice(0,cut)+fig+out.slice(cut);
+    }
+    return out;
+  }catch(e){return html}
+}
 function injectRehabFigs(lid,html){
   try{
     var F=(window.MDM_REHAB_FIGS||{})[lid];
@@ -4584,7 +4604,7 @@ function vLesson(lid){
   h+='<p class="mut" style="font-size:11.5px;margin:0 0 4px">تقدّمك في القسم: '+lvLabel(_lv,l.s)+'</p>';
   if(l.obj&&l.obj.length)h+='<div class="enc-obj"><b>أهداف التعلّم — بعد الدرس هتقدر</b><ol>'+l.obj.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol></div>';
   h+=lessonMindHTML(l.id);
-  h+='<div class="body">'+injectRehabFigs(l.id,bodyHTML(l))+'</div>';
+  h+='<div class="body">'+injectLessonFigs(l.id,injectRehabFigs(l.id,bodyHTML(l)))+'</div>';
   h+=preReqHTML(l);
   h+=lessonDrillHTML(l.id);
   h+=lessonRefsHTML(l);
@@ -7544,8 +7564,8 @@ function evDel(ts){
 <script>if(typeof lib12MergeUnits==='function')lib12MergeUnits();</script>
 <script src="data/lesson-parts.js"></script>
 <script src="data/drill-index.js"></script>
-<script src="data/teach-seed.js?v=2026-12-22.386"></script>
-<script src="data/teach-seed-loader.js?v=2026-12-22.386"></script>
+<script src="data/teach-seed.js?v=2026-12-22.387"></script>
+<script src="data/teach-seed-loader.js?v=2026-12-22.387"></script>
 <script>(function(){try{var S=window.MDM_TEACH_SEED||{},C=window.MDM_TEACH_SCI||{};for(var k in S){TSEED[k]=S[k];}for(var k2 in C){TSCI[k2]=C[k2];}}catch(e){}})();</script>
 <script>
 /* ================= boot ================= */
