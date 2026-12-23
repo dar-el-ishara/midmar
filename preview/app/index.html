@@ -1734,7 +1734,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
 <script src="data/secvid-data.js?v=2"></script>
 <script src="data/secvid-alias.js"></script>
 <script src="data/secvid.js?v=55"></script>
-<script src="data/point-drill.js"></script><script src="data/point-yt.js"></script>
+<script src="data/point-drill.js"></script><script src="data/point-yt.js?v=2026-12-22.235-12-22.234"></script>
 <script src="data/secvid-approved.js"></script>
 <script src="data/rehab-figs.js"></script>
 <script>
@@ -1770,7 +1770,7 @@ var CHUNK_PARTS={"anatomy": 6, "biomech": 6, "centers": 4, "coached": 1, "fitnes
 var _pf={};
 function prefetchSection(s){
   if(!s||_pf[s]||chunkReady(s)||!fastNet())return;_pf[s]=1;
-  var l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='data/lessons/'+s+'.1.js';
+  var l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='data/lessons/'+s+'.1.js?v='+(window.MDM_DATA_V||'');
   document.head.appendChild(l);
 }
 function nextSectionOf(s){
@@ -1789,7 +1789,7 @@ function loadPart(s,k,cb){
   if(m[k]===1){(m['q'+k]=m['q'+k]||[]).push(cb);return}
   m[k]=1;m['q'+k]=cb?[cb]:[];
   function done(){var c=m['q'+k]||[];delete m['q'+k];c.forEach(function(f){try{f()}catch(e){}})}
-  var sc=document.createElement('script');sc.src='data/lessons/'+s+'.'+k+'.js';
+  var sc=document.createElement('script');sc.src='data/lessons/'+s+'.'+k+'.js?v='+(window.MDM_DATA_V||'');
   sc.onload=function(){m[k]=2;mergeChunk(s);SIDX=null;GLOSS=null;done();if(!cb){try{render()}catch(e){}}};
   sc.onerror=function(){m[k]=3;done();try{render()}catch(e){}};
   document.head.appendChild(sc);
@@ -3752,7 +3752,7 @@ function drillsBoot(){
   if(window.MDM_LESSON_DRILLS)return true;
   if(window.__ldDrills||window.__ldFail)return false;
   window.__ldDrills=1;
-  var sc=document.createElement('script');sc.src='data/lesson-drills.js';
+  var sc=document.createElement('script');sc.src='data/lesson-drills.js?v='+(window.MDM_DATA_V||'');
   sc.onload=function(){
     var P=window.MDM_LESSON_DRILLS||{}, add=P.drills||[], F=(window.MIDMAR_DRILL_FACETS=window.MIDMAR_DRILL_FACETS||{});
     F.drills=F.drills||{};Object.keys(P.facets||{}).forEach(function(k){F.drills[k]=P.facets[k]});
@@ -3784,7 +3784,7 @@ function drillLinksBoot(){
   if(window.__dlLoaded)return true;
   if(window.__dlLoad||window.__dlFail)return false;
   window.__dlLoad=1;
-  var sc=document.createElement('script');sc.src='data/drill-links.js';
+  var sc=document.createElement('script');sc.src='data/drill-links.js?v='+(window.MDM_DATA_V||'');
   sc.onload=function(){
     var LK=(window.MDM_DRILL_LINKS||{}).links||{};
     (DATA.drills||[]).forEach(function(x){if(x.lesson_ids&&x.lesson_ids.length)x.lesson_ids=x.lesson_ids.filter(function(lid){return !(LK[lid]&&LK[lid]!==x.id)})});
@@ -3801,7 +3801,7 @@ function applyBoot(sec){
   if(_apS[sec]===2||_apS[sec]===3)return true;
   if(_apS[sec]===1)return false;
   _apS[sec]=1;
-  var sc=document.createElement('script');sc.src='data/apply/'+sec+'.js';
+  var sc=document.createElement('script');sc.src='data/apply/'+sec+'.js?v='+(window.MDM_DATA_V||'');
   sc.onload=function(){_apS[sec]=2;try{render()}catch(e){}};
   sc.onerror=function(){_apS[sec]=3};
   document.head.appendChild(sc);
@@ -3813,7 +3813,7 @@ function ytBoot(sec){
   if(_ytS[sec]===2||_ytS[sec]===3)return true;
   if(_ytS[sec]===1)return false;
   _ytS[sec]=1;
-  var sc=document.createElement('script');sc.src='data/yt/'+sec+'.js';
+  var sc=document.createElement('script');sc.src='data/yt/'+sec+'.js?v='+(window.MDM_DATA_V||'');
   sc.onload=function(){_ytS[sec]=2;try{render()}catch(e){}};
   sc.onerror=function(){_ytS[sec]=3};
   document.head.appendChild(sc);
@@ -3821,7 +3821,7 @@ function ytBoot(sec){
 }
 function applyLoad(){
   if(window.MDM_LESSON_APPLY||window.__apFail)return !!window.MDM_LESSON_APPLY;
-  if(!window.__apLoad){window.__apLoad=1;var sc=document.createElement('script');sc.src='data/lesson-apply.js';
+  if(!window.__apLoad){window.__apLoad=1;var sc=document.createElement('script');sc.src='data/lesson-apply.js?v='+(window.MDM_DATA_V||'');
     sc.onload=function(){window.__apLoad=0;render()};
     sc.onerror=function(){window.__apLoad=0;window.__apFail=1};document.head.appendChild(sc)}
   return false;
@@ -4049,7 +4049,7 @@ function newSession(){S.ses=null;save();render()}
 var DPLAN=null;
 function planLoad(){
   if(window.MDM_DAILY_PLAN)return true;
-  if(!window.__dplanLoad){window.__dplanLoad=1;var sc=document.createElement('script');sc.src='data/daily-plan.js';
+  if(!window.__dplanLoad){window.__dplanLoad=1;var sc=document.createElement('script');sc.src='data/daily-plan.js?v='+(window.MDM_DATA_V||'');
     sc.onload=function(){window.__dplanLoad=0;DPLAN=null;render()};
     sc.onerror=function(){window.__dplanLoad=0;window.__dplanFail=1;render()};document.head.appendChild(sc)}
   return false;
@@ -5079,7 +5079,7 @@ function ensureDrillBoards(){
   if(window.MIDMAR_DRILL_BOARDS||_dbLoading)return;
   _dbLoading=true;
   var s=document.createElement('script');
-  s.src='drill-boards-data.js'; s.defer=true;
+  s.src='drill-boards-data.js?v='+(window.MDM_DATA_V||''); s.defer=true;
   s.onload=function(){_dbLoading=false;try{render()}catch(e){}};
   s.onerror=function(){_dbLoading=false};
   document.head.appendChild(s);
@@ -5233,7 +5233,7 @@ function vBook(bid){
   return h;
 }
 function vGlossary(){
-  if(!window.MIDMAR_GLOSSARY&&!window.__glossLoad){window.__glossLoad=1;var sc=document.createElement('script');sc.src='data/glossary.js';
+  if(!window.MIDMAR_GLOSSARY&&!window.__glossLoad){window.__glossLoad=1;var sc=document.createElement('script');sc.src='data/glossary.js?v='+(window.MDM_DATA_V||'');
     sc.onload=function(){window.__glossLoad=0;GLOSS=null;render()};
     sc.onerror=function(){window.__glossLoad=0;window.__glossFail=1;render()};document.head.appendChild(sc)}
   if(!window.MIDMAR_GLOSSARY)return '<h1>معجم المصطلحات</h1><div class="card"><p class="mut">'+(window.__glossFail?'تعذّر تحميل المعجم.':'جارٍ تحميل المعجم…')+'</p>'+(window.__glossFail?'<button class="btn" style="margin-top:10px" onclick="window.__glossFail=0;render()">إعادة المحاولة</button>':'')+'</div>';
@@ -5395,7 +5395,7 @@ function buildIndex(){
   if(SIDX)return SIDX;
   if(!window.MIDMAR_TERMS&&!window.__termLoad){
     window.__termLoad=1;
-    var _ts=document.createElement('script');_ts.src='data/terms-index.js';
+    var _ts=document.createElement('script');_ts.src='data/terms-index.js?v='+(window.MDM_DATA_V||'');
     _ts.onload=function(){window.__termLoad=0;SIDX=null;if((location.hash||'').indexOf('#/search')===0){try{render()}catch(e){}}};
     _ts.onerror=function(){window.__termLoad=2};
     document.head.appendChild(_ts);
@@ -5404,7 +5404,7 @@ function buildIndex(){
   if(!DATA.sidx&&!window.__sidxLoad){
     window.__sidxLoad=1;
     var _sc=document.createElement('script');
-    _sc.src='data/sidx.js';
+    _sc.src='data/sidx.js?v='+(window.MDM_DATA_V||'');
     _sc.onload=function(){try{DATA.sidx=window.MIDMAR_SIDX||{};SIDX=null;if((location.hash||'').indexOf('#/search')===0)render()}catch(e){}};
     _sc.onerror=function(){window.__sidxLoad=2};
     document.head.appendChild(_sc);
@@ -7544,8 +7544,8 @@ function evDel(ts){
 <script>if(typeof lib12MergeUnits==='function')lib12MergeUnits();</script>
 <script src="data/lesson-parts.js"></script>
 <script src="data/drill-index.js"></script>
-<script src="data/teach-seed.js"></script>
-<script src="data/teach-seed-loader.js"></script>
+<script src="data/teach-seed.js?v=2026-12-22.235-12-22.234"></script>
+<script src="data/teach-seed-loader.js?v=2026-12-22.235-12-22.234"></script>
 <script>(function(){try{var S=window.MDM_TEACH_SEED||{},C=window.MDM_TEACH_SCI||{};for(var k in S){TSEED[k]=S[k];}for(var k2 in C){TSCI[k2]=C[k2];}}catch(e){}})();</script>
 <script>
 /* ================= boot ================= */
