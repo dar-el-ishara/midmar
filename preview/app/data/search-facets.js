@@ -75,7 +75,7 @@ var GEN_LIST=[2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008];
 var PL_LIST=[4,6,8,10,12,14,16,18,20,24];
 var SP_LIST=[{id:'small',n:'مساحة صغيرة',test:function(a){return a!=null&&a<200}},{id:'mid',n:'متوسطة',test:function(a){return a!=null&&a>=200&&a<=400}},{id:'big',n:'كبيرة',test:function(a){return a!=null&&a>400}}];
 var DU_LIST=[{id:'s',n:'≤ ١٠ دقايق',test:function(d){return d!=null&&d<=10}},{id:'m',n:'١١–٢٠',test:function(d){return d!=null&&d>10&&d<=20}},{id:'l',n:'٢١–٤٠',test:function(d){return d!=null&&d>20&&d<=40}},{id:'xl',n:'أكتر من ٤٠',test:function(d){return d!=null&&d>40}}];
-var TY_LIST=[{id:'درس',n:'دروس'},{id:'تمرين',n:'تمارين'},{id:'تحليل',n:'تحليل'},{id:'ورشة',n:'ورشة'}];
+var TY_LIST=[{id:'درس',n:'دروس'},{id:'تمرين',n:'تمارين'},{id:'تحليل',n:'تحليل'},{id:'ورشة',n:'ورشة'},{id:'مدير فني',n:'مدير فني'}];
 
 function activeCount(){var n=0;for(var k in SF)if(SF[k]!=null)n++;return n}
 function clearF(){for(var k in SF)SF[k]=null;saveSF();LASTQ='';render()}
@@ -226,6 +226,15 @@ function runSearch(q){
       if(nq&&sc<0)return;
       if(!nq&&activeCount())return;
       items.push({k:'تحليل',id:x.i,href:'#/lesson/'+x.i,title:x.t,sub:'فيديو · '+(x.ch||''),snip:'',sc:sc});
+    });
+  }
+  /* مدير فني — قسم منفصل */
+  if(!SF.ty||SF.ty==='مدير فني'||SF.ty==='درس'){
+    (META.td||[]).forEach(function(x){
+      var sc=nq?scoreText(x.t,x.h,[],nq):0;
+      if(nq&&sc<0)return;
+      if(!nq&&!activeCount())return;
+      items.push({k:'مدير فني',id:x.i,href:x.href,title:x.t,sub:'فصل '+arNum(x.ch)+' · درس '+arNum(x.ord),snip:nq?snippet((x.h||[]).join(' · ')+' '+x.e,nq):'',sc:sc});
     });
   }
   if(!activeCount()){
@@ -381,6 +390,13 @@ function sfIndexPage(){
       h+='</div>';
     });
   });
+  var TDL=(META.td||[]);
+  if(TDL.length){
+    h+='<h2>مدير فني <span class="mut" style="font-size:12px">'+arNum(TDL.length)+' درسًا</span></h2>';
+    h+='<div class="sf-sec"><div class="sf-sech" onclick="SFtog(\'__td\')"><b>مدير فني (قسم مستقل)</b><span style="margin-right:auto">'+(SF_OPEN['__td']?'▾':'▸')+'</span></div>';
+    if(SF_OPEN['__td']){h+='<div class="sf-secl">';TDL.forEach(function(x){h+='<a href="'+x.href+'">'+esc(x.t)+'</a>'});h+='<a href="#/learn/td"><b>افتح القسم ←</b></a></div>'}
+    h+='</div>';
+  }
   var WS=(window.MIDMAR_WORKSHOP&&window.MIDMAR_WORKSHOP.skills)||[];
   h+='<h2>ورشة التمرين <span class="mut" style="font-size:12px">'+arNum(WS.length)+' مهارة</span></h2>';
   if(WS.length){
