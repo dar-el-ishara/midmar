@@ -42,7 +42,7 @@ function lib12Reset(){L12.age=0;L12.lv=0;L12.g='';L12.b='';L12.t='';L12.kind='fi
 function vLib12(){
   var F=lib12Facets(),nd=F?Object.keys(F).length:0,h='';
   h+='<h1>المكتبة</h1>';
-  h+='<p class="mut">'+arNum(LIB12.length)+' تخصصًا · '+arNum(lib12LessonsUnique())+' درسًا · '+arNum(nd)+' تمرينًا</p>';
+  h+='<p class="mut">'+arNum(LIB12.length)+' تخصصًا · '+arNum(lib12LessonsUnique())+' درسًا · '+arNum((typeof TOT!=='undefined'&&TOT.drillLessons)?TOT.drillLessons:nd)+' تمرينًا · '+arNum((typeof TOT!=='undefined'&&TOT)?TOT.boards:0)+' لوح تمرين</p>';
   for(var i=0;i<LIB12.length;i++){
     var sp=LIB12[i],ls=lib12Lessons(sp),dr=lib12Drills(sp),sub='';
     if(ls)sub=arNum(ls)+' درسًا';
