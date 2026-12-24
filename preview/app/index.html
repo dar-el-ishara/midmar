@@ -613,6 +613,30 @@ mark.hl{background:rgba(255,122,24,.32);color:inherit;border-radius:4px;padding:
 .mr-audit{margin:0 0 13px}
 .mr-reading{padding-inline-start:22px}
 .mr-reading li{margin:0 0 7px}
+
+/* ---------- faceted search ---------- */
+.sf-bar{margin:10px 0}
+.sf-bar input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--fg);padding:0 14px;font-size:15px;font-family:inherit}
+.sf-facets{margin:8px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:6px 8px}
+.sf-row{display:block;padding:6px 0;border-bottom:1px dashed var(--line)}
+.sf-row:last-child{border-bottom:0}
+.sf-lbl{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap;text-align:right;margin-bottom:4px}
+.sf-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;min-width:0}
+.sf-chips .chip{white-space:nowrap;flex:none;cursor:pointer}
+.sf-active{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sf-res{margin-top:6px}
+.sf-item{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:7px;text-decoration:none;color:inherit}
+.sf-k{flex:none;font-size:10.5px;font-weight:900;color:var(--org2);border:1px solid #5A3418;background:rgba(255,122,24,.14);border-radius:20px;padding:2px 8px;margin-top:2px}
+.sf-n{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sf-n b{font-size:13.5px;line-height:1.5}
+.sf-n i{font-style:normal;font-size:11.5px;color:var(--dim)}
+.sf-n em{font-style:normal;font-size:11.5px;color:var(--dim);line-height:1.7;display:block}
+.sf-sec{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:8px;overflow:hidden}
+.sf-sech{display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;font-size:13.5px}
+.sf-secl{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+.sf-secl a{padding:9px 12px;border-bottom:1px solid var(--line);font-size:12.5px;text-decoration:none;color:inherit}
+.sf-secl a:last-child{border-bottom:0}
+mark.hl{background:rgba(255,194,75,.35);color:inherit;border-radius:3px;padding:0 1px}
 </style>
 <style>@media print{header.top,#nav,.backbtn,.noprint{display:none!important}body{padding-bottom:0}}</style>
 <style>/* v-lib-media-mind */
@@ -731,6 +755,7 @@ nav.bottom a,.badge,.vtag,.num,.btn.sm,.backbtn,.stage-card .s,.brand span,.msta
 }
 </style>
 <script src="data/lib-facets.js"></script>
+<script src="data/search-facets.js?v=1"></script>
 <script src="data/lib12-views.js?v=3"></script>
 </head>
 <body>
@@ -1734,7 +1759,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MMPS;
 <script src="data/secvid-data.js?v=2"></script>
 <script src="data/secvid-alias.js"></script>
 <script src="data/secvid.js?v=55"></script>
-<script src="data/point-drill.js"></script><script src="data/point-yt.js?v=2026-12-22.474"></script>
+<script src="data/point-drill.js"></script><script src="data/point-yt.js?v=2026-12-22.475"></script>
 <script src="data/secvid-approved.js"></script>
 <script src="data/rehab-figs.js"></script>
 <script>
@@ -3653,7 +3678,8 @@ function render(){
   renderNav(page);
   const V=$('view');
   let html='';
-  if(page==='home')html=vHome();
+  if(page==='workshop'){try{if(typeof WS!=='undefined'&&WS.boot)WS.boot()}catch(e){};html=(typeof vWorkshop==='function')?vWorkshop(parts[1],parts[2]):vHome();}
+  else if(page==='home')html=vHome();
   else if(page==='path')html=vPath();
   else if(page==='learn')html=vLearn();
   else if(page==='courses')html=vCourses();
@@ -3694,7 +3720,9 @@ function render(){
   else if(page==='favs')html=vFavs();
   else if(page==='settings')html=vSettings();
   else if(page==='review')html=(parts[1]==='s')?vSession():vReview();
-  else if(page==='search'){try{drillsBoot()}catch(e){};html=vSearch();}
+  else if(page==='search'){try{drillsBoot()}catch(e){};html=(typeof sfSearchScreen==='function')?sfSearchScreen():vSearch();}
+  else if(page==='problem')html=(typeof sfProblemScreen==='function')?sfProblemScreen():vSearch();
+  else if(page==='index')html=(typeof sfIndexPage==='function')?sfIndexPage():vSearch();
   else if(page==='teach')html=parts[1]?TEACH.page(parts[1]):TEACH.home();
   else if(page==='ask')html=TEACH.askPage();
   else{location.replace('#/home');return;}
@@ -4279,7 +4307,9 @@ const ses=sesPlan(); const today=(ses.ids||[]).filter(id=>LBYID[id]);
   h+='<div class="split" style="margin-top:16px">'
    +'<a class="tile" href="#/lib"><svg class="ico"><use href="#i-ball"/></svg><b>مكتبة التمارين</b><span>'+DATA.drills.length+' تمرينًا عمليًا</span></a>'
       +'<a class="tile" href="#/glossary"><svg class="ico"><use href="#i-globe"/></svg><b>المعجم</b><span>مصطلحات علمية</span></a>'
-   +'<a class="tile" href="#/search"><svg class="ico"><use href="#i-search"/></svg><b>بحث شامل</b><span>في كل المحتوى</span></a>'
+   +'<a class="tile" href="#/search"><svg class="ico"><use href="#i-search"/></svg><b>بحث شامل</b><span>جيل · مهارة · عدد · مساحة</span></a>'
+   +'<a class="tile" href="#/index"><svg class="ico"><use href="#i-chart"/></svg><b>الفهرس</b><span>كل حاجة في شجرة واحدة</span></a>'
+   +'<a class="tile" href="#/problem"><svg class="ico"><use href="#i-target"/></svg><b>عندي مشكلة</b><span>اكتب المشكلة بكلامك</span></a>'
    +'<a class="tile" href="#/scilib"><svg class="ico"><use href="#i-globe"/></svg><b>المكتبة العلمية</b><span>'+arNum(typeof LIB12!=='undefined'?LIB12.length:12)+' تخصصًا بالأرقام</span></a>'
    +'<a class="tile" href="#/sources" style="grid-column:1/-1"><svg class="ico"><use href="#i-book"/></svg><b>فهرس المصادر</b><span>كل مرجع في التطبيق مرة واحدة، والدروس اللي بترجعله</span></a>'
    +'</div>';
@@ -4943,6 +4973,7 @@ function vCenters(){
 /* ================= train ================= */
 function vTrain(){
   let h='<h1>درّب</h1><p class="mut">'+TOT.units+' وحدة تدريبية جاهزة + '+TOT.drills+' تمرينًا قابلًا للتنفيذ.</p>';
+  h+='<a class="card" href="#/workshop" style="display:block;padding:14px;margin-bottom:12px;border:2px solid #C98B3E"><b style="font-size:15px">ورشة التمرين</b><span class="mut" style="display:block;font-size:12.5px;margin-top:4px">حط أي تمرين وطوّره · مولّد تمرين كامل · اختبار الكابتن</span></a>';
   h+='<div class="split">'
    +'<a class="tile" href="#/lib"><svg class="ico"><use href="#i-ball"/></svg><b>مكتبة التمارين</b><span>'+TOT.drills+' تمرينًا</span></a>'
    +'<a class="tile" href="#/load"><svg class="ico"><use href="#i-chart"/></svg><b>محور الحمل</b><span>حاسبة ACWR · سجل الجلسات · خطة الأسبوع</span></a>'
@@ -7565,8 +7596,8 @@ function evDel(ts){
 <script>if(typeof lib12MergeUnits==='function')lib12MergeUnits();</script>
 <script src="data/lesson-parts.js"></script>
 <script src="data/drill-index.js"></script>
-<script src="data/teach-seed.js?v=2026-12-22.474"></script>
-<script src="data/teach-seed-loader.js?v=2026-12-22.474"></script>
+<script src="data/teach-seed.js?v=2026-12-22.475"></script>
+<script src="data/teach-seed-loader.js?v=2026-12-22.475"></script>
 <script>(function(){try{var S=window.MDM_TEACH_SEED||{},C=window.MDM_TEACH_SCI||{};for(var k in S){TSEED[k]=S[k];}for(var k2 in C){TSCI[k2]=C[k2];}}catch(e){}})();</script>
 <script>
 /* ================= boot ================= */
@@ -7994,5 +8025,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 
 <script>if(typeof lib12PatchU2D==='function'){lib12PatchU2D();if(typeof render==='function'){try{render()}catch(e){}}}</script>
 <script src="data/offline-all.js"></script>
+<script src="data/workshop-data.js?v=1"></script>
+<script src="data/workshop-ui.js?v=1"></script>
 </body>
 </html>
