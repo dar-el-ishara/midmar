@@ -7,6 +7,12 @@
 
   function E(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function N(n) { try { return arNum(n); } catch (e) { return String(n); } }
+  function MIN(m) {
+    var v = String(m == null ? '' : m);
+    if (/^[0-9\u0660-\u0669]+\+?$/.test(v)) return ' · الدقيقة ' + E(v);
+    if (!v) return '';
+    return ' · التوقيت: ' + E(v);
+  }
   function store() {
     try { return JSON.parse(localStorage.getItem(KEY) || '{"drafts":{},"tests":{},"gen":null}'); }
     catch (e) { return { drafts: {}, tests: {}, gen: null }; }
@@ -39,6 +45,9 @@
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">' + (W.spine.questions || []).map(function (q) {
         return '<span class="chip">' + N(q.n) + ' · ' + E(q.q) + '</span>';
       }).join('') + '</div></div>';
+    h += '<div class="mut" style="font-size:12.5px;margin:2px 0 8px">' +
+      N(W.meta.typesReady) + ' أنواع جاهزة بتمارينها من ' + N(W.meta.typesTotal) + ' · ' +
+      N(W.meta.drillsInTypes) + ' تمرين في الأنواع · ' + N(W.meta.drills) + ' تمرين فريد في القسم كله</div>';
     h += '<h2>' + ic('ball') + 'ابدأ من هنا</h2><div class="card">' +
       row('الورشة — حط أي تمرين وطوّره', 'بتسألك الـ٣، وتطلعلك التمرين مطوّر وكل خطوة وليه', '#/workshop/build') +
       row('المولّد — تمرين كامل من ٤ اختيارات', 'السن · عدد اللاعبين · السلوك · المساحة', '#/workshop/generate') +
@@ -325,10 +334,11 @@
       '<span class="chip">الخطوة ' + N(d.stepTag) + ': ' + E(step.name || '') + '</span></div>' +
       '<b style="font-size:15px">' + E(d.title) + '</b>' +
       '<div style="margin-top:8px;background:rgba(201,139,62,.12);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.8">' +
-      '<b>موقف الماتش:</b> ' + E(d.matchMoment.match) + ' — ' + E(d.matchMoment.competition) + ' · الدقيقة ' + E(d.matchMoment.minute) + '<br>' +
+      '<b>موقف الماتش:</b> ' + E(d.matchMoment.match) + ' — ' + E(d.matchMoment.competition) + MIN(d.matchMoment.minute) + '<br>' +
       E(d.matchMoment.whatHappened) + '<br><span class="mut">' + E(d.matchMoment.whatToWatch) + '</span></div>' +
       '<div style="font-size:12.5px;line-height:1.9;margin-top:8px">' +
       '<b>الإعداد:</b> ' + E(d.setup.area) + ' · ' + E(d.setup.players) + ' · ' + E(d.setup.equipment.join(' · ')) + '<br>' + E(d.setup.structure) + '<br>' +
+      (d.setup.capacity ? '<b>سقف التمرين:</b> ' + N(d.setup.capacity.playersMax) + ' لاعب · ' + N(d.setup.capacity.balls) + ' كورة · المساحة الكلية ' + E(d.setup.capacity.areaTotal) + '<br>' : '') +
       '<b>الوقت:</b> ' + E(d.time.duration) + ' · ' + E(d.time.reps) + ' · راحة ' + E(d.time.rest) + '<br>' +
       '<b>علامة النجاح:</b> ' + E(d.success.metric) + ' — ' + E(d.success.target) + '<br>' +
       '<b>الغلط الشائع:</b> ' + E(d.commonMistake.mistake) + ' <span class="mut">الحل: ' + E(d.commonMistake.fix) + '</span></div>' +
@@ -353,7 +363,7 @@
         '<span class="chip">الخطوة ' + N(d.stepTag) + ': ' + E(step.name || '') + '</span></div>' +
         '<b style="font-size:15px">' + E(d.title) + '</b>' +
         '<div style="margin-top:8px;background:rgba(201,139,62,.12);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.8">' +
-        '<b>موقف الماتش:</b> ' + E(d.matchMoment.match) + ' — ' + E(d.matchMoment.competition) + ' · الدقيقة ' + E(d.matchMoment.minute) + '<br>' +
+        '<b>موقف الماتش:</b> ' + E(d.matchMoment.match) + ' — ' + E(d.matchMoment.competition) + MIN(d.matchMoment.minute) + '<br>' +
         E(d.matchMoment.whatHappened) + '<br><span class="mut">' + E(d.matchMoment.whatToWatch) + '</span></div>' +
         '<div style="font-size:12.5px;line-height:1.9;margin-top:8px">' +
         '<b>الإعداد:</b> ' + E(d.setup.area) + ' · ' + E(d.setup.players) + ' · ' + E(d.setup.equipment.join(' · ')) + '<br>' + E(d.setup.structure) + '<br>' +
