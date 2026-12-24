@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 window.TSEED=window.TSEED||{};window.TSCI=window.TSCI||{};
-window.MDM_DATA_V=window.MDM_DATA_V||'2026-12-22.456';
+window.MDM_DATA_V=window.MDM_DATA_V||'2026-12-22.457';
 window.TSEED_FILES={
   anatomy:'data/teach-seed-anatomy.js',
   biomech:'data/teach-seed-biomech.js',
