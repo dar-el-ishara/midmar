@@ -26,7 +26,7 @@ export const authRoutes = defineRoutes([
           session.set(user.id);
           clearDirty();
           ui.toast({ text: `أهلًا ${user.name}`, kind: 'ok' });
-          navigate('/dashboard', { replace: true });
+          navigate(({ admin: '/dashboard', coach: '/dashboard/coach', player: '/dashboard/player' })[user.role] || '/dashboard', { replace: true });
         }
       });
       return page(f.form, ui.alert({ kind: 'info', title: 'البيانات على الجهاز', text: 'التطبيق شغّال من غير سيرفر: الحسابات والبيانات محفوظة محليًا على نفس الجهاز.' }));
@@ -46,10 +46,10 @@ export const authRoutes = defineRoutes([
           { name: 'academyName', label: 'اسم الأكاديمية', required: true, placeholder: 'مثال: أكاديمية مضمار' },
           { name: 'city', label: 'المدينة', placeholder: 'القاهرة' },
           { name: 'season', label: 'الموسم', placeholder: '2026' },
-          { name: 'ageGroups', label: 'الفئات العمرية (بفاصلة)', value: '٢٠١٥, ٢٠١٦, ٢٠١٧' },
+          { name: 'ageGroups', label: 'الفئات العمرية (بفاصلة)', value: '2015, 2016, 2017' },
           { name: 'adminName', label: 'اسم مدير الأكاديمية', required: true },
-          { name: 'username', label: 'اسم المستخدم', required: true, placeholder: 'admin', hint: 'حروف إنجليزي وأرقام، ٣–٣٢ حرف' },
-          { name: 'password', label: 'كلمة المرور', required: true, type: 'password', hint: '٦ حروف على الأقل' },
+          { name: 'username', label: 'اسم المستخدم', required: true, placeholder: 'admin', hint: 'حروف إنجليزي وأرقام، 3–32 حرف' },
+          { name: 'password', label: 'كلمة المرور', required: true, type: 'password', hint: '6 حروف على الأقل' },
           { name: 'password2', label: 'تأكيد كلمة المرور', required: true, type: 'password' }
         ],
         onSubmit: async v => {
@@ -105,7 +105,7 @@ export const authRoutes = defineRoutes([
         intro: h('div', { class: 'card' }, [h('h3', { text: isSelf ? 'تغيير كلمة مرورك' : `إعادة تعيين كلمة مرور ${target.name}` }), h('p', { class: 'small muted', text: isSelf ? 'لازم تدخل كلمة المرور الحالية.' : 'الحساب هيتطلب تغيير كلمة المرور عند أول دخول.' })]),
         fields: [
           ...(isSelf ? [{ name: 'oldPassword', label: 'كلمة المرور الحالية', type: 'password', required: true }] : []),
-          { name: 'newPassword', label: 'كلمة المرور الجديدة', type: 'password', required: true, hint: '٦ حروف على الأقل' },
+          { name: 'newPassword', label: 'كلمة المرور الجديدة', type: 'password', required: true, hint: '6 حروف على الأقل' },
           { name: 'confirm', label: 'تأكيد كلمة المرور', type: 'password', required: true }
         ],
         onSubmit: async v => {
@@ -142,7 +142,7 @@ export const authRoutes = defineRoutes([
         section('عن التطبيق', [
           h('div', { class: 'card' }, [
             h('p', { class: 'small', text: 'مِضمار — إدارة الأكاديمية. تطبيق يعمل على الجهاز بدون سيرفر: كل البيانات في قاعدة بيانات المتصفح (IndexedDB) على نفس الجهاز.' }),
-            ui.kv({ rows: [['بصمة البناء', (window.MDM_BUILD && window.MDM_BUILD.build) || '—'], ['إصدار قاعدة البيانات', fmt.n(dbStats._schemaVersion)], ['لاعبون', fmt.n(dbStats.players || 0)], ['مجموعات', fmt.n(dbStats.groups || 0)], ['مدربون', fmt.n(dbStats.coaches || 0)], ['سجلات حضور', fmt.n(dbStats.attendance || 0)], ['تقييمات', fmt.n(dbStats.assessments || 0)], ['حصص', fmt.n(dbStats.trainingSessions || 0)], ['سجل تدقيق', fmt.n(dbStats.audit || 0)]] })
+            ui.kv({ rows: [['بصمة البناء', (window.MDM_BUILD && window.MDM_BUILD.build) ? ui.code({ text: window.MDM_BUILD.build }) : '—'], ['إصدار قاعدة البيانات', fmt.n(dbStats._schemaVersion)], ['لاعبون', fmt.n(dbStats.players || 0)], ['مجموعات', fmt.n(dbStats.groups || 0)], ['مدربون', fmt.n(dbStats.coaches || 0)], ['سجلات حضور', fmt.n(dbStats.attendance || 0)], ['تقييمات', fmt.n(dbStats.assessments || 0)], ['حصص', fmt.n(dbStats.trainingSessions || 0)], ['سجل تدقيق', fmt.n(dbStats.audit || 0)]] })
           ])
         ]),
         section('مساعدة سريعة', [
@@ -150,7 +150,7 @@ export const authRoutes = defineRoutes([
             h('li', { text: 'المدربون: اعمل حساب مدرب.' }),
             h('li', { text: 'المجموعات: اعمل مجموعة وأسندها لمدرب.' }),
             h('li', { text: 'اللاعبون: ضيف اللاعبين وأسندهم لمجموعة.' }),
-            h('li', { text: 'الحصص: افتح حصة من خطة ٢٠١٥ وسجّل الحضور.' }),
+            h('li', { text: 'الحصص: افتح حصة من خطة 2015 وسجّل الحضور.' }),
             h('li', { text: 'التقييمات: سجّل نتائج القياس، وشوف تطور اللاعب في ملفه.' }),
             h('li', { text: 'الإعدادات ← النسخ الاحتياطي: نزّل نسخة من كل البيانات.' })
           ])])

@@ -2,7 +2,7 @@
    لا يوجد سيرفر: كل البيانات على الجهاز داخل المتصفح/غلاف APK. */
 
 export const DB_BASE = 'midmar_academy';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /* كل ترحيل بيتنفّذ مرة واحدة، بالترتيب، جوّه نفس معاملة الـ versionchange */
 export const MIGRATIONS = [
@@ -61,6 +61,35 @@ export const MIGRATIONS = [
       const po = db.createObjectStore('planOverrides', { keyPath: 'id' });
       po.createIndex('planId', 'planId');
       db.createObjectStore('meta2', { keyPath: 'key' }); // محجوز: مفاتيح الإحصاءات السريعة
+    }
+  },
+  {
+    v: 3,
+    label: 'الإصدار الثالث: توحيد أرقام الفئات العمرية إلى لاتينية (٢٠١٥ ← 2015)',
+    up(db, tx) {
+      const AR = '٠١٢٣٤٥٦٧٨٩';
+      const toLatin = s => String(s == null ? '' : s).replace(/[٠-٩]/g, ch => String(AR.indexOf(ch)));
+      const fix = (store, field) => {
+        try {
+          const os = tx.objectStore(store);
+          const req = os.openCursor();
+          req.onsuccess = e => {
+            const cur = e.target.result;
+            if (!cur) return;
+            const rec = cur.value;
+            if (Array.isArray(rec[field])) {
+              const next = rec[field].map(toLatin);
+              if (next.join('|') !== rec[field].join('|')) { rec[field] = next; cur.update(rec); }
+            } else if (rec[field] != null) {
+              const next = toLatin(rec[field]);
+              if (next !== rec[field]) { rec[field] = next; cur.update(rec); }
+            }
+            cur.continue();
+          };
+        } catch (_) { }
+      };
+      fix('academies', 'ageGroups');
+      fix('groups', 'ageGroup');
     }
   }
 ];

@@ -60,8 +60,19 @@ try {
   await b.send('Page.reload', { ignoreCache: false });
   await b.waitLoad(3500);
   await b.goto(url + '#/dashboard'); await b.waitLoad(1500);
-  const v2 = await b.eval(`({build: window.MDM_BUILD.build, marker: document.body.innerText.includes('نسخة ٢'), sw: !!navigator.serviceWorker.controller})`);
-  check('v2 ظهرت بعد reload عادي بدون مسح كاش', v2.build === v2build && v2.marker, JSON.stringify({ build: v2.build, expected: v2build, marker: v2.marker }));
+  const banner = await b.eval(`(() => {
+    const el = document.getElementById('sw-update-bar');
+    if (!el) return { shown: false, text: '' };
+    const btn = [...el.querySelectorAll('button')].find(x => x.textContent.indexOf('تحديث') >= 0);
+    const text = el.innerText.split(String.fromCharCode(10)).join(' | ');
+    if (btn) btn.click();
+    return { shown: true, text };
+  })()`);
+  await b.waitLoad(4000);
+  await b.goto(url + '#/dashboard'); await b.waitLoad(1800);
+  const after = await b.eval(`({ build: window.MDM_BUILD && window.MDM_BUILD.build, marker: document.body.innerText.indexOf('نسخة ٢') >= 0 })`);
+  check('إشعار «فيه نسخة جديدة» ظهر عند اكتشاف التحديث', banner.shown, JSON.stringify({ text: banner.text }));
+  check('بعد الضغط على «تحديث» النسخة الجديدة اشتغلت', after.build === v2build && after.marker, JSON.stringify({ build: after.build, expected: v2build, marker: after.marker }));
 
   const keys = await b.eval(`caches.keys()`);
   check('كاش واحد بالبصمة الجديدة (القديم اتمسح)', keys.length === 1 && keys[0].includes(v2build), JSON.stringify(keys));

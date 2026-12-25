@@ -187,7 +187,7 @@ export const errorState = reg('errorState', ({ title = 'حصل خطأ', error = 
 
 export const deniedState = reg('deniedState', ({ text = 'مالكش صلاحية تشوف الصفحة دي' }) => h('div', { class: 'empty' }, [
   h('span', { class: 'big', text: '⛔', attrs: { 'aria-hidden': 'true' } }), h('h3', { text: 'ممنوع الوصول' }), h('p', { class: 'small', text }),
-  btn({ label: 'رجوع للوحة التحكم', onClick: () => { location.hash = '#/dashboard'; } })
+  btn({ label: 'رجوع لصفحتك الرئيسية', onClick: () => { location.hash = '#' + (({ admin: '/dashboard', coach: '/dashboard/coach', player: '/dashboard/player' })[(window.__role || 'admin')] || '/dashboard'); } })
 ]));
 
 /* ---------- ٣٠·٣١ مؤشرات ---------- */
@@ -403,5 +403,8 @@ export const photoFrame = reg('photoFrame', ({ svg = '', caption = '' }) => {
   if (caption) wrap.append(h('p', { class: 'small muted', text: caption }));
   return wrap;
 });
+
+/* أي كود/معرّف/بصمة/تاريخ لاتيني: عزل اتجاه كامل */
+export const code = reg('code', ({ text, cls = '' }) => h('span', { class: 'mono ' + cls, attrs: { dir: 'ltr' }, text: String(text == null ? '' : text) }));
 
 export const USAGE_REPORT = () => Array.from(USAGE.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([name, n]) => ({ name, uses: n }));

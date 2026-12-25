@@ -106,7 +106,7 @@ export const sessionRoutes = defineRoutes([
       return page(
         h('div', { class: 'card' }, [
           h('h2', { text: `${s._group ? s._group.name : 'مجموعة'} · ${fmt.date(s.date)}` }),
-          h('div', { class: 'small muted', text: `${s.planSession ? 'من خطة ٢٠١٥ · ' + s.planSession.id : 'حصة حرة'} · ${s.status === 'planned' ? 'مخططة' : 'منفذة'}` }),
+          h('div', { class: 'small muted', text: `${s.planSession ? 'من خطة 2015 · ' + s.planSession.id : 'حصة حرة'} · ${s.status === 'planned' ? 'مخططة' : 'منفذة'}` }),
           ui.statRow({ items: [
             { value: fmt.n(players.length), label: 'لاعب' },
             { value: fmt.n(att.length), label: 'سجل حضور' },
@@ -116,7 +116,7 @@ export const sessionRoutes = defineRoutes([
         ]),
         planSession ? section('محتوى الحصة من الخطة', [h('div', { class: 'stack' }, ['warm', 'unit', 'game', 'قياس'].filter(k => (planSession.blocks[k] || []).length).map(k => h('div', { class: 'card tight' }, [
           h('strong', { text: { warm: 'إحماء', unit: 'وحدة', game: 'موقف لعب', 'قياس': 'قياس' }[k] }),
-          h('div', { class: 'mini-list' }, (planSession.blocks[k] || []).map(i => { const it = plan.items[i]; return h('a', { attrs: { href: hrefOf('/plans/2015/item/' + it.i) }, text: `· ${it.name} (${it.drillId})` }); }))
+          h('div', { class: 'mini-list' }, (planSession.blocks[k] || []).map(i => { const it = plan.items[i]; return h('a', { attrs: { href: hrefOf('/plans/2015/item/' + it.i) } }, [`· ${it.name} (`, ui.code({ text: it.drillId }), ')']); }))
         ])))]) : null,
         section('الحضور', [att.length ? ui.table({ columns: [
           { key: 'player', label: 'اللاعب', render: r => (players.find(p => p.id === r.playerId) || {}).name || r.playerId },

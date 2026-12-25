@@ -1,6 +1,6 @@
 /* مِضمار · إدارة الأكاديمية — Service Worker (قالب: بيتولّد منه sw.js عند كل بناء)
    BUILD: بصمة البناء · CACHE: اسم كاش مربوط بالبصمة · index.html/التنقل: network-first · الأصول: cache-first */
-const BUILD = '20261225000302-d6d202';
+const BUILD = '20261225003407-1afbc4';
 const CACHE = 'midmar-academy-' + BUILD;
 const CORE = [
   './', './index.html', './css/app.css', './manifest.json', './data/build.js',
@@ -17,7 +17,8 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await Promise.allSettled(CORE.map(u => cache.add(new Request(u, { cache: 'reload' }))));
-    await self.skipWaiting();
+    // ملاحظة: مش بنعمل skipWaiting تلقائيًا — النسخة الجديدة بتستنى، والتطبيق بيعرض
+    // إشعار «فيه نسخة جديدة — اضغط للتحديث» وبعد الضغط بس بتبدّل.
   })());
 });
 
@@ -42,7 +43,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  const isDocument = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
+  const isDocument = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html') || url.pathname.endsWith('/data/build.js');
 
   if (isDocument) {
     // الشبكة أولًا: أي نسخة جديدة تظهر فورًا · والكاش بديل عند انقطاع الاتصال

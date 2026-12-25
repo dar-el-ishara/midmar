@@ -3,7 +3,7 @@
    أي استدعاء مباشر من الكونسول بيعدّي على نفس الفحص. */
 import { Db, DB_BASE } from './db.js';
 import { hashPassword, verifyPassword, randomHex } from './auth.js';
-import { uid, todayISO, normalizeAr } from './util.js';
+import { uid, todayISO, normalizeAr, toLatinDigits } from './util.js';
 import { v, check, ValidationError, nameKey } from './validate.js';
 
 export class PermissionError extends Error {
@@ -138,7 +138,7 @@ export async function createAcademy({ name, city = '', season = '', ageGroups = 
   const ac = {
     id: uid('ac'), name: String(name).trim(), city: String(city || '').trim(),
     season: String(season || '').trim() || String(new Date().getFullYear()),
-    ageGroups: ageGroups.length ? ageGroups : ['٢٠١٥', '٢٠١٦', '٢٠١٧'],
+    ageGroups: (ageGroups.length ? ageGroups : ['2015', '2016', '2017']).map(g => toLatinDigits(String(g).trim())).filter(Boolean),
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
   };
   await db().put('academies', ac);
@@ -151,6 +151,7 @@ export async function updateAcademy(patch) {
   const ac = await getAcademy();
   if (!ac) throw new NotFoundError('مفيش أكاديمية');
   const next = { ...ac, ...patch, id: ac.id, updatedAt: new Date().toISOString() };
+  if (Array.isArray(next.ageGroups)) next.ageGroups = next.ageGroups.map(g => toLatinDigits(String(g).trim())).filter(Boolean);
   check(next, { name: val => v.name(val, 'اسم الأكاديمية') });
   await db().put('academies', next);
   state.academy = next;

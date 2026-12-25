@@ -28,7 +28,7 @@ const NAV = [
     { label: 'الدروس', path: '/library/lessons', icon: '✎', roles: ['admin', 'coach', 'player'] }
   ]},
   { group: 'التدريب', items: [
-    { label: 'خطة ٢٠١٥', path: '/plans/2015', icon: '▥', roles: ['admin', 'coach'] },
+    { label: 'خطة 2015', path: '/plans/2015', icon: '▥', roles: ['admin', 'coach'] },
     { label: 'الخطط', path: '/plans', icon: '≡', roles: ['admin', 'coach'] },
     { label: 'الحصص', path: '/sessions', icon: '◷', roles: ['admin', 'coach'] },
     { label: 'الحضور', path: '/attendance', icon: '✓', roles: ['admin', 'coach'] },
@@ -53,9 +53,10 @@ function navLinks(currentPath, onNavigate) {
     out.push(h('div', { class: 'nav-group' }, [
       h('span', { text: g.group }),
       ...items.map(i => {
-        const on = currentPath === i.path || (i.path !== '/dashboard' && currentPath.startsWith(i.path));
+        const target = i.path === '/dashboard' ? R.homeFor(role) : i.path;
+        const on = currentPath === target || (target !== '/dashboard' && target !== '/dashboard/coach' && target !== '/dashboard/player' && currentPath.startsWith(target));
         const count = i.count ? state.navCounts[i.count] : null;
-        const link = ui.navItem({ label: i.label, icon: i.icon, href: R.hrefOf(i.path), count, on });
+        const link = ui.navItem({ label: i.label, icon: i.icon, href: R.hrefOf(target), count, on });
         link.addEventListener('click', () => onNavigate && onNavigate());
         return link;
       })
@@ -86,6 +87,7 @@ function openDrawer() { state.drawerOpen = true; render(); }
 async function render() {
   const { def, params, query, path } = R.parseHash();
   const user = repo.currentUser();
+  window.__role = user ? user.role : null;
   const academy = repo.currentAcademy();
 
   const publicRoutes = ['S01', 'S02'];
@@ -97,14 +99,15 @@ async function render() {
 
   let content;
   let title = def ? def.title : 'مش موجودة';
-  let crumb = def ? (R.SECTION_LABEL[def.section] || '') : '';
+  let crumb = def ? (def.crumb !== undefined ? def.crumb : (R.SECTION_LABEL[def.section] || '')) : '';
 
   if (!def) {
     content = ui.emptyState({ title: 'الشاشة مش موجودة', text: 'المسار اللي فتحته مش موجود في التطبيق.', action: ui.btn({ label: 'لوحة التحكم', onClick: () => R.navigate('/dashboard') }) });
     title = 'صفحة غير موجودة';
   } else if (def.roles && user && !def.roles.includes(user.role)) {
-    content = ui.deniedState({ text: `الشاشة دي متاحة لـ${def.roles.map(r => repo.ROLE_LABEL[r]).join(' و')} بس، وأنت داخل كـ${repo.ROLE_LABEL[user.role]}.` });
-    title = 'ممنوع الوصول';
+    content = ui.deniedState({ text: `شاشة «${def.title}» متاحة لـ${def.roles.map(r => repo.ROLE_LABEL[r]).join(' و')} بس، وأنت داخل كـ${repo.ROLE_LABEL[user.role]}.` });
+    title = def.title;
+    crumb = 'ممنوع الوصول';
   } else {
     try {
       content = await def.render({ params, query, path, user, academy });

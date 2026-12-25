@@ -28,8 +28,73 @@
 <script type="module" src="js/main.js"></script>
 <script>
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
     let reloading = false;
+    let waitingWorker = null;
+
+    function showUpdateBar() {
+      if (document.getElementById('sw-update-bar')) return;
+      const bar = document.createElement('div');
+      bar.id = 'sw-update-bar';
+      bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;inset-inline:8px;bottom:8px;z-index:9999;background:#241F19;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+      const txt = document.createElement('span');
+      txt.textContent = 'فيه نسخة جديدة من التطبيق. اضغط للتحديث.';
+      txt.style.cssText = 'flex:1;font-size:14px';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'تحديث';
+      btn.style.cssText = 'min-height:48px;padding:8px 18px;border:0;border-radius:999px;background:#B4231F;color:#fff;font-family:inherit;font-size:14px;font-weight:700';
+      btn.addEventListener('click', () => {
+        btn.disabled = true;
+        btn.textContent = 'بيتحدّث…';
+        if (waitingWorker) waitingWorker.postMessage('skip-waiting');
+        else location.reload();
+      });
+      const later = document.createElement('button');
+      later.type = 'button';
+      later.textContent = 'لاحقًا';
+      later.setAttribute('aria-label', 'تأجيل التحديث');
+      later.style.cssText = 'min-height:48px;padding:8px 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-size:14px';
+      later.addEventListener('click', () => bar.remove());
+      bar.append(txt, btn, later);
+      document.body.append(bar);
+    }
+
+    async function checkBuildMismatch(reg) {
+      try {
+        const res = await fetch('data/build.js', { cache: 'no-store' });
+        const txt = await res.text();
+        const m = /"build"\s*:\s*"([^"]+)"/.exec(txt);
+        const diskBuild = m && m[1];
+        let liveBuild = window.MDM_BUILD && window.MDM_BUILD.build;
+        if (navigator.serviceWorker.controller) {
+          liveBuild = await new Promise(resolve => {
+            const ch = new MessageChannel();
+            const t = setTimeout(() => resolve(window.MDM_BUILD && window.MDM_BUILD.build), 800);
+            ch.port1.onmessage = ev => { clearTimeout(t); resolve(ev.data && ev.data.build); };
+            navigator.serviceWorker.controller.postMessage('get-build', [ch.port2]);
+          });
+        }
+        if (diskBuild && liveBuild && diskBuild !== liveBuild) showUpdateBar();
+      } catch (e) { }
+    }
+
+    addEventListener('load', async () => {
+      const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null);
+      if (!reg) return;
+      checkBuildMismatch(reg);
+      if (reg.waiting && navigator.serviceWorker.controller) { waitingWorker = reg.waiting; showUpdateBar(); }
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) { waitingWorker = nw; showUpdateBar(); }
+        });
+      });
+      // فحص التحديث عند العودة للتطبيق
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) { reg.update().catch(() => { }); checkBuildMismatch(reg); } });
+    });
+
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (reloading) return;
       reloading = true;

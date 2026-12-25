@@ -11,6 +11,7 @@ import * as ui from './ui.js';
 import { h, todayISO, addDays } from './util.js';
 
 class AssertionError extends Error { constructor(m) { super(m); this.name = 'AssertionError'; } }
+const SCREEN_MARKERS = {"S01": "اسم المستخدم", "S02": "أول تشغيل", "S03": "الدور", "S04": "كلمة المرور", "S05": "بصمة البناء", "S06": "أهلًا", "S07": "مجموعاتي", "S08": "ملفي", "S09": "حصص النهارده", "S10": "حضور المجموعات", "S11": "الفئات العمرية", "S12": "اسم الأكاديمية", "S13": "تعديل القائمة", "S14": "السجل بيتكتب", "S15": "مصادر المحتوى", "S16": "مدرب جديد", "S17": "التخصصات", "S18": "اسم المدرب", "S19": "الهاتف", "S20": "الإسناد بيحكم", "S21": "الحصص", "S22": "كل المجموعات", "S23": "البيانات", "S24": "اسم اللاعب", "S25": "سنة الميلاد", "S26": "صيغة الملف", "S27": "سبب الأرشفة", "S28": "طباعة", "S29": "المجموعة", "S30": "المواعيد", "S31": "أيام التدريب", "S32": "المستوى", "S33": "داخل المجموعة", "S34": "أقسام المكتبة", "S35": "كل المهارات", "S36": "الهدف", "S37": "الدروس", "S38": "درس", "S39": "وحدة", "S40": "كورس", "S41": "ابحث في التمارين", "S42": "مقترح جرعة F2", "S43": "المراحل", "S44": "الأسبوع", "S45": "تنفيذ الحصة", "S46": "الجزء", "S47": "التوزيع الحالي", "S48": "التوزيع بالحالة", "S49": "حصة جديدة", "S50": "الحضور", "S51": "نسب الحضور", "S52": "تسجيل الحضور", "S53": "البروتوكول", "S54": "بنود القياس", "S55": "خطة 2015", "S56": "القيمة", "S57": "الرسم بيعرض", "S58": "لاعبون بدون أي تقييم", "S59": "الخط الزمني", "S60": "الرسوم من السجلات", "S61": "ملاحظات", "S62": "تقارير جديدة", "S63": "نسبة الحضور العامة", "S64": "تقرير تقدم", "S65": "تقرير مجموعة", "S66": "تصدير JSON", "S67": "خيارات التسجيل", "S68": "الحساب المربوط", "S69": "تنزيل نسخة احتياطية", "S70": "القدرة"};
 const assert = (c, m) => { if (!c) throw new AssertionError(m); };
 const eq = (a, b, m) => { if (a !== b) throw new AssertionError(`${m}: متوقع ${JSON.stringify(b)} · طلع ${JSON.stringify(a)}`); };
 
@@ -258,8 +259,8 @@ export async function runAll({ onProgress = () => { }, includeA11y = true } = {}
     eq(after.players, before.players, 'عدد اللاعبين بعد إعادة الفتح');
     eq(after.assessments, before.assessments, 'عدد التقييمات بعد إعادة الفتح');
     eq(after.attendance, before.attendance, 'سجلات الحضور بعد إعادة الفتح');
-    eq(after._schemaVersion, 2, 'إصدار المخطط');
-    const mig = await repo.db().getMeta('migration:2');
+    eq(after._schemaVersion, 3, 'إصدار المخطط');
+    const mig = await repo.db().getMeta('migration:3');
     assert(mig, 'سجل الترحيل التاني مش موجود');
     return `إصدار ${after._schemaVersion} · ${after.players} لاعب · ${after.attendance} حضور · ${after.assessments} تقييم`;
   });
@@ -284,9 +285,28 @@ export async function runAll({ onProgress = () => { }, includeA11y = true } = {}
 
   /* ١٨ — الواجهات: كل شاشة بتترسم بالأدوار المسموحة لها */
   await t('T18', 'كل الشاشات (٧٠) بتترسم بالأدوار المسموحة', async () => {
+    const [allPlayers, allGroups, allCoaches, allSessions, allAssess, allReports, planPack, specMap] = await Promise.all([
+      repo.listPlayers(), repo.listGroups(), repo.listCoaches(), repo.listSessions({}), repo.listAssessments({}), repo.listReports(),
+      content.plan().catch(() => ({ plan: null })), content.planDrills().catch(() => new Map())
+    ]);
     const ctxIds = {
-      id: state.players[0].id, sid: state.session.id, index: '0', topic: encodeURIComponent('anatomy'),
+      id: allPlayers[0] && allPlayers[0].id, sid: state.session.id, index: '0', topic: encodeURIComponent('anatomy'),
       week: '1', userId: state.adminId
+    };
+    const paramFor = (def, key) => {
+      const p = def.path;
+      if (p.startsWith('/plans/2015/session/')) return planPack.plan ? planPack.plan.sessions[0].id : 'W01-أ';
+      if (p.startsWith('/plans/2015/item/')) return '0';
+      if (p.startsWith('/plans/2015/week/')) return '1';
+      if (p.startsWith('/sessions/')) return allSessions[0] ? allSessions[0].id : ctxIds.sid;
+      if (p.startsWith('/assessments/')) return allAssess[0] ? allAssess[0].id : 'x';
+      if (p.startsWith('/reports/view/')) return allReports[0] ? allReports[0].id : 'x';
+      if (p.startsWith('/groups/')) return allGroups[0] ? allGroups[0].id : 'x';
+      if (p.startsWith('/coaches/')) return allCoaches[0] ? allCoaches[0].id : 'x';
+      if (p.startsWith('/library/drills/')) return specMap.size ? Array.from(specMap.keys())[0] : '25-d012';
+      if (p.startsWith('/library/lessons/')) return 'anatomy';
+      if (p.startsWith('/development/')) return allPlayers[0] ? allPlayers[0].id : 'x';
+      return ctxIds[key] || 'x';
     };
     const creds = { admin: ['admin.test', 'secret123'], coach: ['coach.a', 'secret123'], player: ['player.a', 'secret123'] };
     const problems = [];
@@ -299,11 +319,21 @@ export async function runAll({ onProgress = () => { }, includeA11y = true } = {}
         const allowed = !def.roles || def.roles.includes(role);
         if (!allowed) continue;
         const params = {};
-        for (const k of def.path.split('/').filter(p => p.startsWith(':'))) params[k.slice(1)] = ctxIds[k.slice(1)] || 'x';
+        for (const k of def.path.split('/').filter(p => p.startsWith(':'))) params[k.slice(1)] = paramFor(def, k.slice(1));
         try {
           const node = await def.render({ params, query: {}, path: def.path, user: repo.currentUser(), academy: repo.currentAcademy() });
-          if (!node) problems.push(`${def.id} (${role}): مفيش محتوى`);
-          else covered.add(def.id);
+          if (!node) { problems.push(`${def.id} (${role}): مفيش محتوى`); continue; }
+          const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt.length < 25) { problems.push(`${def.id} (${role}): محتوى قصير جدًا (${txt.length} حرف)`); continue; }
+          // لازم يكون فيه أثر لعنوان الشاشة (كلمة مميزة) — مش أي شاشة تانية
+          const marker = SCREEN_MARKERS[def.id];
+          const words = def.title.split(/\s+/).filter(w => w.length >= 4);
+          const hit = (marker && txt.includes(marker)) || words.some(w => txt.includes(w));
+          if (!hit) { problems.push(`${def.id} (${role}): المحتوى مش بيخص الشاشة «${def.title}» (متوقع: ${marker || words.join('/')})`); continue; }
+          if (!['S06','S07','S08'].includes(def.id) && txt.includes('أهلًا') && txt.includes('آخر 30 يوم')) { problems.push(`${def.id} (${role}): بيعرض لوحة التحكم`); continue; }
+          const junk = /(^|\s)(null|undefined|NaN)(\s|$)/.exec(txt);
+          if (junk) { problems.push(`${def.id} (${role}): نص خام «${junk[2]}» ظاهر`); continue; }
+          covered.add(def.id);
         } catch (e) { problems.push(`${def.id} (${role}): ${e.message}`); }
       }
     }
@@ -346,6 +376,25 @@ export async function runAll({ onProgress = () => { }, includeA11y = true } = {}
     ui.closeModal();
     assert(bad.length === 0, bad.join(' | '));
     return `${names.length} مكوّن ات رسم بنجاح`;
+  });
+
+  /* ٢١ — ترحيل الفئات العمرية: عربي-هندي ← لاتيني */
+  await t('T21', 'ترحيل أرقام الفئات العمرية (v2 ← v3)', async () => {
+    const name = 'midmar_migration_test';
+    try { indexedDB.deleteDatabase(name); } catch (_) { }
+    await new Promise(r => setTimeout(r, 60));
+    const old = await (await import('./db.js')).Db.open(name, 2);
+    await old.put('academies', { id: 'ac-old', name: 'أكاديمية قديمة', ageGroups: ['٢٠١٥', '٢٠١٦'], createdAt: new Date().toISOString() });
+    await old.put('groups', { id: 'gr-old', name: 'مجموعة قديمة', ageGroup: '٢٠١٥', status: 'active' });
+    old.close();
+    const fresh = await (await import('./db.js')).Db.open(name);
+    const ac = await fresh.get('academies', 'ac-old');
+    const gr = await fresh.get('groups', 'gr-old');
+    eq(fresh.version, 3, 'إصدار القاعدة بعد الترقية');
+    eq(ac.ageGroups.join(','), '2015,2016', 'فئات الأكاديمية بعد الترحيل');
+    eq(gr.ageGroup, '2015', 'فئة المجموعة بعد الترحيل');
+    fresh.close();
+    return `٢٠١٥ ← 2015 · ٢٠١٦ ← 2016 · إصدار 3`;
   });
 
   let a11y = null;

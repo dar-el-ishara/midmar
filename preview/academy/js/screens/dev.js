@@ -30,15 +30,7 @@ export const devRoutes = defineRoutes([
           ui.btn({ label: 'تصدير النتائج JSON', variant: 'ghost', onClick: () => downloadText('midmar-tests.json', JSON.stringify(res, null, 2)) }),
           ui.btn({ label: 'إعادة التشغيل', variant: 'ghost', onClick: run })
         );
-        host.replaceChildren(ui.table({
-          columns: [
-            { key: 'id', label: 'المعرّف' },
-            { key: 'name', label: 'الاختبار' },
-            { key: 'status', label: 'النتيجة', render: r => ui.badge({ text: r.status === 'pass' ? 'ناجح' : 'فاشل', kind: r.status === 'pass' ? 'ok' : 'bad' }) },
-            { key: 'ms', label: 'مدة (ms)', num: true, render: r => fmt.n(r.ms) },
-            { key: 'detail', label: 'التفاصيل' }
-          ], rows: res.results
-        }), res.a11y ? section('قياس الوصول (من الواجهة المرسومة)', [ui.table({
+        const a11yTable = res.a11y ? section('قياس الوصول (من الواجهة المرسومة)', [ui.table({
           columns: [
             { key: 'id', label: 'الشاشة' }, { key: 'path', label: 'المسار' },
             { key: 'touchFail', label: 'لمس', render: r => r.error ? '—' : ui.badge({ text: r.touchFail ? `${r.touch.length} عنصر` : 'سليم', kind: r.touchFail ? 'bad' : 'ok' }) },
@@ -46,7 +38,17 @@ export const devRoutes = defineRoutes([
             { key: 'overflowFail', label: 'قص', render: r => r.error ? '—' : ui.badge({ text: r.overflowFail ? 'فيه قص' : 'سليم', kind: r.overflowFail ? 'bad' : 'ok' }) },
             { key: 'rtlFail', label: 'RTL', render: r => r.error ? '—' : ui.badge({ text: r.rtlFail ? 'خطأ' : 'صح', kind: r.rtlFail ? 'bad' : 'ok' }) }
           ], rows: res.a11y
-        })]) : null);
+        })]) : null;
+        const resultsTable = ui.table({
+          columns: [
+            { key: 'id', label: 'المعرّف' },
+            { key: 'name', label: 'الاختبار' },
+            { key: 'status', label: 'النتيجة', render: r => ui.badge({ text: r.status === 'pass' ? 'ناجح' : 'فاشل', kind: r.status === 'pass' ? 'ok' : 'bad' }) },
+            { key: 'ms', label: 'مدة (ms)', num: true, render: r => fmt.n(r.ms) },
+            { key: 'detail', label: 'التفاصيل' }
+          ], rows: res.results
+        });
+        host.replaceChildren(...[resultsTable, a11yTable].filter(Boolean));
       };
       if (query.auto) setTimeout(run, 80);
       const cov = await coverage();

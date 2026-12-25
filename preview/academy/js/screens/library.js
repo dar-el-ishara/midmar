@@ -32,7 +32,7 @@ export const libraryRoutes = defineRoutes([
         section('أقسام المكتبة', [h('div', { class: 'list' }, [
           ui.listRow({ title: 'التمارين', sub: 'بحث بالاسم والمهارة والهدف والفئة العمرية', href: '#/library/drills', avatarName: 'تمرين' }),
           ui.listRow({ title: 'الدروس', sub: 'دروس مِضمار العلمية بمواضيعها', href: '#/library/lessons', avatarName: 'درس' }),
-          ui.listRow({ title: 'الوحدات العمرية', sub: '٧٠ وحدة من ٢ لـ١٨ سنة', href: '#/library/units', avatarName: 'وحدة' }),
+          ui.listRow({ title: 'الوحدات العمرية', sub: '70 وحدة من 2 لـ18 سنة', href: '#/library/units', avatarName: 'وحدة' }),
           ui.listRow({ title: 'الكورسات', sub: 'كورسات فيديو مرتبطة بالمحتوى', href: '#/library/courses', avatarName: 'كورس' }),
           ui.listRow({ title: 'بحث شامل', sub: 'بحث في التمارين والدروس مع بعض', href: '#/library/search', avatarName: 'بحث' })
         ])]),
@@ -67,7 +67,7 @@ export const libraryRoutes = defineRoutes([
             sub: r.ageFrom != null ? `سن ${fmt.n(r.ageFrom)}–${fmt.n(r.ageTo)} · مستوى ${fmt.n(r.level)}` : '',
             onClick: () => navigate('/library/drills/' + r.id)
           }))),
-          all.length > PER ? ui.pager({ page: st.page, pageSize: PER, total: all.length, onChange: p => { st.page = p; refresh(); } }) : null
+          ...[all.length > PER ? ui.pager({ page: st.page, pageSize: PER, total: all.length, onChange: p => { st.page = p; refresh(); } }) : null].filter(Boolean)
         );
         // شرائح المهارات بتتبني من النتائج الحقيقية
         chipsHost.replaceChildren(ui.chips({
@@ -128,7 +128,7 @@ export const libraryRoutes = defineRoutes([
           (l.regress && l.regress.length) ? h('div', {}, [h('h3', { text: 'تبسيط' }), h('ul', { class: 'mini-list' }, l.regress.map(x => h('li', { text: x })))]) : null
         ])]) : null,
         d.hasBoard ? section('الرسمة', [ui.btn({ label: 'تحميل الرسمة الأصلية', variant: 'ghost', onClick: loadBoard }), boardBox]) : null,
-        occurrences.length ? section('مواضعه في خطة ٢٠١٥', [h('div', { class: 'list' }, occurrences.map(o => ui.listRow({
+        occurrences.length ? section('مواضعه في خطة 2015', [h('div', { class: 'list' }, occurrences.map(o => ui.listRow({
           title: `أسبوع ${fmt.n(o.week)} · حصة ${o.session} · ${o.blockLabel}`,
           sub: `${o.approvalLabel} · ${o.skill}`,
           href: hrefOf('/plans/2015/session/W' + String(o.week).padStart(2, '0') + '-' + o.session)
@@ -200,7 +200,7 @@ export const libraryRoutes = defineRoutes([
   {
     id: 'S41', path: '/library/search', title: 'بحث شامل', section: 'library', roles: ['admin', 'coach'],
     async render() {
-      const host = h('div', { class: 'stack' });
+      const host = h('div', { class: 'stack' }, [ui.emptyState({ title: 'ابحث في التمارين والدروس', text: 'اكتب حرفين على الأقل للبحث في التمارين والمواضيع.', icon: '⌕' })]);
       const run = debounce(async e => {
         const q = e.target.value.trim();
         if (q.length < 2) { host.replaceChildren(ui.emptyState({ title: 'اكتب حرفين على الأقل' })); return; }

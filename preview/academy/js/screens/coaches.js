@@ -47,7 +47,7 @@ export const coachRoutes = defineRoutes([
         ])]),
         ui.statRow({ items: [
           { value: fmt.n(myGroups.length), label: 'مجموعة' }, { value: fmt.n(myPlayers.length), label: 'لاعب' },
-          { value: fmt.n(act.sessions.length), label: 'حصة (٣٠ يوم)' }, { value: fmt.n(act.assessments), label: 'تقييم (٣٠ يوم)' }
+          { value: fmt.n(act.sessions.length), label: 'حصة (30 يوم)' }, { value: fmt.n(act.assessments), label: 'تقييم (30 يوم)' }
         ] }),
         section('التخصصات', [c.specialties && c.specialties.length ? h('div', { class: 'chips' }, c.specialties.map(s => h('span', { class: 'chip', text: s }))) : h('p', { class: 'small muted', text: 'مفيش تخصصات مسجلة' })]),
         section('مجموعاته', [myGroups.length ? h('div', { class: 'list' }, myGroups.map(g => ui.listRow({ title: g.name, sub: g.ageGroup || '', href: hrefOf('/groups/' + g.id) }))) : ui.emptyState({ title: 'مفيش مجموعات مسندة' })]),
@@ -148,8 +148,8 @@ export const coachRoutes = defineRoutes([
       try { c = await repo.getCoach(params.id); } catch (e) { return e.code === 'PERMISSION' ? ui.deniedState({ text: e.message }) : notFound('المدرب'); }
       const act = await stats.coachActivity(c.id, { days: 30 });
       return page(
-        ui.statRow({ items: [{ value: fmt.n(act.sessions.length), label: 'حصة (٣٠ يوم)' }, { value: fmt.n(act.attendanceEntries), label: 'سجل حضور' }, { value: fmt.n(act.assessments), label: 'تقييم' }] }),
-        section('الحصص', [act.sessions.length ? ui.table({ columns: [{ key: 'date', label: 'التاريخ', render: r => fmt.date(r.date) }, { key: 'group', label: 'المجموعة', render: r => r._group ? r._group.name : '—' }, { key: 'status', label: 'الحالة', render: r => ui.badge({ text: r.status === 'planned' ? 'مخططة' : 'منفذة', kind: r.status === 'planned' ? 'warn' : 'ok' }) }], rows: act.sessions }) : ui.emptyState({ title: 'مفيش حصص في آخر ٣٠ يوم' })])
+        ui.statRow({ items: [{ value: fmt.n(act.sessions.length), label: 'حصة (30 يوم)' }, { value: fmt.n(act.attendanceEntries), label: 'سجل حضور' }, { value: fmt.n(act.assessments), label: 'تقييم' }] }),
+        section('الحصص', [act.sessions.length ? ui.table({ columns: [{ key: 'date', label: 'التاريخ', render: r => fmt.date(r.date) }, { key: 'group', label: 'المجموعة', render: r => r._group ? r._group.name : '—' }, { key: 'status', label: 'الحالة', render: r => ui.badge({ text: r.status === 'planned' ? 'مخططة' : 'منفذة', kind: r.status === 'planned' ? 'warn' : 'ok' }) }], rows: act.sessions }) : ui.emptyState({ title: 'مفيش حصص في آخر 30 يوم' })])
       );
     }
   }

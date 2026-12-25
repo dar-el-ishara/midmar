@@ -45,7 +45,7 @@ const APPROVAL = {
 const approvalOf = a => APPROVAL[a] || { code: 'unknown', label: a || 'غير محدد', level: 0 };
 
 const phaseOfWeek = w => (w <= 0 ? 0 : w <= 10 ? 1 : w <= 20 ? 2 : w <= 30 ? 3 : 4);
-const PHASE_LABEL = { 0: 'أسبوع القياس (خط الأساس)', 1: 'المرحلة ١ (١–١٠)', 2: 'المرحلة ٢ (١١–٢٠)', 3: 'المرحلة ٣ (٢١–٣٠)', 4: 'المرحلة ٤ (٣١–٤٠)' };
+const PHASE_LABEL = { 0: 'أسبوع القياس (خط الأساس)', 1: 'المرحلة 1 (1–10)', 2: 'المرحلة 2 (11–20)', 3: 'المرحلة 3 (21–30)', 4: 'المرحلة 4 (31–40)' };
 const BLOCK_LABEL = { warm: 'إحماء', unit: 'وحدة', game: 'موقف لعب', 'قياس': 'قياس' };
 
 const items = rows.map((r, i) => {
@@ -92,7 +92,7 @@ const plan = {
     id: 'plan-2015-82', name: 'خطة مواليد ٢٠١٥ — ٨٢ حصة', source: 'plan_82_final_v5.csv (النسخة النهائية المعتمدة)',
     built: new Date().toISOString().slice(0, 10), rows: items.length, sessions: sessions.length,
     drillSlots: drillIds.length, uniqueDrills: uniq.size, maxUse, weeks: 41,
-    phases: [1, 2, 3, 4].map(p => ({ p, label: PHASE_LABEL[p], weeks: p === 1 ? '١–١٠' : p === 2 ? '١١–٢٠' : p === 3 ? '٢١–٣٠' : '٣١–٤٠' }))
+    phases: [1, 2, 3, 4].map(p => ({ p, label: PHASE_LABEL[p], weeks: p === 1 ? '1–10' : p === 2 ? '11–20' : p === 3 ? '21–30' : '31–40' }))
   },
   statusLegend: [
     { code: 'approved-library', label: 'معتمد (مكتبة)', note: 'تمرين من مكتبة مِضمار المعتمدة' },

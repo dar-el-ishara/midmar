@@ -28,7 +28,7 @@ export const developRoutes = defineRoutes([
       return page(
         h('div', { class: 'card' }, [h('div', { class: 'row-between' }, [h('div', {}, [h('h2', { text: p.name }), h('div', { class: 'small muted', text: `${p.birthYear} · ${p._group ? p._group.name : 'بدون مجموعة'} · ${p._coach ? p._coach.name : 'بدون مدرب'}` })]), ui.avatar({ name: p.name, size: 'lg' })])]),
         ui.statRow({ items: [
-          { value: s.attendanceRate == null ? '—' : fmt.pct(s.attendanceRate), label: 'حضور (١٨٠ يوم)' },
+          { value: s.attendanceRate == null ? '—' : fmt.pct(s.attendanceRate), label: 'حضور (180 يوم)' },
           { value: fmt.n(s.attendanceRows.length), label: 'سجل حضور' },
           { value: fmt.n(s.assessments.length), label: 'تقييم' },
           { value: fmt.n(notes.length), label: 'ملاحظة' }

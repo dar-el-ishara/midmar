@@ -27,14 +27,14 @@ export const dashRoutes = defineRoutes([
           { value: fmt.n(o.players), label: 'لاعب', detail: o.players === 0 ? 'مفيش لاعبين مسجلين' : (o.playersNoGroup.length ? `${fmt.n(o.playersNoGroup.length)} بدون مجموعة` : 'كلهم مسندين لمجموعات'), alert: o.playersNoGroup.length > 0 },
           { value: fmt.n(o.groups), label: 'مجموعة', detail: o.groups === 0 ? 'مفيش مجموعات' : (o.groupsNoCoach.length ? `${fmt.n(o.groupsNoCoach.length)} بدون مدرب` : 'كلها مسندة لمدربين'), alert: o.groupsNoCoach.length > 0 },
           { value: fmt.n(o.coaches), label: 'مدرب', detail: '' },
-          { value: o.attendanceRate == null ? '—' : fmt.pct(o.attendanceRate), label: 'نسبة الحضور (٣٠ يوم)', detail: o.attendanceRowsRecent ? `من ${fmt.n(o.attendanceRowsRecent)} سجل حضور` : 'مفيش سجلات في الفترة' }
+          { value: o.attendanceRate == null ? '—' : fmt.pct(o.attendanceRate), label: 'نسبة الحضور (30 يوم)', detail: o.attendanceRowsRecent ? `من ${fmt.n(o.attendanceRowsRecent)} سجل حضور` : 'مفيش سجلات في الفترة' }
         ] }),
-        o.noSessionsGroups.length ? ui.alert({ kind: 'warn', title: 'مجموعات بدون حصص في آخر ٣٠ يوم', text: o.noSessionsGroups.map(g => g.name).join(' · ') }) : null,
+        o.noSessionsGroups.length ? ui.alert({ kind: 'warn', title: 'مجموعات بدون حصص في آخر 30 يوم', text: o.noSessionsGroups.map(g => g.name).join(' · ') }) : null,
         o.playersNoGroup.length ? ui.alert({ kind: 'warn', title: 'لاعبون بدون مجموعة', text: `${o.playersNoGroup.length} لاعب — من الشاشة: اللاعبون ← تعديل.` }) : null,
         section('اختصارات', [quickActions([
           { label: 'إضافة لاعب', sub: 'تسجيل لاعب جديد', href: '#/players/new', icon: '☺' },
           { label: 'حصة اليوم', sub: 'فتح الحصة وتسجيل الحضور', href: '#/sessions', icon: '◷' },
-          { label: 'خطة ٢٠١٥', sub: planInfo ? `${fmt.n(planInfo.sessions)} حصة · ${fmt.n(planInfo.phases.length)} مراحل · ${fmt.n(planInfo.drillSlots)} خانة` : 'بيانات الخطة مش محمّلة', href: '#/plans/2015', icon: '▥' },
+          { label: 'خطة 2015', sub: planInfo ? `${fmt.n(planInfo.sessions)} حصة · ${fmt.n(planInfo.phases.length)} مراحل · ${fmt.n(planInfo.drillSlots)} خانة` : 'بيانات الخطة مش محمّلة', href: '#/plans/2015', icon: '▥' },
           { label: 'تقرير الالتزام', sub: 'حضور المجموعات', href: '#/reports/attendance', icon: '▣' }
         ])]),
         section('آخر العمليات', [h('div', { class: 'card' }, audit.length ? [ui.timeline({ items: audit.map(a => ({ when: fmt.dateTime(a.ts), title: `${a.actorName} · ${a.action}`, text: `${a.entity}${a.detail ? ' · ' + a.detail : ''}` })) })] : [ui.emptyState({ title: 'مفيش عمليات مسجلة بعد' })])], ui.btn({ label: 'السجل الكامل', size: 'sm', variant: 'ghost', onClick: () => navigate('/audit') }))
@@ -42,7 +42,7 @@ export const dashRoutes = defineRoutes([
     }
   },
   {
-    id: 'S07', path: '/dashboard/coach', title: 'لوحة المدرب', section: 'dashboard', roles: ['coach'],
+    id: 'S07', path: '/dashboard/coach', title: 'لوحة المدرب', section: 'dashboard', crumb: '', roles: ['coach'],
     async render({ user }) {
       const o = await stats.coachOverview(user.coachId, { days: 30 });
       return page(
@@ -50,7 +50,7 @@ export const dashRoutes = defineRoutes([
         ui.statRow({ items: [
           { value: fmt.n(o.players), label: 'لاعب مسند ليك' },
           { value: fmt.n(o.groups), label: 'مجموعة' },
-          { value: fmt.n(o.sessionsRecent), label: 'حصة آخر ٣٠ يوم' },
+          { value: fmt.n(o.sessionsRecent), label: 'حصة آخر 30 يوم' },
           { value: o.attendanceRate == null ? '—' : fmt.pct(o.attendanceRate), label: 'نسبة الحضور' }
         ] }),
         section('اختصارات', [quickActions([
@@ -64,7 +64,7 @@ export const dashRoutes = defineRoutes([
     }
   },
   {
-    id: 'S08', path: '/dashboard/player', title: 'لوحتي', section: 'dashboard', roles: ['player'],
+    id: 'S08', path: '/dashboard/player', title: 'لوحتي', section: 'dashboard', crumb: '', roles: ['player'],
     async render({ user }) {
       if (!user.playerId) return ui.emptyState({ title: 'حسابك مش مربوط بملف لاعب', text: 'كلّم مدير الأكاديمية يربط حسابك بملفك.' });
       const p = await repo.getPlayer(user.playerId);
@@ -98,7 +98,7 @@ export const dashRoutes = defineRoutes([
             title: (s._group ? s._group.name : 'مجموعة') + (s.planSession ? ` · ${s.planSession.id}` : ''),
             sub: `${s.planSession ? s.planSession.title || s.planSession.id : s.focus || 'حصة'} · ${s.status === 'planned' ? 'مخططة' : 'منفذة'}`,
             href: hrefOf('/sessions/' + s.id)
-          }))) : ui.emptyState({ title: 'مفيش حصص مسجلة النهارده', text: 'افتح حصة من الخطة وسجّلها.', action: ui.btn({ label: 'من خطة ٢٠١٥', onClick: () => navigate('/plans/2015') }) })
+          }))) : ui.emptyState({ title: 'مفيش حصص مسجلة النهارده', text: 'افتح حصة من الخطة وسجّلها.', action: ui.btn({ label: 'من خطة 2015', onClick: () => navigate('/plans/2015') }) })
         ]),
         section('مجموعات لسه ما اتسجلش حضورها', [
           missing.length ? h('div', { class: 'list' }, missing.map(g => ui.listRow({ title: g.name, sub: `${players.filter(p => p.groupId === g.id).length} لاعب`, href: hrefOf('/sessions/new?groupId=' + g.id) }))) : ui.alert({ kind: 'ok', text: 'كل المجموعات اتسجل حضورها النهارده.' })
@@ -115,7 +115,7 @@ export const dashRoutes = defineRoutes([
       const o = await stats.adminOverview({ days: 30 });
       const rows = o.attendanceByGroup.map(g => ({ ...g, rateText: g.rate == null ? '—' : fmt.pct(g.rate) }));
       return page(
-        ui.alert({ kind: 'info', text: 'النسبة محسوبة من سجلات الحضور المسجلة في آخر ٣٠ يوم. المجموعة اللي ملهاش سجلات بتظهر «—» مش صفر.' }),
+        ui.alert({ kind: 'info', text: 'النسبة محسوبة من سجلات الحضور المسجلة في آخر 30 يوم. المجموعة اللي ملهاش سجلات بتظهر «—» مش صفر.' }),
         section('حضور المجموعات', [ui.table({
           columns: [
             { key: 'name', label: 'المجموعة' },
@@ -128,7 +128,7 @@ export const dashRoutes = defineRoutes([
           rows: [
             { issue: 'لاعبون بدون مجموعة', count: fmt.n(o.playersNoGroup.length), fix: 'اللاعبون ← تعديل ← المجموعة' },
             { issue: 'مجموعات بدون مدرب', count: fmt.n(o.groupsNoCoach.length), fix: 'المجموعات ← إسناد مدرب' },
-            { issue: 'مجموعات بدون حصص (٣٠ يوم)', count: fmt.n(o.noSessionsGroups.length), fix: 'الحصص ← فتح حصة' }
+            { issue: 'مجموعات بدون حصص (30 يوم)', count: fmt.n(o.noSessionsGroups.length), fix: 'الحصص ← فتح حصة' }
           ]
         })])
       );

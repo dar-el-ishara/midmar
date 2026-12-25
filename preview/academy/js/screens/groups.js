@@ -47,7 +47,7 @@ export const groupRoutes = defineRoutes([
         ])]),
         ui.statRow({ items: [
           { value: fmt.n(players.length), label: 'لاعب' },
-          { value: fmt.n(st.sessions.length), label: 'حصة (٣٠ يوم)' },
+          { value: fmt.n(st.sessions.length), label: 'حصة (30 يوم)' },
           { value: st.attendanceRate == null ? '—' : fmt.pct(st.attendanceRate), label: 'نسبة الحضور' },
           { value: fmt.n(st.attendanceRows), label: 'سجل حضور' }
         ] }),
@@ -70,12 +70,12 @@ export const groupRoutes = defineRoutes([
       const f = buildForm({
         submitLabel: 'إنشاء المجموعة',
         fields: [
-          { name: 'name', label: 'اسم المجموعة', required: true, placeholder: 'مثال: مواليد ٢٠١٥ — أ' },
+          { name: 'name', label: 'اسم المجموعة', required: true, placeholder: 'مثال: مواليد 2015 — أ' },
           { name: 'ageGroup', label: 'الفئة العمرية', type: 'select', value: (ac.ageGroups || [])[0] || '', options: [{ value: '', label: '— بدون —' }, ...(ac.ageGroups || []).map(g => ({ value: g, label: g }))] },
           { name: 'level', label: 'المستوى', placeholder: 'مبتدئ · متوسط · متقدم' },
           { name: 'coachId', label: 'المدرب', type: 'select', options: [{ value: '', label: '— بدون مدرب —' }, ...coaches.map(c => ({ value: c.id, label: c.name }))] },
-          { name: 'time', label: 'الوقت', placeholder: '٥ م' },
-          { name: 'place', label: 'الملعب', placeholder: 'ملعب ١' }
+          { name: 'time', label: 'الوقت', placeholder: '5 م' },
+          { name: 'place', label: 'الملعب', placeholder: 'ملعب 1' }
         ],
         extra: [h('div', { class: 'card' }, [h('h3', { text: 'أيام التدريب' }), h('div', { class: 'chips' }, DAYS.map(d => {
           const b = h('button', { class: 'chip', attrs: { type: 'button', 'aria-pressed': 'false' }, text: d });

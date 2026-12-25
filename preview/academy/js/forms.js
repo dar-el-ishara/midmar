@@ -32,8 +32,12 @@ export function buildForm({ fields = [], submitLabel = 'حفظ', onSubmit, onCan
     else control = ui.input({ ...common, type: f.type || 'text', value: f.value ?? '', placeholder: f.placeholder || '', min: f.min, max: f.max, step: f.step, inputmode: f.inputmode, required: f.required });
     values[f.name] = f.type === 'checkbox' || f.type === 'switch' ? !!f.value : (f.value ?? '');
     if (control.tagName === 'INPUT' || control.tagName === 'TEXTAREA' || control.tagName === 'SELECT') {
-      control.addEventListener('input', () => { values[f.name] = control.value; markDirty(); });
-      control.addEventListener('change', () => { values[f.name] = control.value; markDirty(); });
+      const clearErr = () => {
+        const holder = control.closest('[data-field]') || control.parentElement;
+        if (holder) { holder.querySelector('.msg')?.remove(); holder.querySelector('.field')?.classList.remove('err'); }
+      };
+      control.addEventListener('input', () => { values[f.name] = control.value; markDirty(); clearErr(); });
+      control.addEventListener('change', () => { values[f.name] = control.value; markDirty(); clearErr(); });
     }
     controls.set(f.name, control);
     const holder = h('div', { dataset: { field: f.name } });

@@ -51,4 +51,6 @@ export function hrefOf(path, query) {
   const qs = new URLSearchParams(query).toString();
   return '#' + path + (qs ? '?' + qs : '');
 }
+export const HOME = { admin: '/dashboard', coach: '/dashboard/coach', player: '/dashboard/player' };
+export const homeFor = role => HOME[role] || '/dashboard';
 export const routesForRole = role => Array.from(ROUTES.values()).filter(r => !r.roles || r.roles.includes(role));

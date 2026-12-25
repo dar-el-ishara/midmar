@@ -59,7 +59,7 @@ export const academyRoutes = defineRoutes([
       const f = buildForm({
         submitLabel: 'حفظ',
         intro: ui.alert({ kind: 'info', text: 'الفئات بتستخدم في تصنيف المجموعات واللاعبين. تغييرها ما بيغيّرش بيانات موجودة.' }),
-        fields: [{ name: 'ageGroups', label: 'الفئات (بفاصلة)', value: (ac.ageGroups || []).join(', '), hint: 'مثال: ٢٠١٥, ٢٠١٦, ٢٠١٧' }],
+        fields: [{ name: 'ageGroups', label: 'الفئات (بفاصلة)', value: (ac.ageGroups || []).join(', '), hint: 'مثال: 2015, 2016, 2017' }],
         onSubmit: async v => {
           const list = String(v.ageGroups || '').split(',').map(s => s.trim()).filter(Boolean);
           await repo.updateAcademy({ ageGroups: list }); clearDirty(); saveToast();

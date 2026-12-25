@@ -4,7 +4,7 @@ import {
   assertCoachAccess, canAccessGroup, canAccessPlayer, isAdmin, isCoach, ROLES,
   PermissionError, NotFoundError, ConflictError
 } from './repo.js';
-import { uid, todayISO, normalizeAr } from './util.js';
+import { uid, todayISO, normalizeAr, toLatinDigits } from './util.js';
 import { v, check, ValidationError, nameKey } from './validate.js';
 
 /* ============ المدربون ============ */
@@ -98,7 +98,7 @@ export async function createGroup({ name, ageGroup = '', level = '', coachId = '
   check({ name }, { name: val => v.name(val, 'اسم المجموعة') });
   if (coachId) await assertCoachAccess(coachId).catch(() => { throw new ValidationError({ coachId: 'المدرب مش موجود' }); });
   const g = {
-    id: uid('gr'), name: String(name).trim(), ageGroup, level, coachId: coachId || '',
+    id: uid('gr'), name: String(name).trim(), ageGroup: toLatinDigits(ageGroup), level, coachId: coachId || '',
     days, time, place, status: 'active', createdAt: new Date().toISOString()
   };
   await db().put('groups', g);
@@ -109,6 +109,7 @@ export async function updateGroup(id, patch) {
   assertAdmin();
   const g = await getGroup(id);
   const next = { ...g, ...patch, id: g.id, updatedAt: new Date().toISOString() };
+  if (next.ageGroup != null) next.ageGroup = toLatinDigits(next.ageGroup);
   if ('name' in patch) check(next, { name: val => v.name(val, 'اسم المجموعة') });
   await db().put('groups', next);
   await audit('update', 'group', id, Object.keys(patch).join(', '));

@@ -28,6 +28,7 @@ export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel
 
 /** أرقام عربية-هندية للعرض فقط (المعرفات والأكواد تفضل لاتينية) */
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+export function toLatinDigits(s) { return String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660)); }
 export function arDigits(s) { return String(s).replace(/[0-9]/g, d => AR_DIGITS[+d]); }
 export const fmt = {
   /* الأرقام المحسوبة بتتعرض لاتينية: الصفر العربي (٠) والخمسة (٥) بيتلخبطوا في القراءة على الشاشة */

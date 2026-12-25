@@ -36,7 +36,7 @@ export const playerRoutes = defineRoutes([
               { key: 'position', label: 'المركز', render: r => r.position || '—' }
             ], rows: slice, emptyText: state.q || state.groupId ? 'مفيش نتايج مطابقة' : 'مفيش لاعبين — ابدأ بإضافة لاعب'
           }),
-          total > PAGE_SIZE ? ui.pager({ page: state.page, pageSize: PAGE_SIZE, total, onChange: p => { state.page = p; refresh(); } }) : null
+          ...[total > PAGE_SIZE ? ui.pager({ page: state.page, pageSize: PAGE_SIZE, total, onChange: p => { state.page = p; refresh(); } }) : null].filter(Boolean)
         );
       }
       await refresh();

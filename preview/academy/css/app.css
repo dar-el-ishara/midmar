@@ -263,7 +263,7 @@ td.num,th.num{font-variant-numeric:tabular-nums}
 .tests-table td{font-size:calc(13px * var(--scale))}
 .pass{color:var(--green);font-weight:700}
 .fail{color:var(--danger);font-weight:700}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
 .nowrap{white-space:nowrap}
 .divider{height:1px;background:var(--line);margin:14px 0}
 .right{margin-inline-start:auto}

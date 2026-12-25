@@ -38,8 +38,9 @@ export const assessRoutes = defineRoutes([
       const itemsHost = h('div', { class: 'stack' });
       const renderItems = () => {
         itemsHost.replaceChildren(...items.map((it, idx) => {
-          const lab = ui.input({ name: 'label' + idx, value: it.label, placeholder: 'اسم البند (مثال: زمن ٢٠ م)', id: 'lbl' + idx });
+          const lab = ui.input({ name: 'label' + idx, value: it.label, placeholder: 'اسم البند (مثال: زمن 20 م)', id: 'lbl' + idx });
           lab.setAttribute('list', 'known-items');
+          lab.setAttribute('aria-label', 'اسم بند القياس ' + (idx + 1));
           lab.addEventListener('input', () => { it.label = lab.value; });
           const val = ui.input({ name: 'value' + idx, value: it.value, type: 'number', step: 'any', placeholder: 'القيمة', id: 'val' + idx });
           val.addEventListener('input', () => { it.value = val.value; });
@@ -80,7 +81,7 @@ export const assessRoutes = defineRoutes([
       const counts = new Map();
       for (const r of rows) counts.set(r.protocol, (counts.get(r.protocol) || 0) + 1);
       return page(
-        ui.alert({ kind: 'info', title: 'من خطة ٢٠١٥', text: 'البروتوكولان من أسبوع ٠ في الخطة: حصة أ (٢٤ دقيقة قياس) وحصة ب (٢٩ دقيقة قياس). التطبيق بيسجل نتائج القياس وما بيخترعش تعريفات بنود.' }),
+        ui.alert({ kind: 'info', title: 'من خطة 2015', text: 'البروتوكولان من أسبوع 0 في الخطة: حصة أ (24 دقيقة قياس) وحصة ب (29 دقيقة قياس). التطبيق بيسجل نتائج القياس وما بيخترعش تعريفات بنود.' }),
         ...Object.values(repo.PROTOCOLS).map(p => h('div', { class: 'card' }, [
           h('h3', { text: p.name }),
           h('div', { class: 'small muted', text: p.source }),
@@ -137,7 +138,7 @@ export const assessRoutes = defineRoutes([
       const missing = players.filter(p => !withAssess.has(p.id));
       const stale = players.filter(p => { const last = rows.filter(r => r.playerId === p.id).sort((a, b) => a.date < b.date ? 1 : -1)[0]; return last && last.date < addDays(todayISO(), -90); });
       return page(
-        ui.statRow({ items: [{ value: fmt.n(missing.length), label: 'لاعب بدون تقييم', alert: missing.length > 0 }, { value: fmt.n(stale.length), label: 'تقييم أقدم من ٩٠ يوم' }, { value: fmt.n(rows.length), label: 'تقييم مسجل' }] }),
+        ui.statRow({ items: [{ value: fmt.n(missing.length), label: 'لاعب بدون تقييم', alert: missing.length > 0 }, { value: fmt.n(stale.length), label: 'تقييم أقدم من 90 يوم' }, { value: fmt.n(rows.length), label: 'تقييم مسجل' }] }),
         section('لاعبون بدون أي تقييم', [missing.length ? h('div', { class: 'list' }, missing.map(p => ui.listRow({ title: p.name, sub: `${p.birthYear}`, href: hrefOf('/assessments/new?playerId=' + p.id) }))) : ui.alert({ kind: 'ok', text: 'كل اللاعبين عندهم تقييم.' })]),
         section('تقييمات قديمة', [stale.length ? h('div', { class: 'list' }, stale.map(p => ui.listRow({ title: p.name, sub: 'محتاج قياس جديد', href: hrefOf('/assessments/new?playerId=' + p.id) }))) : ui.alert({ kind: 'ok', text: 'مفيش تقييمات قديمة.' })])
       );

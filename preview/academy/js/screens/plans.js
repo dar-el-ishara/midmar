@@ -23,7 +23,7 @@ export const planRoutes = defineRoutes([
     id: 'S42', path: '/plans', title: 'الخطط', section: 'plans', roles: ['admin', 'coach'],
     async render() {
       const { plan, f2 } = await planData().catch(() => ({ plan: null, f2: null }));
-      if (!plan) return ui.emptyState({ title: 'خطة ٢٠١٥ مش محمّلة', text: 'ملف data/plan2015.js مش موجود.' });
+      if (!plan) return ui.emptyState({ title: 'خطة 2015 مش محمّلة', text: 'ملف data/plan2015.js مش موجود.' });
       return page(
         h('div', { class: 'card' }, [
           h('h2', { text: plan.meta.name }),
@@ -42,7 +42,7 @@ export const planRoutes = defineRoutes([
     }
   },
   {
-    id: 'S43', path: '/plans/2015', title: 'خطة ٢٠١٥', section: 'plans', roles: ['admin', 'coach'],
+    id: 'S43', path: '/plans/2015', title: 'خطة 2015', section: 'plans', roles: ['admin', 'coach'],
     actions: () => [ui.iconBtn({ icon: '⟳', label: 'تحديث', onClick: () => location.reload() })],
     async render() {
       const { plan } = await planData();
