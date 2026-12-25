@@ -3,7 +3,7 @@
 /** إصلاح اتجاه الأرقام والمقاييس داخل النص العربي (٦٥×٥٠ · ٤-٣-٣ · ٢٠-٣٠) */
 export function fixBidi(text) {
   if (typeof text !== 'string' || !text) return text;
-  return text.replace(/([\d\u0660-\u0669]+(?:\s?[-×xX:\u00d7][\s]?[\d\u0660-\u0669]+)+)/g, '\u200E$1\u200E');
+  return text.replace(/([\d\u0660-\u0669]+(?:\s?[-\u2013\u2014×xX:\u00d7][\s]?[\d\u0660-\u0669]+)+)/g, '\u200E$1\u200E');
 }
 
 /** إنشاء عنصر DOM. props: {class, text, html, attrs, on:{click:fn}, dataset} */
@@ -30,26 +30,27 @@ export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 export function arDigits(s) { return String(s).replace(/[0-9]/g, d => AR_DIGITS[+d]); }
 export const fmt = {
-  n(v) { if (v == null || v === '' || Number.isNaN(v)) return '—'; const n = Number(v); const s = Math.abs(n) < 10000 ? String(n) : n.toLocaleString('en-US'); return arDigits(s); },
+  /* الأرقام المحسوبة بتتعرض لاتينية: الصفر العربي (٠) والخمسة (٥) بيتلخبطوا في القراءة على الشاشة */
+  n(v) { if (v == null || v === '' || Number.isNaN(v)) return '—'; const n = Number(v); return Math.abs(n) < 10000 ? String(n) : n.toLocaleString('en-US'); },
   raw(v) { return v == null || v === '' ? '—' : String(v); },
-  pct(v, digits = 0) { if (v == null || Number.isNaN(v)) return '—'; return arDigits((v * 100).toFixed(digits)) + '٪'; },
-  min(v) { return v == null || v === '' ? '—' : arDigits(v) + ' د'; },
+  pct(v, digits = 0) { if (v == null || Number.isNaN(v)) return '—'; return (v * 100).toFixed(digits) + '٪'; },
+  min(v) { return v == null || v === '' ? '—' : v + ' د'; },
   date(iso) {
     if (!iso) return '—';
     const d = iso instanceof Date ? iso : new Date(iso);
     if (Number.isNaN(+d)) return '—';
-    return arDigits(new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }).format(d));
+    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
   },
   shortDate(iso) {
     if (!iso) return '—';
     const d = iso instanceof Date ? iso : new Date(iso);
     if (Number.isNaN(+d)) return '—';
-    return arDigits(new Intl.DateTimeFormat('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d));
+    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
   },
   time(iso) {
     if (!iso) return '—';
     const d = iso instanceof Date ? iso : new Date(iso);
-    return arDigits(new Intl.DateTimeFormat('ar-EG', { hour: '2-digit', minute: '2-digit' }).format(d));
+    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' }).format(d);
   },
   dateTime(iso) { return iso ? `${fmt.date(iso)} · ${fmt.time(iso)}` : '—'; },
   rel(iso) {
@@ -57,11 +58,11 @@ export const fmt = {
     const diff = Date.now() - new Date(iso).getTime();
     const m = Math.round(diff / 60000);
     if (m < 1) return 'الآن';
-    if (m < 60) return `قبل ${arDigits(m)} دقيقة`;
+    if (m < 60) return `قبل ${m} دقيقة`;
     const hrs = Math.round(m / 60);
-    if (hrs < 24) return `قبل ${arDigits(hrs)} ساعة`;
+    if (hrs < 24) return `قبل ${hrs} ساعة`;
     const days = Math.round(hrs / 24);
-    if (days < 30) return `قبل ${arDigits(days)} يوم`;
+    if (days < 30) return `قبل ${days} يوم`;
     return fmt.date(iso);
   },
   dayName(iso) {

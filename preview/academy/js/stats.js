@@ -25,7 +25,7 @@ export async function adminOverview({ days = 30 } = {}) {
   return {
     players: players.length, groups: groups.length, coaches: coaches.length,
     sessions: sessions.length, sessionsRecent: recentSessions.length,
-    attendanceRows: attendance.length, attendanceRate: attendanceRate(recentAttendance),
+    attendanceRows: attendance.length, attendanceRowsRecent: recentAttendance.length, attendanceRate: attendanceRate(recentAttendance),
     assessments: assessments.length, assessmentsRecent: recentAssess.length,
     noSessionsGroups: noSessions, playersNoGroup, groupsNoCoach,
     attendanceByGroup: groups.map(g => ({

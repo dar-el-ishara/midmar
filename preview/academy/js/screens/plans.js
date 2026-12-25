@@ -119,7 +119,7 @@ export const planRoutes = defineRoutes([
       return page(
         h('div', { class: 'card' }, [
           h('h2', { text: `حصة ${s.session} · الأسبوع ${fmt.n(s.week)}` }),
-          h('div', { class: 'small muted', text: `${s.phaseLabel} · ${fmt.n(s.drillSlots)} تمرين · ${fmt.n(s.measureSlots)} قياس` }),
+          h('div', { class: 'small muted', text: `${s.phaseLabel} · ${fmt.n(s.drillSlots)} تمرين · ${s.measureSlots ? fmt.n(s.measureSlots) + ' بروتوكول قياس' : 'مفيش قياس في الحصة دي'}` }),
           h('div', { class: 'chips', style: { marginTop: '8px' } }, blockOrder.filter(([k]) => (s.blocks[k] || []).length).map(([k, label]) => ui.badge({ text: `${label}: ${fmt.n(totals[k])} د`, kind: k === 'قياس' ? 'info' : '' }))),
           missingMinutes ? ui.alert({ kind: 'warn', text: `${fmt.n(missingMinutes)} بند من غير مدة محسوبة في بيانات المصدر — المدة الإجمالية أقل من الحقيقي.` }) : null
         ]),

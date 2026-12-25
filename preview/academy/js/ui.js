@@ -33,7 +33,7 @@ export const navItem = reg('navItem', ({ label, icon = '•', href = '#', count 
   const a = h('a', { class: 'nav-item' + (on ? ' on' : ''), attrs: { href, 'aria-current': on ? 'page' : null } }, [
     h('span', { class: 'ic', text: icon }), h('span', { text: label })
   ]);
-  if (count != null) a.append(h('span', { class: 'count', text: arDigits(count) }));
+  if (count != null) a.append(h('span', { class: 'count', text: count }));
   return a;
 });
 
@@ -220,7 +220,7 @@ export const pager = reg('pager', ({ page, pageSize, total, onChange }) => {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   return h('div', { class: 'pager' }, [
     btn({ label: 'السابق', variant: 'ghost', size: 'sm', disabled: page <= 1, onClick: () => onChange(page - 1) }),
-    h('span', { class: 'info', text: `صفحة ${arDigits(page)} من ${arDigits(pages)} · ${arDigits(total)} نتيجة` }),
+    h('span', { class: 'info', text: `صفحة ${page} من ${pages} · ${total} نتيجة` }),
     btn({ label: 'التالي', variant: 'ghost', size: 'sm', disabled: page >= pages, onClick: () => onChange(page + 1) })
   ]);
 });
@@ -368,7 +368,7 @@ export const drillCard = reg('drillCard', ({ id, name, topic = '', minutes = nul
 
 export const planRow = reg('planRow', ({ index, name, meta = [], badges = [], onClick = null }) => {
   const row = h('div', { class: 'plan-row', attrs: onClick ? { role: 'button', tabindex: '0' } : {} }, [
-    h('div', { class: 'idx', text: arDigits(index) }),
+    h('div', { class: 'idx', text: index }),
     h('div', { class: 'body' }, [
       h('div', { class: 'name', text: name }),
       h('div', { class: 'meta' }, meta.map(m => h('span', { class: /[0-9]/.test(String(m)) ? 'mono' : '', text: m }))),

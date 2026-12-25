@@ -22,10 +22,10 @@ export const dashRoutes = defineRoutes([
       return page(
         h('div', { class: 'card' }, [h('h2', { text: `أهلًا ${user.name}` }), h('p', { class: 'small muted', text: `${repo.currentAcademy().name} · آخر ٣٠ يوم` })]),
         ui.statRow({ items: [
-          { value: fmt.n(o.players), label: 'لاعب', detail: `${fmt.n(o.playersNoGroup.length)} بدون مجموعة`, alert: o.playersNoGroup.length > 0 },
-          { value: fmt.n(o.groups), label: 'مجموعة', detail: `${fmt.n(o.groupsNoCoach.length)} بدون مدرب`, alert: o.groupsNoCoach.length > 0 },
+          { value: fmt.n(o.players), label: 'لاعب', detail: o.players === 0 ? 'مفيش لاعبين مسجلين' : (o.playersNoGroup.length ? `${fmt.n(o.playersNoGroup.length)} بدون مجموعة` : 'كلهم مسندين لمجموعات'), alert: o.playersNoGroup.length > 0 },
+          { value: fmt.n(o.groups), label: 'مجموعة', detail: o.groups === 0 ? 'مفيش مجموعات' : (o.groupsNoCoach.length ? `${fmt.n(o.groupsNoCoach.length)} بدون مدرب` : 'كلها مسندة لمدربين'), alert: o.groupsNoCoach.length > 0 },
           { value: fmt.n(o.coaches), label: 'مدرب', detail: '' },
-          { value: o.attendanceRate == null ? '—' : fmt.pct(o.attendanceRate), label: 'نسبة الحضور', detail: `${fmt.n(o.attendanceRows)} سجل` }
+          { value: o.attendanceRate == null ? '—' : fmt.pct(o.attendanceRate), label: 'نسبة الحضور (٣٠ يوم)', detail: o.attendanceRowsRecent ? `من ${fmt.n(o.attendanceRowsRecent)} سجل حضور` : 'مفيش سجلات في الفترة' }
         ] }),
         o.noSessionsGroups.length ? ui.alert({ kind: 'warn', title: 'مجموعات بدون حصص في آخر ٣٠ يوم', text: o.noSessionsGroups.map(g => g.name).join(' · ') }) : null,
         o.playersNoGroup.length ? ui.alert({ kind: 'warn', title: 'لاعبون بدون مجموعة', text: `${o.playersNoGroup.length} لاعب — من الشاشة: اللاعبون ← تعديل.` }) : null,
