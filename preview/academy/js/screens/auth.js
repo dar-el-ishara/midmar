@@ -142,7 +142,7 @@ export const authRoutes = defineRoutes([
         section('عن التطبيق', [
           h('div', { class: 'card' }, [
             h('p', { class: 'small', text: 'مِضمار — إدارة الأكاديمية. تطبيق يعمل على الجهاز بدون سيرفر: كل البيانات في قاعدة بيانات المتصفح (IndexedDB) على نفس الجهاز.' }),
-            ui.kv({ rows: [['إصدار قاعدة البيانات', fmt.n(dbStats._schemaVersion)], ['لاعبون', fmt.n(dbStats.players || 0)], ['مجموعات', fmt.n(dbStats.groups || 0)], ['مدربون', fmt.n(dbStats.coaches || 0)], ['سجلات حضور', fmt.n(dbStats.attendance || 0)], ['تقييمات', fmt.n(dbStats.assessments || 0)], ['حصص', fmt.n(dbStats.trainingSessions || 0)], ['سجل تدقيق', fmt.n(dbStats.audit || 0)]] })
+            ui.kv({ rows: [['بصمة البناء', (window.MDM_BUILD && window.MDM_BUILD.build) || '—'], ['إصدار قاعدة البيانات', fmt.n(dbStats._schemaVersion)], ['لاعبون', fmt.n(dbStats.players || 0)], ['مجموعات', fmt.n(dbStats.groups || 0)], ['مدربون', fmt.n(dbStats.coaches || 0)], ['سجلات حضور', fmt.n(dbStats.attendance || 0)], ['تقييمات', fmt.n(dbStats.assessments || 0)], ['حصص', fmt.n(dbStats.trainingSessions || 0)], ['سجل تدقيق', fmt.n(dbStats.audit || 0)]] })
           ])
         ]),
         section('مساعدة سريعة', [

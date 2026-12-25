@@ -1,7 +1,9 @@
-/* مِضمار · إدارة الأكاديمية — عمل بلا اتصال (الشل والملفات المحلية فقط) */
-const CACHE = 'midmar-academy-v1';
+/* مِضمار · إدارة الأكاديمية — Service Worker (قالب: بيتولّد منه sw.js عند كل بناء)
+   BUILD: بصمة البناء · CACHE: اسم كاش مربوط بالبصمة · index.html/التنقل: network-first · الأصول: cache-first */
+const BUILD = '20261225000302-d6d202';
+const CACHE = 'midmar-academy-' + BUILD;
 const CORE = [
-  './', './index.html', './css/app.css', './manifest.json',
+  './', './index.html', './css/app.css', './manifest.json', './data/build.js',
   './js/main.js', './js/util.js', './js/ui.js', './js/db.js', './js/auth.js', './js/repo.js', './js/repo2.js', './js/data.js',
   './js/stats.js', './js/content.js', './js/router.js', './js/forms.js', './js/validate.js', './js/tests.js',
   './js/screens/index.js', './js/screens/common.js', './js/screens/auth.js', './js/screens/dash.js', './js/screens/academy.js',
@@ -10,22 +12,66 @@ const CORE = [
   './js/screens/dev.js', './data/plan2015.js', './data/plan-drills.js', './data/boards-index.js', './data/lessons-map.js',
   '../ce-fonts/ce-fonts.css'
 ];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => self.skipWaiting()));
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.allSettled(CORE.map(u => cache.add(new Request(u, { cache: 'reload' }))));
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+    const clients = await self.clients.matchAll({ type: 'window' });
+    for (const c of clients) c.postMessage({ type: 'midmar-activated', build: BUILD });
+  })());
 });
-self.addEventListener('fetch', e => {
-  const req = e.request;
+
+self.addEventListener('message', event => {
+  if (event.data === 'get-build') event.source && event.source.postMessage({ type: 'midmar-build', build: BUILD });
+  if (event.data === 'skip-waiting') self.skipWaiting();
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  e.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy)).catch(() => { });
+
+  const isDocument = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
+
+  if (isDocument) {
+    // الشبكة أولًا: أي نسخة جديدة تظهر فورًا · والكاش بديل عند انقطاع الاتصال
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req, { cache: 'no-store' });
+        const cache = await caches.open(CACHE);
+        cache.put(req, fresh.clone()).catch(() => { });
+        return fresh;
+      } catch (e) {
+        const cache = await caches.open(CACHE);
+        const hit = (await cache.match(req)) || (await cache.match('./index.html'));
+        return hit || new Response('مفيش اتصال ومفيش نسخة محفوظة', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+    })());
+    return;
+  }
+
+  // الأصول: كاش أولًا (الكاش مربوط ببصمة البناء، فأي بناء جديد = كاش جديد)
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(req);
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) cache.put(req, res.clone()).catch(() => { });
       return res;
-    }).catch(() => caches.match('./index.html')))
-  );
+    } catch (e) {
+      return new Response('', { status: 504 });
+    }
+  })());
 });

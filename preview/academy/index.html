@@ -24,10 +24,17 @@
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 <div id="modal-root"></div>
 <noscript><p style="padding:24px;font-family:system-ui">هذا التطبيق يحتاج تشغيل جافاسكريبت.</p></noscript>
+<script src="data/build.js"></script>
 <script type="module" src="js/main.js"></script>
 <script>
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
   }
 </script>
 </body>

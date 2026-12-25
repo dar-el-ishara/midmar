@@ -5,6 +5,7 @@ import * as ui from '../ui.js';
 import * as repo from '../data.js';
 import * as stats from '../stats.js';
 import { todayISO } from '../util.js';
+import { content } from '../content.js';
 import { page, section } from './common.js';
 
 function quickActions(items) {
@@ -19,6 +20,7 @@ export const dashRoutes = defineRoutes([
     async render({ user }) {
       const o = await stats.adminOverview({ days: 30 });
       const audit = await repo.auditList({ limit: 8 });
+      const planInfo = await content.plan().then(r => r.plan ? r.plan.meta : null).catch(() => null);
       return page(
         h('div', { class: 'card' }, [h('h2', { text: `أهلًا ${user.name}` }), h('p', { class: 'small muted', text: `${repo.currentAcademy().name} · آخر ٣٠ يوم` })]),
         ui.statRow({ items: [
@@ -32,7 +34,7 @@ export const dashRoutes = defineRoutes([
         section('اختصارات', [quickActions([
           { label: 'إضافة لاعب', sub: 'تسجيل لاعب جديد', href: '#/players/new', icon: '☺' },
           { label: 'حصة اليوم', sub: 'فتح الحصة وتسجيل الحضور', href: '#/sessions', icon: '◷' },
-          { label: 'خطة ٢٠١٥', sub: '٨٢ حصة · ٤ مراحل', href: '#/plans/2015', icon: '▥' },
+          { label: 'خطة ٢٠١٥', sub: planInfo ? `${fmt.n(planInfo.sessions)} حصة · ${fmt.n(planInfo.phases.length)} مراحل · ${fmt.n(planInfo.drillSlots)} خانة` : 'بيانات الخطة مش محمّلة', href: '#/plans/2015', icon: '▥' },
           { label: 'تقرير الالتزام', sub: 'حضور المجموعات', href: '#/reports/attendance', icon: '▣' }
         ])]),
         section('آخر العمليات', [h('div', { class: 'card' }, audit.length ? [ui.timeline({ items: audit.map(a => ({ when: fmt.dateTime(a.ts), title: `${a.actorName} · ${a.action}`, text: `${a.entity}${a.detail ? ' · ' + a.detail : ''}` })) })] : [ui.emptyState({ title: 'مفيش عمليات مسجلة بعد' })])], ui.btn({ label: 'السجل الكامل', size: 'sm', variant: 'ghost', onClick: () => navigate('/audit') }))
