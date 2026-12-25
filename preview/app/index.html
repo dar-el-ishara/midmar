@@ -2775,7 +2775,7 @@ function mzSet(d){
   var l=document.getElementById('mzlbl'); if(l)l.textContent=arNum(Math.round(MZ*100))+'٪';
 }
 function mzHTML(){
-  return '<div class="mzoom"><button onclick="mzSet(-1)" aria-label="تصغير">−</button><button onclick="mzSet(0)">١٠٠٪</button><button onclick="mzSet(1)" aria-label="تكبير">+</button><span class="mzlbl" id="mzlbl">'+arNum(Math.round(MZ*100))+'٪</span></div>';
+  return '<div class="mzoom"><button onclick="mzSet(-1)" aria-label="تصغير">−</button><button onclick="mzSet(0)" aria-label="إعادة الحجم">إعادة</button><button onclick="mzSet(1)" aria-label="تكبير">+</button><span class="mzlbl" id="mzlbl">'+arNum(Math.round(MZ*100))+'٪</span></div>';
 }
 function vMindIndex(){
   let h='<button class="backbtn" onclick="go(\'#/home\')"><svg class="ico sm"><use href="#i-chev"/></svg>الرئيسية</button>';
