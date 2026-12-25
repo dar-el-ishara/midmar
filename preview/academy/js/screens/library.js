@@ -47,7 +47,7 @@ export const libraryRoutes = defineRoutes([
   {
     id: 'S35', path: '/library/drills', title: 'التمارين', section: 'library', roles: ['admin', 'coach'],
     async render({ query }) {
-      const st = { q: query.q || '', skill: query.skill || '', goal: query.goal || '', block: query.block || '', sourceKind: query.source || '', page: 1 };
+      const st = { q: query.q || '', skill: query.skill || '', goal: query.goal || '', block: query.block || '', sourceKind: query.source || '', page: 1, showAllSkills: false, showAllGoals: false, showFilters: false };
       const host = h('div', { class: 'stack' });
       const count = h('p', { class: 'count-line' });
       let all = [];
@@ -70,20 +70,37 @@ export const libraryRoutes = defineRoutes([
           ...[all.length > PER ? ui.pager({ page: st.page, pageSize: PER, total: all.length, onChange: p => { st.page = p; refresh(); } }) : null].filter(Boolean)
         );
         // شرائح المهارات بتتبني من النتائج الحقيقية
+        const skills = Array.from(topics).sort();
+        const shownSkills = st.showAllSkills ? skills : skills.slice(0, 8);
         chipsHost.replaceChildren(ui.chips({
-          items: [{ label: 'كل المهارات', on: !st.skill, value: '' }, ...Array.from(topics).sort().slice(0, 14).map(t => ({ label: t, on: st.skill === t, value: t }))],
-          onToggle: it => { st.skill = it.value; st.page = 1; refresh(); }
+          items: [{ label: 'كل المهارات', on: !st.skill, value: '' }, ...shownSkills.map(t => ({ label: t, on: st.skill === t, value: t })),
+            ...(skills.length > 8 ? [{ label: st.showAllSkills ? 'أقل' : `+${skills.length - 8} مهارة`, on: false, value: '__more_skills' }] : [])],
+          onToggle: it => {
+            if (it.value === '__more_skills') { st.showAllSkills = !st.showAllSkills; refresh(); return; }
+            st.skill = it.value; st.page = 1; refresh();
+          }
         }));
+        const goalList = Array.from(goals).sort();
+        const shownGoals = st.showAllGoals ? goalList : goalList.slice(0, 10);
         goalsHost.replaceChildren(ui.chips({
-          items: [{ label: 'كل الأهداف', on: !st.goal, value: '' }, ...Array.from(goals).sort().map(g => ({ label: g, on: st.goal === g, value: g }))],
-          onToggle: it => { st.goal = it.value; st.page = 1; refresh(); }
+          items: [{ label: 'كل الأهداف', on: !st.goal, value: '' }, ...shownGoals.map(g => ({ label: g, on: st.goal === g, value: g })),
+            ...(goalList.length > 10 ? [{ label: st.showAllGoals ? 'أقل' : `+${goalList.length - 10} هدف`, on: false, value: '__more_goals' }] : [])],
+          onToggle: it => {
+            if (it.value === '__more_goals') { st.showAllGoals = !st.showAllGoals; refresh(); return; }
+            st.goal = it.value; st.page = 1; refresh();
+          }
         }));
       }
       const chipsHost = h('div');
       const goalsHost = h('div');
+      const filtersBox = h('div', { class: 'stack', attrs: { id: 'drill-filters' }, style: { display: st.showFilters ? 'flex' : 'none' } }, [chipsHost, goalsHost]);
+      const filtersBtn = ui.btn({
+        label: 'تصفية', variant: 'ghost', size: 'sm',
+        onClick: () => { st.showFilters = !st.showFilters; filtersBox.style.display = st.showFilters ? 'flex' : 'none'; filtersBtn.textContent = st.showFilters ? 'إخفاء التصفية' : 'تصفية'; }
+      });
       const search = ui.searchBar({ placeholder: 'ابحث باسم التمرين أو المعرّف', value: st.q, onInput: debounce(e => { st.q = e.target.value; st.page = 1; refresh(); }, 260) });
       await refresh();
-      return page(search, chipsHost, goalsHost, count, host);
+      return page(search, h('div', { class: 'row-between' }, [filtersBtn, h('span', { class: 'small muted', text: 'بحث وتصفية' })]), filtersBox, count, host);
     }
   },
   {
@@ -147,7 +164,7 @@ export const libraryRoutes = defineRoutes([
     async render() {
       const topics = await content.lessonTopics();
       const map = await content.lessonMap();
-      const rows = topics.map(t => ({ topic: t, files: (map[t] || []).join(', ') }));
+      const rows = topics.map(t => ({ topic: t, files: Array.from(new Set(map[t] || [])).join(', ') }));
       return page(
         ui.alert({ kind: 'info', text: 'الدروس بتتحمّل من ملفات الدروس الأصلية عند فتح الموضوع. العدد الظاهر هو عدد ملفات الموضوع.' }),
         h('div', { class: 'list' }, rows.map(r => ui.listRow({ title: r.topic, sub: r.files, href: hrefOf('/library/lessons/' + encodeURIComponent(r.topic)), avatarName: r.topic })))

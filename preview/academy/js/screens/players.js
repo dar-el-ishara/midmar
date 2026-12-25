@@ -54,7 +54,8 @@ export const playerRoutes = defineRoutes([
     async render({ params, query }) {
       let p;
       try { p = await repo.getPlayer(params.id); } catch (e) { return e.code === 'PERMISSION' ? ui.deniedState({ text: e.message }) : notFound('اللاعب'); }
-      const s = await stats.playerSummary(p.id, { days: 120 });
+      const s = await stats.playerSummary(p.id, { days: 3650 });
+      const att = await repo.listAttendance({ playerId: p.id });
       const isStaff = repo.currentUser().role !== 'player';
 
       return page(
@@ -84,7 +85,25 @@ export const playerRoutes = defineRoutes([
           ui.btn({ label: 'بطاقة اللاعب', variant: 'ghost', onClick: () => navigate('/players/' + p.id + '/card') }),
           isStaff ? ui.btn({ label: 'أرشفة', variant: 'ghost', onClick: () => navigate('/players/' + p.id + '/archive') }) : null
         ].filter(Boolean))]) : null,
-        (query.tab || 'overview') === 'records' || !query.tab ? section('آخر التقييمات', [s.assessments.length ? h('div', { class: 'list' }, s.assessments.slice(0, 5).map(a => ui.listRow({ title: a.protocol || 'تقييم', sub: `${fmt.date(a.date)} · ${fmt.n(a.items.length)} بند`, href: hrefOf('/assessments/' + a.id) }))) : ui.emptyState({ title: 'مفيش تقييمات' })]) : null
+        (query.tab || 'overview') === 'records' ? h('div', { class: 'stack' }, [
+          section('سجل الحضور', [att.length ? ui.table({
+            columns: [
+              { key: 'date', label: 'التاريخ', render: r => fmt.date(r.date) },
+              { key: 'status', label: 'الحالة', render: r => ui.badge({ text: repo.ATT_STATUS[r.status] || r.status, kind: r.status === 'present' ? 'ok' : r.status === 'absent' ? 'bad' : 'warn' }) },
+              { key: 'minutes', label: 'دقايق', num: true, render: r => r.minutes != null ? fmt.n(r.minutes) : '—' },
+              { key: 'note', label: 'ملاحظة', render: r => r.note || '—' }
+            ], rows: att.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 40),
+            emptyText: 'مفيش سجلات حضور'
+          }) : ui.emptyState({ title: 'مفيش سجلات حضور', text: 'أول ما يتسجل حضور اللاعب هيظهر هنا.' })]),
+          section('قيم التقييمات', [s.assessments.length ? h('div', { class: 'stack' }, s.assessments.slice(0, 10).map(a => h('div', { class: 'card tight' }, [
+            h('div', { class: 'row-between' }, [h('strong', { text: a.protocol || 'تقييم' }), h('span', { class: 'small muted', text: fmt.date(a.date) })]),
+            ui.table({ columns: [
+              { key: 'label', label: 'البند' },
+              { key: 'value', label: 'القيمة', num: true, render: r => fmt.n(r.value) },
+              { key: 'unit', label: 'الوحدة', render: r => r.unit || '—' }
+            ], rows: a.items })
+          ]))) : ui.emptyState({ title: 'مفيش تقييمات مسجلة' })])
+        ]) : null
       );
     }
   },

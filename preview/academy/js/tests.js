@@ -424,6 +424,38 @@ export async function runAll({ onProgress = () => { }, includeA11y = true } = {}
     return `عنصر واحد نشط في كل مسار · /library/drills → التمارين · /library → المكتبة`;
   });
 
+  /* ٢٣ — تبويب السجلات في ملف اللاعب بيعرض الحضور وقيم التقييم */
+  await t('T23', 'ملف اللاعب: تبويب السجلات بيعرض صفوف حقيقية', async () => {
+    const def = ROUTES.get('S23');
+    const pid = state.players[0].id;
+    const node = await def.render({ params: { id: pid }, query: { tab: 'records' }, path: '/players/:id', user: repo.currentUser(), academy: repo.currentAcademy() });
+    const txt = (node.textContent || '').replace(/\s+/g, ' ');
+    const hasAttendance = txt.includes('سجل الحضور') && (txt.includes('حاضر') || txt.includes('متأخر') || txt.includes('غائب'));
+    const hasItems = txt.includes('قيم التقييمات') && txt.includes('زمن 20 م') && txt.includes('3.4');
+    const rows = node.querySelectorAll('table tbody tr').length;
+    assert(hasAttendance, 'سجل الحضور مش ظاهر في تبويب السجلات');
+    assert(hasItems, 'قيم التقييمات مش ظاهرة (البند والقيمة)');
+    assert(rows >= 2, 'عدد الصفوف أقل من ٢: ' + rows);
+    return `${rows} صف · حضور + بنود تقييم بقيمها`;
+  });
+
+  /* ٢٤ — صفر أرقام عربية-هندية في الواجهة */
+  await t('T24', 'صفر أرقام عربية-هندية في كل الشاشات', async () => {
+    const bad = [];
+    for (const def of ROUTES.values()) {
+      if (def.id === 'DEV-TESTS' || (def.roles && !def.roles.includes('admin'))) continue;
+      const params = {};
+      for (const k of def.path.split('/').filter(x => x.startsWith(':'))) params[k.slice(1)] = def.path.startsWith('/library/lessons/') ? 'anatomy' : (def.path.startsWith('/plans/2015/session/') ? 'W01-أ' : 'x');
+      let node;
+      try { node = await def.render({ params, query: {}, path: def.path, user: repo.currentUser(), academy: repo.currentAcademy() }); } catch (e) { continue; }
+      const txt = node.textContent || '';
+      const m = txt.match(/[\u0660-\u0669]/);
+      if (m) bad.push(def.id + ': ' + txt.slice(Math.max(0, txt.indexOf(m[0]) - 20), txt.indexOf(m[0]) + 20).replace(/\s+/g, ' '));
+    }
+    assert(bad.length === 0, bad.slice(0, 5).join(' | '));
+    return 'كل الشاشات بأرقام لاتينية';
+  });
+
   let a11y = null;
   if (includeA11y) {
     await t('T20', 'الوصول: لمس ٤٨px · تباين ٤٫٥:١ · RTL · بلا قص', async () => {

@@ -340,8 +340,8 @@ export async function listAttendance({ playerId, groupId, sessionId, from, to } 
 
 /* ============ التقييمات (سجل تراكمي — ما يُحذفش ولا يُستبدل) ============ */
 export const PROTOCOLS = {
-  'P-134': { id: 'P-134', name: 'بروتوكول اختبارات ١·٣·٤', source: 'خطة ٢٠١٥ — أسبوع ٠ · الحصة أ · ٢٤ دقيقة قياس', items: [] },
-  'P-256': { id: 'P-256', name: 'بروتوكول اختبارات ٢·٥·٦', source: 'خطة ٢٠١٥ — أسبوع ٠ · الحصة ب · ٢٩ دقيقة قياس', items: [] }
+  'P-134': { id: 'P-134', name: 'بروتوكول اختبارات 1·3·4', source: 'خطة ٢٠١٥ — أسبوع ٠ · الحصة أ · ٢٤ دقيقة قياس', items: [] },
+  'P-256': { id: 'P-256', name: 'بروتوكول اختبارات 2·5·6', source: 'خطة ٢٠١٥ — أسبوع ٠ · الحصة ب · ٢٩ دقيقة قياس', items: [] }
 };
 export async function createAssessment({ playerId, date = todayISO(), protocol = 'P-134', items = [], notes = '', kind = 'test' }) {
   const u = assertStaff();

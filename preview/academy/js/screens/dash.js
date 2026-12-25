@@ -22,7 +22,7 @@ export const dashRoutes = defineRoutes([
       const audit = await repo.auditList({ limit: 8 });
       const planInfo = await content.plan().then(r => r.plan ? r.plan.meta : null).catch(() => null);
       return page(
-        h('div', { class: 'card' }, [h('h2', { text: `أهلًا ${user.name}` }), h('p', { class: 'small muted', text: `${repo.currentAcademy().name} · آخر ٣٠ يوم` })]),
+        h('div', { class: 'card' }, [h('h2', { text: `أهلًا ${user.name}` }), h('p', { class: 'small muted', text: `${repo.currentAcademy().name} · آخر 30 يوم` })]),
         ui.statRow({ items: [
           { value: fmt.n(o.players), label: 'لاعب', detail: o.players === 0 ? 'مفيش لاعبين مسجلين' : (o.playersNoGroup.length ? `${fmt.n(o.playersNoGroup.length)} بدون مجموعة` : 'كلهم مسندين لمجموعات'), alert: o.playersNoGroup.length > 0 },
           { value: fmt.n(o.groups), label: 'مجموعة', detail: o.groups === 0 ? 'مفيش مجموعات' : (o.groupsNoCoach.length ? `${fmt.n(o.groupsNoCoach.length)} بدون مدرب` : 'كلها مسندة لمدربين'), alert: o.groupsNoCoach.length > 0 },

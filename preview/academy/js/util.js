@@ -1,5 +1,10 @@
 /* مِضمار · إدارة الأكاديمية — أدوات مشتركة */
 
+export function normDigits(text) {
+  if (typeof text !== 'string' || !text) return text;
+  return text.replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, ch => String(ch.charCodeAt(0) - 0x06F0));
+}
+
 /** إصلاح اتجاه الأرقام والمقاييس داخل النص العربي (٦٥×٥٠ · ٤-٣-٣ · ٢٠-٣٠) */
 export function fixBidi(text) {
   if (typeof text !== 'string' || !text) return text;
@@ -10,7 +15,7 @@ export function fixBidi(text) {
 export function h(tag, props = {}, children = []) {
   const e = document.createElement(tag);
   if (props.class) e.className = props.class;
-  if (props.text != null) e.textContent = fixBidi(String(props.text));
+  if (props.text != null) e.textContent = fixBidi(normDigits(String(props.text)));
   if (props.html != null) e.innerHTML = props.html;
   if (props.style && typeof props.style === 'object') Object.assign(e.style, props.style);
   if (props.attrs) for (const [k, v] of Object.entries(props.attrs)) { if (v != null && v !== false) e.setAttribute(k, v === true ? '' : String(v)); }
@@ -19,7 +24,7 @@ export function h(tag, props = {}, children = []) {
   const kids = Array.isArray(children) ? children : [children];
   for (const c of kids) {
     if (c == null || c === false) continue;
-    e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    e.append(c instanceof Node ? c : document.createTextNode(fixBidi(normDigits(String(c)))));
   }
   return e;
 }

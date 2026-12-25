@@ -89,7 +89,7 @@ const maxUse = Math.max(...Object.values(counts));
 
 const plan = {
   meta: {
-    id: 'plan-2015-82', name: 'خطة مواليد ٢٠١٥ — ٨٢ حصة', source: 'plan_82_final_v5.csv (النسخة النهائية المعتمدة)',
+    id: 'plan-2015-82', name: 'خطة مواليد 2015 — 82 حصة', source: 'plan_82_final_v5.csv (النسخة النهائية المعتمدة)',
     built: new Date().toISOString().slice(0, 10), rows: items.length, sessions: sessions.length,
     drillSlots: drillIds.length, uniqueDrills: uniq.size, maxUse, weeks: 41,
     phases: [1, 2, 3, 4].map(p => ({ p, label: PHASE_LABEL[p], weeks: p === 1 ? '1–10' : p === 2 ? '11–20' : p === 3 ? '21–30' : '31–40' }))

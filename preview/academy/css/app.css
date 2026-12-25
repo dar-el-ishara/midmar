@@ -161,8 +161,8 @@ a:hover{text-decoration:underline}
 .searchbar .ic{color:var(--dim2)}
 
 /* ---------- شرائح وتبويبات ---------- */
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding:6px 14px;border-radius:var(--pill);border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-size:var(--small);cursor:pointer;font-family:var(--fb)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding:4px 12px;border-radius:var(--pill);border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-size:var(--small);cursor:pointer;font-family:var(--fb)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
 .chip .x{font-size:14px;opacity:.7}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
@@ -280,3 +280,9 @@ a.chip,.chip{min-height:var(--touch)}
 
 /* روابط وأزرار جوه الجداول: هدف لمس كامل */
 td a, td button, td .btn{min-height:var(--touch);display:inline-flex;align-items:center}
+
+/* كارت التمرين: مفيش قص للمعرّف أو الاسم */
+.drill-card .row-between{flex-wrap:wrap;gap:6px}
+.drill-card .row-between strong{min-width:0;overflow-wrap:anywhere}
+.drill-card .mono{flex:0 0 auto}
+.drill-card .meta{flex-wrap:wrap}

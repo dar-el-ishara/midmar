@@ -40,7 +40,7 @@ const serve = port => new Promise(r => {
 const out = [];
 const check = (name, ok, detail) => { out.push({ name, ok, detail }); console.log((ok ? 'PASS' : 'FAIL') + ' · ' + name + ' · ' + detail); };
 
-copyApp(); mark('١');
+copyApp(); mark('v1');
 await serve(8093);
 const url = 'http://127.0.0.1:8093/academy/index.html';
 const b = await launch({ url });
@@ -51,10 +51,10 @@ try {
     await R.createAcademy({name:'أكاديمية الاختبار',season:'2026'});
     const ad=await R.bootstrapAdmin({name:'مدير',username:'admin',password:'midmar2026'}); A.session.set(ad.id); return true;})()`);
   await b.goto(url + '#/dashboard'); await b.waitLoad(1500);
-  const v1 = await b.eval(`({build: window.MDM_BUILD.build, sw: !!navigator.serviceWorker.controller, marker: document.body.innerText.includes('نسخة ١')})`);
-  check('v1 محمّلة + SW مسجّل', v1.build === 'updtest-١' && v1.marker, JSON.stringify(v1));
+  const v1 = await b.eval(`({build: window.MDM_BUILD.build, sw: !!navigator.serviceWorker.controller, marker: document.body.innerText.includes('نسخة v1')})`);
+  check('v1 محمّلة + SW مسجّل', v1.build === 'updtest-v1' && v1.marker, JSON.stringify(v1));
 
-  copyApp(); mark('٢');
+  copyApp(); mark('v2');
   const v2build = JSON.parse(fs.readFileSync(path.join(DEST, 'data/build.js'), 'utf8').match(/MDM_BUILD=(\{.*\});/)[1]).build;
 
   await b.send('Page.reload', { ignoreCache: false });
@@ -70,7 +70,7 @@ try {
   })()`);
   await b.waitLoad(4000);
   await b.goto(url + '#/dashboard'); await b.waitLoad(1800);
-  const after = await b.eval(`({ build: window.MDM_BUILD && window.MDM_BUILD.build, marker: document.body.innerText.indexOf('نسخة ٢') >= 0 })`);
+  const after = await b.eval(`({ build: window.MDM_BUILD && window.MDM_BUILD.build, marker: document.body.innerText.indexOf('نسخة v2') >= 0 })`);
   check('إشعار «فيه نسخة جديدة» ظهر عند اكتشاف التحديث', banner.shown, JSON.stringify({ text: banner.text }));
   check('بعد الضغط على «تحديث» النسخة الجديدة اشتغلت', after.build === v2build && after.marker, JSON.stringify({ build: after.build, expected: v2build, marker: after.marker }));
 

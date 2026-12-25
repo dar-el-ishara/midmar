@@ -1,6 +1,6 @@
 /* مِضمار · إدارة الأكاديمية — مكتبة المكونات المشتركة (٤٢ مكوّنًا)
    كل مكوّن مسجّل في USAGE، والاختبارات بتتحقق إنه مستخدم فعليًا في الشاشات. */
-import { h, fmt, arDigits, initials, esc } from './util.js';
+import { h, fmt, arDigits, initials, esc, normDigits } from './util.js';
 
 export const USAGE = new Map();
 function reg(name, fn) {
@@ -199,7 +199,7 @@ export const progressBar = reg('progressBar', ({ value = 0, max = 100, label = '
   ]);
 });
 
-export const kv = reg('kv', ({ rows = [] }) => h('dl', { class: 'kv' }, rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', {}, [v instanceof Node ? v : document.createTextNode(String(v))])])));
+export const kv = reg('kv', ({ rows = [] }) => h('dl', { class: 'kv' }, rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', {}, [v instanceof Node ? v : document.createTextNode(normDigits(String(v)))])])));
 
 /* ---------- ٣٢–٣٦ جداول وقوائم ---------- */
 export const table = reg('table', ({ columns = [], rows = [], responsive = true, emptyText = 'مفيش بيانات' }) => {
@@ -208,7 +208,7 @@ export const table = reg('table', ({ columns = [], rows = [], responsive = true,
   const tbody = h('tbody', {}, rows.map(r => h('tr', {}, columns.map(c => {
     const cell = h('td', { class: c.num ? 'num' : '', attrs: { 'data-label': c.label } });
     const v = c.render ? c.render(r) : r[c.key];
-    if (v instanceof Node) cell.append(v); else cell.textContent = v == null ? '—' : String(v);
+    if (v instanceof Node) cell.append(v); else cell.textContent = v == null ? '—' : normDigits(String(v));
     return cell;
   }))));
   return h('div', { class: 'table-wrap' + (responsive ? ' responsive' : '') }, [h('table', {}, [thead, tbody])]);
@@ -270,7 +270,7 @@ export const lineChart = reg('lineChart', ({ series = [], labels = [], height = 
   labels.forEach((l, i) => {
     const t = document.createElementNS(svgNS, 'text');
     t.setAttribute('x', x(i)); t.setAttribute('y', height - 8); t.setAttribute('text-anchor', 'middle');
-    t.setAttribute('font-size', '9'); t.setAttribute('fill', '#6E665A'); t.textContent = l;
+    t.setAttribute('font-size', '9'); t.setAttribute('fill', '#6E665A'); t.textContent = normDigits(l);
     svg.append(t);
   });
   const wrap = h('div', {}, [svg]);
@@ -296,7 +296,7 @@ export const barChart = reg('barChart', ({ items = [], height = 150, label = 'ر
     const t = document.createElementNS(svgNS, 'text');
     t.setAttribute('x', pad + i * ((w - pad * 2) / Math.max(1, items.length)) + 3 + bw / 2);
     t.setAttribute('y', height - 6); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '9'); t.setAttribute('fill', '#6E665A');
-    t.textContent = it.label; svg.append(t);
+    t.textContent = normDigits(it.label); svg.append(t);
   });
   return h('div', {}, [svg]);
 });

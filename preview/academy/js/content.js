@@ -9,8 +9,8 @@ const SRC = {
   lessonMap: { url: 'data/lessons-map.js', label: 'خريطة الدروس', global: 'MDM_LESSON_MAP', required: false },
   drillIndex: { url: '../app/data/drill-index.js', label: 'فهرس مكتبة التمارين', global: 'MDM_DRILL_INDEX', required: false },
   library: { url: '../app/data/lesson-drills.js', label: 'مكتبة التمارين الكاملة', global: 'MDM_LESSON_DRILLS', required: false },
-  units: { url: '../app/data/lib-units.js', label: 'الوحدات العمرية (٧٠)', global: 'MIDMAR_UNITS_SLICE', required: false },
-  courses: { url: '../app/data/courses.js', label: 'كورسات الفيديو (٣١)', global: 'MDM_COURSES', required: false },
+  units: { url: '../app/data/lib-units.js', label: 'الوحدات العمرية (70)', global: 'MIDMAR_UNITS_SLICE', required: false },
+  courses: { url: '../app/data/courses.js', label: 'كورسات الفيديو (31)', global: 'MDM_COURSES', required: false },
   boards: { url: '../app/drill-boards-data.js', label: 'رسومات التمارين', global: 'MIDMAR_DRILL_BOARDS', required: false },
   glossary: { url: '../app/data/glossary.js', label: 'المعجم', global: 'MIDMAR_GLOSSARY', required: false }
 };
