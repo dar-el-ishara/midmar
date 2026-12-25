@@ -79,6 +79,16 @@ var DU_LIST=[{id:'s',n:'≤ ١٠ دقايق',test:function(d){return d!=null&&d<
 var TY_LIST=[{id:'درس',n:'دروس'},{id:'تمرين',n:'تمارين'},{id:'تحليل',n:'تحليل'},{id:'ورشة',n:'ورشة'},{id:'مدير فني',n:'مدير فني'},{id:'صورة',n:'صور'},{id:'فيديو',n:'فيديوهات'}];
 
 function activeCount(){var n=0;for(var k in SF)if(SF[k]!=null)n++;return n}
+/* عنوان مميّز لكل صورة: اسم القسم/الدرس + ترتيبها جواه (زي شاشة الوسائط) */
+var IMG_IDX=null;
+function imgCapMap(IMGS){
+  if(IMG_IDX&&IMG_IDX.n===IMGS.length)return IMG_IDX.m;
+  var counts={},seen={},m={},i,x,cap,key;
+  for(i=0;i<IMGS.length;i++){x=IMGS[i];cap=(typeof mLabel==='function')?(mLabel(x.sec||x[1]||'')||'مرجع عام'):(x.sec||x[1]||'مرجع عام');counts[cap]=(counts[cap]||0)+1}
+  for(i=0;i<IMGS.length;i++){x=IMGS[i];cap=(typeof mLabel==='function')?(mLabel(x.sec||x[1]||'')||'مرجع عام'):(x.sec||x[1]||'مرجع عام');seen[cap]=(seen[cap]||0)+1;key=x.f||x[0];m[key]={cap:cap,n:seen[cap],tot:counts[cap]}}
+  IMG_IDX={n:IMGS.length,m:m};return m;
+}
+function imgRealTitle(fn){return (fn&&!/\.(jpe?g|png|webp|gif|svg)$/i.test(fn))?fn:''}
 function activeNonTy(){var n=0;for(var k in SF)if(k!=='ty'&&SF[k]!=null)n++;return n}
 function clearF(){for(var k in SF)SF[k]=null;saveSF();LASTQ='';render()}
 function setF(k,v){SF[k]=(SF[k]===v?null:v);saveSF();render()}
@@ -224,12 +234,16 @@ function runSearch(q){
   var qIV=nrm(parsed.raw);
   if((wantTy==='صورة')||(!wantTy&&!activeCount())){
     var IMGS=(META.images||(typeof IMGALL!=='undefined'?IMGALL:null));
+    var capMap=IMGS?imgCapMap(IMGS):{};
     if(IMGS)for(var ii=0;ii<IMGS.length;ii++){
       var im=IMGS[ii],fid=im[0]||im.f||'',lab=im[1]||im.sec||'',fn=im[2]||'';
       var lab2=(typeof mLabel==='function')?mLabel(lab):'';
       var sIm=qIV?scoreText(fn+' '+fid+' '+lab2+' '+lab,[],[],qIV):0;
       if(sIm<0)continue;
-      items.push({k:'صورة',id:fid,href:'#/media',click:"mLight('"+String(fid).replace(/'/g,'')+"')",title:(lab2||fn||fid),sub:'صورة'+(fn?' · '+fn:''),snip:'',sc:sIm-8});
+      var cm=(capMap[fid]||{cap:(lab2||'مرجع عام'),n:0,tot:0});
+      var capFull=cm.cap+(cm.n?(' · صورة '+arNum(cm.n)+' من '+arNum(cm.tot)):'');
+      var realT=imgRealTitle(fn);
+      items.push({k:'صورة',id:fid,href:'#/media',click:"mLight('"+String(fid).replace(/'/g,'')+"')",title:(realT||capFull),sub:(realT?capFull:''),snip:'',sc:sIm-8,thumb:((typeof imgSrc==='function')?imgSrc(fid):('media/'+fid))});
     }
   }
   if((wantTy==='فيديو')||(!wantTy&&!activeCount())){
@@ -240,7 +254,8 @@ function runSearch(q){
       if(qIV&&vd.hide)continue;
       var sVd=qIV?scoreText((vd.t||vd.f)+' '+(vd.ser||''),[],[],qIV):0;
       if(sVd<0)continue;
-      items.push({k:'فيديو',id:vd.f,href:'#/media',click:"vmPlay('"+String(vd.f).replace(/'/g,'')+"')",title:(vd.t||vd.f),sub:'فيديو'+(vd.ser?' · '+vd.ser:''),snip:'',sc:sVd-9});
+      var vsub='فيديو'+(vd.ser?' · '+vd.ser:'')+((vd.d&&typeof vmDur==='function')?' · '+vmDur(vd.d):'');
+      items.push({k:'فيديو',id:vd.f,href:'#/media',click:"vmPlay('"+String(vd.f).replace(/'/g,'')+"')",title:(vd.t||vd.f),sub:vsub,snip:'',sc:sVd-9,thumb:((typeof vmPoster==='function')?vmPoster(vd):('thumbs/'+vd.f+'.webp'))});
     }
   }
   if(!nq||wantTy==null||wantTy==='تحليل'){
@@ -341,6 +356,7 @@ function sfSearchScreen(){
   var _shown=Math.min(SF_SHOWN,r.items.length);
   r.items.slice(0,_shown).forEach(function(it){
     h+='<a class="sf-item" href="'+it.href+'"'+(it.click?' onclick="'+it.click+'"':'')+'>'
+      +(it.thumb?'<img loading="lazy" decoding="async" alt="" src="'+esc(it.thumb)+'" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg2)" onerror="this.style.visibility=\'hidden\'">':'')
       +'<span class="sf-k">'+esc(it.k)+'</span>'
       +'<span class="sf-n"><b>'+mark(it.title,HQ)+'</b>'
       +(it.sub?'<i>'+esc(it.sub)+'</i>':'')
