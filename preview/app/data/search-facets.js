@@ -8,6 +8,7 @@ var SF={gen:null,sk:null,pl:null,sp:null,du:null,ty:null};
 var SKEY='mdm_sf_v1';
 var META=null, LOADING=0, META_IDX=null;
 var LASTQ='', PROBLEMQ='', PARSED_FOR=null, SF_NOTE='';
+var SF_SHOWN=40, SF_SIG='';
 
 function loadSF(){
   try{var s=JSON.parse(localStorage.getItem(SKEY)||'{}');if(s&&typeof s==='object'){for(var k in SF)if(s[k]!==undefined)SF[k]=s[k];}}catch(e){}
@@ -226,16 +227,18 @@ function runSearch(q){
     if(IMGS)for(var ii=0;ii<IMGS.length;ii++){
       var im=IMGS[ii],fid=im[0]||im.f||'',lab=im[1]||im.sec||'',fn=im[2]||'';
       var lab2=(typeof mLabel==='function')?mLabel(lab):'';
-      var sIm=qIV?scoreText(fn+' '+fid+' '+lab2+' '+lab,[],[],qIV):-1;
+      var sIm=qIV?scoreText(fn+' '+fid+' '+lab2+' '+lab,[],[],qIV):0;
       if(sIm<0)continue;
       items.push({k:'صورة',id:fid,href:'#/media',click:"mLight('"+String(fid).replace(/'/g,'')+"')",title:(lab2||fn||fid),sub:'صورة'+(fn?' · '+fn:''),snip:'',sc:sIm-8});
     }
   }
   if((wantTy==='فيديو')||(!wantTy&&!activeCount())){
-    var VIDS=(META.videos||(typeof VMEDIA!=='undefined'?VMEDIA:null));
+    /* من غير كلمة بحث: المكتبة كلها زي شاشة الوسائط. مع كلمة: فهرس البحث */
+    var VIDS=(!qIV&&typeof VMEDIA!=='undefined'&&VMEDIA)?VMEDIA:(META.videos||(typeof VMEDIA!=='undefined'?VMEDIA:null));
     if(VIDS)for(var vi=0;vi<VIDS.length;vi++){
-      var vd=VIDS[vi];if(!vd||vd.hide||vd.ok===-1)continue;
-      var sVd=qIV?scoreText((vd.t||vd.f)+' '+(vd.ser||''),[],[],qIV):-1;
+      var vd=VIDS[vi];if(!vd||vd.ok===-1)continue;
+      if(qIV&&vd.hide)continue;
+      var sVd=qIV?scoreText((vd.t||vd.f)+' '+(vd.ser||''),[],[],qIV):0;
       if(sVd<0)continue;
       items.push({k:'فيديو',id:vd.f,href:'#/media',click:"vmPlay('"+String(vd.f).replace(/'/g,'')+"')",title:(vd.t||vd.f),sub:'فيديو'+(vd.ser?' · '+vd.ser:''),snip:'',sc:sVd-9});
     }
@@ -302,6 +305,8 @@ function sfSearchScreen(){
   var m=(location.hash.match(/[?&]q=([^&]*)/)||[])[1];
   var q=m?decodeURIComponent(m):'';
   if(q!==LASTQ||(q&&META&&PARSED_FOR!==q)){LASTQ=q;var parsed=parseQuery(q);for(var k in parsed.add)SF[k]=parsed.add[k];if(Object.keys(parsed.add).length)saveSF();if(META)PARSED_FOR=q;}
+  var _sig=q+'|'+JSON.stringify(SF);
+  if(_sig!==SF_SIG){SF_SIG=_sig;SF_SHOWN=40}
   if(!META&&LOADING!==2){ensureMeta();}
   var h='<h1>بحث</h1>';
   h+='<div class="sf-bar"><input type="search" id="sfq" value="'+esc(q)+'" placeholder="اكتب: مراوغة · مواليد ٢٠١٣ · ٢٠ لاعب · استلام تحت ضغط" oninput="SFtype(this.value)" autocomplete="off"></div>';
@@ -333,7 +338,8 @@ function sfSearchScreen(){
   if(SF_NOTE)h+='<div class="card tight" style="border-color:rgba(255,194,75,.5);margin:8px 0 0"><span style="font-size:12.5px">'+esc(SF_NOTE)+'</span></div>';
   h+='<p class="mut" style="margin:12px 0 6px">'+arNum(r.total)+' نتيجة'+(q?' لـ «'+esc(q)+'»':'')+(activeCount()?' · فلتر '+arNum(activeCount()):'')+'</p>';
   h+='<div class="sf-res">';
-  r.items.slice(0,40).forEach(function(it){
+  var _shown=Math.min(SF_SHOWN,r.items.length);
+  r.items.slice(0,_shown).forEach(function(it){
     h+='<a class="sf-item" href="'+it.href+'"'+(it.click?' onclick="'+it.click+'"':'')+'>'
       +'<span class="sf-k">'+esc(it.k)+'</span>'
       +'<span class="sf-n"><b>'+mark(it.title,HQ)+'</b>'
@@ -342,7 +348,7 @@ function sfSearchScreen(){
       +'</span></a>';
   });
   h+='</div>';
-  if(r.total>40)h+='<p class="hint">تظهر أول ٤٠ — ضيّق أكتر.</p>';
+  if(r.total>_shown)h+='<p class="hint"><button class="btn ghost sm" onclick="SFmore()" style="min-height:44px">عرض المزيد ('+arNum(r.total-_shown)+' متبقي)</button></p>';
   return h;
 }
 
@@ -447,6 +453,7 @@ function sfIndexPage(){
 /* ---------- ربط بالواجهة ---------- */
 window.SFset=function(k,v){if(v==null){SF[k]=null;saveSF();render();return}setF(k,v)};
 window.SFclear=function(){clearF()};
+window.SFmore=function(){SF_SHOWN+=40;render()};
 window.SFtog=function(k){SF_OPEN[k]=!SF_OPEN[k];render()};
 var _t=null;
 window.SFtype=function(v){clearTimeout(_t);_t=setTimeout(function(){LASTQ=v;var p=parseQuery(v);for(var k in p.add)SF[k]=p.add[k];if(Object.keys(p.add).length)saveSF();var cur=(location.hash.match(/[?&]q=([^&]*)/)||[])[1];var q=cur?decodeURIComponent(cur):'';if(q!==v){history.replaceState(null,'','#/search?q='+encodeURIComponent(v))}render();var el=document.getElementById('sfq');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}},140)};
