@@ -75,9 +75,10 @@ var GEN_LIST=[2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008];
 var PL_LIST=[4,6,8,10,12,14,16,18,20,24];
 var SP_LIST=[{id:'small',n:'مساحة صغيرة',test:function(a){return a!=null&&a<200}},{id:'mid',n:'متوسطة',test:function(a){return a!=null&&a>=200&&a<=400}},{id:'big',n:'كبيرة',test:function(a){return a!=null&&a>400}}];
 var DU_LIST=[{id:'s',n:'≤ ١٠ دقايق',test:function(d){return d!=null&&d<=10}},{id:'m',n:'١١–٢٠',test:function(d){return d!=null&&d>10&&d<=20}},{id:'l',n:'٢١–٤٠',test:function(d){return d!=null&&d>20&&d<=40}},{id:'xl',n:'أكتر من ٤٠',test:function(d){return d!=null&&d>40}}];
-var TY_LIST=[{id:'درس',n:'دروس'},{id:'تمرين',n:'تمارين'},{id:'تحليل',n:'تحليل'},{id:'ورشة',n:'ورشة'},{id:'مدير فني',n:'مدير فني'}];
+var TY_LIST=[{id:'درس',n:'دروس'},{id:'تمرين',n:'تمارين'},{id:'تحليل',n:'تحليل'},{id:'ورشة',n:'ورشة'},{id:'مدير فني',n:'مدير فني'},{id:'صورة',n:'صور'},{id:'فيديو',n:'فيديوهات'}];
 
 function activeCount(){var n=0;for(var k in SF)if(SF[k]!=null)n++;return n}
+function activeNonTy(){var n=0;for(var k in SF)if(k!=='ty'&&SF[k]!=null)n++;return n}
 function clearF(){for(var k in SF)SF[k]=null;saveSF();LASTQ='';render()}
 function setF(k,v){SF[k]=(SF[k]===v?null:v);saveSF();render()}
 
@@ -218,6 +219,27 @@ function runSearch(q){
       items.push({k:'تمرين',id:d.i,href:'#/drill/'+d.i,title:d.n,sub:(d.bl||'')+(d.age&&d.age[0]!=null?' · سن '+arNum(d.age[0])+'–'+arNum(d.age[1]):''),snip:nq?snippet(d.x,nq):'',sc:sc});
     });
   }
+  /* الصور والفيديوهات: من الفهرس لو موجود، وإلا من بيانات الشاشة نفسها */
+  var qIV=nrm(parsed.raw);
+  if((wantTy==='صورة')||(!wantTy&&!activeCount())){
+    var IMGS=(META.images||(typeof IMGALL!=='undefined'?IMGALL:null));
+    if(IMGS)for(var ii=0;ii<IMGS.length;ii++){
+      var im=IMGS[ii],fid=im[0]||im.f||'',lab=im[1]||im.sec||'',fn=im[2]||'';
+      var lab2=(typeof mLabel==='function')?mLabel(lab):'';
+      var sIm=qIV?scoreText(fn+' '+fid+' '+lab2+' '+lab,[],[],qIV):-1;
+      if(sIm<0)continue;
+      items.push({k:'صورة',id:fid,href:'#/media',click:"mLight('"+String(fid).replace(/'/g,'')+"')",title:(lab2||fn||fid),sub:'صورة'+(fn?' · '+fn:''),snip:'',sc:sIm-8});
+    }
+  }
+  if((wantTy==='فيديو')||(!wantTy&&!activeCount())){
+    var VIDS=(META.videos||(typeof VMEDIA!=='undefined'?VMEDIA:null));
+    if(VIDS)for(var vi=0;vi<VIDS.length;vi++){
+      var vd=VIDS[vi];if(!vd||vd.hide||vd.ok===-1)continue;
+      var sVd=qIV?scoreText((vd.t||vd.f)+' '+(vd.ser||''),[],[],qIV):-1;
+      if(sVd<0)continue;
+      items.push({k:'فيديو',id:vd.f,href:'#/media',click:"vmPlay('"+String(vd.f).replace(/'/g,'')+"')",title:(vd.t||vd.f),sub:'فيديو'+(vd.ser?' · '+vd.ser:''),snip:'',sc:sVd-9});
+    }
+  }
   if(!nq||wantTy==null||wantTy==='تحليل'){
     (META.matches||[]).forEach(function(x){
       if(SF.ty&&SF.ty!=='تحليل')return;
@@ -312,7 +334,7 @@ function sfSearchScreen(){
   h+='<p class="mut" style="margin:12px 0 6px">'+arNum(r.total)+' نتيجة'+(q?' لـ «'+esc(q)+'»':'')+(activeCount()?' · فلتر '+arNum(activeCount()):'')+'</p>';
   h+='<div class="sf-res">';
   r.items.slice(0,40).forEach(function(it){
-    h+='<a class="sf-item" href="'+it.href+'">'
+    h+='<a class="sf-item" href="'+it.href+'"'+(it.click?' onclick="'+it.click+'"':'')+'>'
       +'<span class="sf-k">'+esc(it.k)+'</span>'
       +'<span class="sf-n"><b>'+mark(it.title,HQ)+'</b>'
       +(it.sub?'<i>'+esc(it.sub)+'</i>':'')

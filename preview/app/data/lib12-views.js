@@ -140,10 +140,24 @@ function lib12DrillBlock(sp){
   h+='<div id="l12rows"></div>';
   h+='<p class="hint" id="l12more" style="text-align:center;margin:14px 0"></p>';
   /* بند ٢: التمارين اللي بالرسمة كانت مبنية في كود مش موصول بأي صفحة — بتتضاف هنا بنفس البحث والفلتر */
-  if(typeof mmpCardsHTML==='function')h+=mmpCardsHTML();
+  var SD=lib12SpecDrillIds(sp);L12.ids=SD?SD.ids:null;L12.idSet=SD?SD.set:null;
+  if(typeof mmpCardsHTML==='function')h+=mmpCardsHTML(sp);
   return h;
 }
 
+/* تمارين التخصص بالظبط: معرّفات التمارين المربوطة بدروس أقسام التخصص (نفس حساب العدّاد) */
+function lib12SpecDrillIds(sp){
+  if(!sp||!sp.secs||!sp.secs.length)return null;
+  var P=window.MDM_LESSON_DRILLS||{},LK=P.links||{},set={},ids=[],lid,l,d,k,i;
+  for(lid in LK){
+    l=(typeof LBYID!=='undefined')?LBYID[lid]:null;
+    if(!l||sp.secs.indexOf(l.s)<0)continue;
+    d=LK[lid];
+    if(Object.prototype.toString.call(d)==='[object Array]'){for(i=0;i<d.length;i++){k=d[i]&&(d[i].id||d[i]);if(k&&!set[k]){set[k]=1;ids.push(k)}}}
+    else if(d&&!set[d]){set[d]=1;ids.push(d)}
+  }
+  return {ids:ids,set:set};
+}
 function ageItems(){var a=[];for(var i=4;i<=14;i++)a.push({v:i,t:arNum(i)});return a}
 function goalItems(){
   var gs=lib12Goals(),a=[];
@@ -200,12 +214,20 @@ function lib12Row(d){
   var kk=(d.kind==='theory'||f.b==='نظري'||f.t==='تطبيق نظري')?'theory':'field';
   return '<a class="row drillrow" data-kind="'+kk+'" data-a0="'+(f.a0==null?'':f.a0)+'" data-a1="'+(f.a1==null?'':f.a1)+'" data-lv="'+(f.lv==null?'':f.lv)+'" data-g="'+(f.g||'')+'" data-b="'+(f.b||'')+'" data-t="'+(f.t||'')+'" data-name="'+esc(nm)+'" href="#/drill/'+d.id+'"><span class="n"><span class="t">'+esc(d.n)+'</span><span class="s">'+esc(sub.join(' · '))+'</span></span>'+(typeof drillChip==='function'?drillChip(d):'')+'<svg class="ico chev"><use href="#i-chev"/></svg></a>';
 }
+function lib12Src(){
+  if(!L12.ids)return DATA.drills;
+  if(L12.__srcFor===L12.ids.length&&L12.__src)return L12.__src;
+  var out=[],i;
+  for(i=0;i<L12.ids.length;i++){var d=DBYID[L12.ids[i]];if(d)out.push(d)}
+  L12.__src=out;L12.__srcFor=L12.ids.length;return out;
+}
 function lib12Load(n){
   var box=$('l12rows');if(!box)return;
   var have=box.querySelectorAll('.drillrow').length;
+  var src=lib12Src();
   if(n>have){
     var html='',i=have;
-    for(;i<n&&i<DATA.drills.length;i++)html+=lib12Row(DATA.drills[i]);
+    for(;i<n&&i<src.length;i++)html+=lib12Row(src[i]);
     box.insertAdjacentHTML('beforeend',html);
   }
 }
@@ -214,7 +236,8 @@ function lib12Filter(){
   var q=norm(($('l12q')||{value:''}).value);
   var anyFilter=(L12.age||L12.lv||L12.g||L12.b||L12.t||(L12.kind&&L12.kind!=='field'));
   var paginate=!q&&!anyFilter;
-  lib12Load(paginate?Math.max(40,L12.shown):DATA.drills.length);
+  var total=lib12Src().length;
+  lib12Load(paginate?Math.max(40,L12.shown):total);
   var rows=box.querySelectorAll('.drillrow'),vis=0,i,r,d,ok;
   for(i=0;i<rows.length;i++){
     r=rows[i];d=r.dataset;ok=true;
@@ -227,23 +250,28 @@ function lib12Filter(){
     if(q&&ok)ok=(d.name||'').indexOf(q)>=0;
     var show=ok&&(!paginate||i<L12.shown);
     r.style.display=show?'':'none';
-    if(ok)vis++;
+    if(show)vis++;
   }
   /* بند ٢: التمارين بالرسمة بتدخل نفس البحث والفلتر والعدّاد */
   var mmpAll=document.querySelectorAll('#dmmps .mmpitem'),mmpVis=0;
   for(i=0;i<mmpAll.length;i++){
-    var it=mmpAll[i],ok2=true;
-    if(L12.t&&ok2)ok2=(L12.t==='__none__')?(!it.dataset.topic):(it.dataset.topic===L12.t);
-    if(q&&ok2)ok2=(it.dataset.name||'').indexOf(q)>=0;
+    var it=mmpAll[i],ds=it.dataset,ok2=true,ma0=+ds.a0,ma1=+ds.a1;
+    if(L12.age&&ok2)ok2=(ds.a0!==''&&ds.a0!=null&&ma0<=L12.age&&ma1>=L12.age);
+    if(L12.lv&&ok2)ok2=(+ds.lv===L12.lv);
+    if(L12.g&&ok2)ok2=(L12.g==='__none__')?(!ds.g):(ds.g===L12.g);
+    if(L12.b&&ok2)ok2=(ds.b===L12.b);
+    if(L12.t&&ok2)ok2=(L12.t==='__none__')?(!ds.topic):(ds.topic===L12.t);
+    if(L12.kind&&ok2)ok2=(ds.kind===L12.kind);
+    if(q&&ok2)ok2=(ds.name||'').indexOf(q)>=0;
     it.style.display=ok2?'':'none';
     if(ok2)mmpVis++;
   }
   var mh=$('dmmpsh'); if(mh)mh.style.display=mmpVis?'':'none';
   var c=$('l12count');
-  if(c)c.textContent=(anyFilter||q)?('النتائج: '+arNum(vis)+' من '+arNum(DATA.drills.length)+' تمرينًا'+(mmpVis?' · منها '+arNum(mmpVis)+' بالرسمة':'')):('كل التمارين: '+arNum(DATA.drills.length)+' تمرينًا — '+arNum(vis)+' ظاهر'+(mmpVis?' · +'+arNum(mmpVis)+' بالرسمة':''));
+  if(c)c.textContent=(anyFilter||q)?('النتائج: '+vis+' من '+total+' تمرينًا'+(mmpVis?' · منها '+mmpVis+' بالرسمة':'')):('كل التمارين: '+total+' تمرينًا — '+vis+' ظاهر'+(mmpVis?' · +'+mmpVis+' بالرسمة':''));
   var m=$('l12more');
   if(m){
-    var left=paginate?Math.max(0,DATA.drills.length-L12.shown):0;
+    var left=paginate?Math.max(0,total-L12.shown):0;
     m.innerHTML=left?'<button class="btn ghost sm" onclick="lib12More()" style="min-height:44px">عرض المزيد ('+arNum(left)+' متبقي)</button>':'';
   }
 }

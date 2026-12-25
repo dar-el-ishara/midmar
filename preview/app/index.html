@@ -621,7 +621,7 @@ mark.hl{background:rgba(255,122,24,.32);color:inherit;border-radius:4px;padding:
 .sf-row{display:block;padding:6px 0;border-bottom:1px dashed var(--line)}
 .sf-row:last-child{border-bottom:0}
 .sf-lbl{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap;text-align:right;margin-bottom:4px}
-.sf-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;min-width:0}
+.sf-chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:2px;min-width:0}
 .sf-chips .chip{white-space:nowrap;flex:none;cursor:pointer}
 .sf-active{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .sf-res{margin-top:6px}
@@ -2521,10 +2521,32 @@ var VM_BASE='https://github.com/dar-el-ishara/midmar/releases/download/videos-01
 function vmUrl(v){return VM_BASE+v.f+'.mp4'}
 function vmPoster(v){return 'thumbs/'+v.f+'.webp'}
 function vmDur(d){d=Math.round(d||0);var m=Math.floor(d/60),s=d%60;return m+':'+(s<10?'0':'')+s}
+/* عناوين مكررة: مجموعة واحدة لكل عنوان، ووسم صغير على النسخة التانية يقول مكانها — مفيش فيديو بيتشال */
+var VM_DUP={},VM_DUP_N=0;
+function vmDupMap(){
+  if(VM_DUP_N===VMEDIA.length&&VM_DUP.__ok)return VM_DUP;
+  var g={},k,i,v;
+  for(i=0;i<VMEDIA.length;i++){v=VMEDIA[i];if(!v)continue;k=String(v.t||'').trim();if(!k)continue;(g[k]=g[k]||[]).push(v)}
+  var map={};
+  for(k in g){
+    var a=g[k]; if(a.length<2)continue;
+    a.sort(function(x,y){return String(x.f)<String(y.f)?-1:1});
+    var day=a.filter(function(x){return x.dy||x.ser==='برنامج ٣٠ يوم'});
+    var noL=a.filter(function(x){return !x.l});
+    var target=null,txt='';
+    if(day.length&&a.length>day.length){target=a.filter(function(x){return day.indexOf(x)<0})[0];txt='موجود كمان في برنامج ٣٠ يوم'}
+    else if(noL.length){target=noL[0];txt='موجود كمان في الدرس'}
+    else if(a.every(function(x){return x.l===a[0].l})){target=a[a.length-1];txt='نسخة تانية من نفس الدرس'}
+    else{target=a[a.length-1];txt='موجود كمان في درس آخر'}
+    if(target&&txt)map[target.f]=txt;
+  }
+  VM_DUP=map;VM_DUP.__ok=1;VM_DUP_N=VMEDIA.length;return map;
+}
 function vmCard(v,noSer){
+  var _d=vmDupMap()[v.f];
   return '<div class="vitem" onclick="vmPlay(\''+v.f+'\')">'+
    '<div class="vth"><img loading="lazy" src="'+vmPoster(v)+'" alt="" onerror="this.remove()"><span class="pl">▶</span></div>'+
-   '<div><div class="vt">'+esc(v.t)+'</div><div class="vm">'+(noSer?'':(v.ser?esc(v.ser)+' · ':''))+vmDur(v.d)+'</div></div></div>';
+   '<div><div class="vt">'+esc(v.t)+'</div><div class="vm">'+(noSer?'':(v.ser?esc(v.ser)+' · ':''))+vmDur(v.d)+(_d?' <span class="vtag">'+esc(_d)+'</span>':'')+'</div></div></div>';
 }
 /* اسم السلسلة بيتقال مرة واحدة كعنوان مجموعة فوق فيديوهاتها، والكارت فيه المدة بس */
 function vmGroupsHTML(vids){
@@ -2665,7 +2687,7 @@ function lessonMindHTML(lid){
   }
   const svg='<svg viewBox="0 0 '+W+' '+H+'" class="mindsvg" preserveAspectRatio="xMidYMin meet">'+paths+boxes+root+'</svg>';
   const legend='<p class="mlegend"><i style="background:var(--org)"></i>عنوان الدرس (النص) · <i style="background:var(--line2,#c9c2b6)"></i>عناوين الفقرات جوه الدرس — الترتيب من فوق لتحت زي الدرس.</p>';
-  return '<details class="mdet mindbox" open><summary>خريطة الدرس الذهنية</summary><div class="mindwrap">'+svg+'</div>'+legend+'</details>';
+  return '<details class="mdet mindbox" open><summary>خريطة الدرس الذهنية</summary>'+mzHTML()+'<div class="mindwrap mradial" id="mbwrap">'+svg+'</div>'+legend+'</details>';
 }
 
 /* ---------- section media ---------- */
@@ -2749,6 +2771,7 @@ function mzSet(d){
   MZ=d===0?1:Math.min(1.8,Math.max(0.9,MZ+(d>0?0.2:-0.2)));
   var t=document.getElementById('mtree'); if(t)t.style.setProperty('--mz',MZ.toFixed(2));
   var r=document.getElementById('mradial'); if(r)r.style.setProperty('--mz',MZ.toFixed(2));
+  var b=document.getElementById('mbwrap'); if(b)b.style.setProperty('--mz',MZ.toFixed(2));
   var l=document.getElementById('mzlbl'); if(l)l.textContent=arNum(Math.round(MZ*100))+'٪';
 }
 function mzHTML(){
@@ -3925,12 +3948,27 @@ function lessonDrillHTML(lid){
    +'<p class="mut" style="margin:4px 0 0;font-size:12.5px">'+esc(e.benefit)+'</p>'
    +'<p class="hint" style="margin:4px 0 0">'+esc(e.tag)+' · ملعب '+esc(e.field)+'</p></div>';
 }
-function mmpCardsHTML(){
+/* شريحة تمرين الرسمة: نفس بيانات التمرين المرتبط بيه في المكتبة (عمر/مستوى/هدف/بلوك/موضوع) */
+function mmpFacetOf(lid){
+  if(!lid||typeof lib12Facets!=='function')return null;
+  var F=lib12Facets(); if(!F)return null;
+  var LK=(window.MDM_LESSON_DRILLS&&window.MDM_LESSON_DRILLS.links)||{},lk=LK[lid];
+  var did=Object.prototype.toString.call(lk)==='[object Array]'?(lk[0]&&(lk[0].id||lk[0])):lk;
+  return (did&&F[did])?F[did]:null;
+}
+function mmpCardsHTML(spec){
   if(typeof MMPS==='undefined'||!MMPS.exercises||!MMPS.exercises.length)return '';
   var inv={}; Object.keys(DRILLMAP).forEach(function(k){inv[DRILLMAP[k]]=k});
+  var secs=(spec&&spec.secs&&spec.secs.length)?spec.secs:null;
+  var list=MMPS.exercises.filter(function(e){
+    if(!secs)return true;
+    var l=(inv[e.id]&&typeof LBYID!=='undefined')?LBYID[inv[e.id]]:null;
+    return !!(l&&secs.indexOf(l.s)>=0);
+  });
+  if(!list.length)return '';
   return '<h2 id="dmmpsh"><svg class="ico"><use href="#i-ball"/></svg>تمارين بالرسمة</h2><div id="dmmps">'
-   +MMPS.exercises.map(function(e){
-      var lid=inv[e.id]||''; var svg=mmpSvg(e.id,104);
+   +list.map(function(e){
+      var lid=inv[e.id]||''; var svg=mmpSvg(e.id,104); var ft=mmpFacetOf(lid)||{};
       var card='<div class="card glass" style="display:flex;gap:10px;align-items:center">'
         +(svg?'<div style="width:108px;height:108px;flex:none;border-radius:10px;overflow:hidden;background:var(--bg2);display:grid;place-items:center">'+svg+'</div>':'')
         +'<div style="min-width:0"><b style="display:block;font-size:14px">'+esc(e.ar)+'</b>'
@@ -3938,7 +3976,11 @@ function mmpCardsHTML(){
         +'<span class="hint" style="display:block;margin-top:3px">'+esc(e.tag)+' · ملعب '+esc(e.field)+'</span></div></div>';
       var nm=esc(norm(e.ar+' '+(e.benefit||'')+' '+(e.tag||'')+' '+(e.field||'')));
       var inner=lid?('<a href="#/lesson/'+lid+'" style="display:block;text-decoration:none;color:inherit">'+card+'</a>'):card;
-      return '<div class="mmpitem" data-name="'+nm+'" data-topic="'+esc(e.tag||'')+'" style="margin-bottom:8px">'+inner+'</div>';
+      var kd=(ft.b==='نظري')?'theory':'field';
+      return '<div class="mmpitem" data-name="'+nm+'" data-topic="'+esc(ft.t||e.tag||'')+'"'
+        +' data-a0="'+(ft.a0==null?'':ft.a0)+'" data-a1="'+(ft.a1==null?'':ft.a1)+'"'
+        +' data-lv="'+(ft.lv==null?'':ft.lv)+'" data-g="'+esc(ft.g||'')+'" data-b="'+esc(ft.b||'')+'"'
+        +' data-kind="'+kd+'" style="margin-bottom:8px">'+inner+'</div>';
    }).join('')+'</div>';
 }
 function gnorm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim()}
