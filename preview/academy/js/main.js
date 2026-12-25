@@ -47,6 +47,10 @@ const NAV = [
 function navLinks(currentPath, onNavigate) {
   const role = repo.currentUser()?.role;
   const out = [];
+  const flat = [];
+  for (const g of NAV) for (const i of g.items) if (i.roles.includes(role)) flat.push(i.path === '/dashboard' ? R.homeFor(role) : i.path);
+  const activeIdx = R.activeNavIndex(currentPath, flat);
+  let idx = -1;
   for (const g of NAV) {
     const items = g.items.filter(i => i.roles.includes(role));
     if (!items.length) continue;
@@ -54,7 +58,8 @@ function navLinks(currentPath, onNavigate) {
       h('span', { text: g.group }),
       ...items.map(i => {
         const target = i.path === '/dashboard' ? R.homeFor(role) : i.path;
-        const on = currentPath === target || (target !== '/dashboard' && target !== '/dashboard/coach' && target !== '/dashboard/player' && currentPath.startsWith(target));
+        idx++;
+        const on = idx === activeIdx;
         const count = i.count ? state.navCounts[i.count] : null;
         const link = ui.navItem({ label: i.label, icon: i.icon, href: R.hrefOf(target), count, on });
         link.addEventListener('click', () => onNavigate && onNavigate());

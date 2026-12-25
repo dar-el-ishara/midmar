@@ -397,6 +397,33 @@ export async function runAll({ onProgress = () => { }, includeA11y = true } = {}
     return `٢٠١٥ ← 2015 · ٢٠١٦ ← 2016 · إصدار 3`;
   });
 
+  /* ٢٢ — عنصر واحد نشط في القائمة لكل مسار */
+  await t('T22', 'القائمة الجانبية: عنصر نشط واحد بس', async () => {
+    const R = await import('./router.js');
+    const NAVS = {
+      admin: ['/dashboard', '/today', '/academy', '/coaches', '/groups', '/players', '/assignments', '/library', '/library/drills', '/library/lessons', '/plans/2015', '/plans', '/sessions', '/attendance', '/assessments', '/reports', '/audit', '/settings', '/account'],
+      coach: ['/dashboard/coach', '/today', '/groups', '/players', '/library', '/library/drills', '/library/lessons', '/plans/2015', '/plans', '/sessions', '/attendance', '/assessments', '/reports', '/account'],
+      player: ['/dashboard/player', '/library', '/library/lessons', '/account']
+    };
+    const problems = [];
+    for (const def of ROUTES.values()) {
+      if (def.id === 'DEV-TESTS') continue;
+      const role = def.roles ? (def.roles.includes('admin') ? 'admin' : def.roles[0]) : 'admin';
+      const path = def.path.split('/').map(s => s.startsWith(':') ? 'x' : s).join('/');
+      const idx = R.activeNavIndex(path, NAVS[role]);
+      if (idx < 0) continue; // شاشات مش في القائمة (تفاصيل/نماذج)
+      const actives = NAVS[role].filter((t, i) => i === idx);
+      if (actives.length !== 1) problems.push(`${def.id} (${path}): ${actives.length} نشط`);
+    }
+    // الحالة اللي اتلقطت: /library/drills لازم تنشّط «التمارين» بس
+    const libIdx = R.activeNavIndex('/library/drills', NAVS.admin);
+    eq(NAVS.admin[libIdx], '/library/drills', 'المسار النشط في شاشة التمارين');
+    const libIdx2 = R.activeNavIndex('/library', NAVS.admin);
+    eq(NAVS.admin[libIdx2], '/library', 'المسار النشط في شاشة المكتبة');
+    assert(problems.length === 0, problems.join(' | '));
+    return `عنصر واحد نشط في كل مسار · /library/drills → التمارين · /library → المكتبة`;
+  });
+
   let a11y = null;
   if (includeA11y) {
     await t('T20', 'الوصول: لمس ٤٨px · تباين ٤٫٥:١ · RTL · بلا قص', async () => {

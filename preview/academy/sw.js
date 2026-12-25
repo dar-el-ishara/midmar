@@ -1,6 +1,6 @@
 /* مِضمار · إدارة الأكاديمية — Service Worker (قالب: بيتولّد منه sw.js عند كل بناء)
    BUILD: بصمة البناء · CACHE: اسم كاش مربوط بالبصمة · index.html/التنقل: network-first · الأصول: cache-first */
-const BUILD = '20261225003407-1afbc4';
+const BUILD = '20261225003646-8f7634';
 const CACHE = 'midmar-academy-' + BUILD;
 const CORE = [
   './', './index.html', './css/app.css', './manifest.json', './data/build.js',

@@ -54,3 +54,16 @@ export function hrefOf(path, query) {
 export const HOME = { admin: '/dashboard', coach: '/dashboard/coach', player: '/dashboard/player' };
 export const homeFor = role => HOME[role] || '/dashboard';
 export const routesForRole = role => Array.from(ROUTES.values()).filter(r => !r.roles || r.roles.includes(role));
+
+/** العنصر النشط الوحيد في القائمة: الأطول مطابقةً للمسار الحالي */
+export function activeNavIndex(currentPath, targets) {
+  const score = t => {
+    if (!t) return -1;
+    if (currentPath === t) return 100000 + t.length;
+    if (t !== '/' && currentPath.startsWith(t + '/')) return t.length;
+    return -1;
+  };
+  let best = -1, bestScore = -1;
+  targets.forEach((t, i) => { const sc = score(t); if (sc > bestScore) { bestScore = sc; best = i; } });
+  return bestScore >= 0 ? best : -1;
+}
