@@ -1,0 +1,127 @@
+/* مِضمار — EPD: رسمة التمرين. بيتحمّل مع epd.js */
+.epd-fig{margin:0;padding:8px;background:#FBF8F1;border:1px solid var(--line,#232B36);border-radius:14px;overflow:hidden}
+.epd-fig .epd-svg{display:block;width:100%;height:auto;max-width:100%;font-family:"Cairo","Tajawal",Tahoma,sans-serif}
+.epd-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 0;font-size:13.5px;line-height:1.9;color:var(--dim,#98A4B3)}
+.epd-lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.epd-lg i{display:inline-block;width:16px;height:16px;border-radius:50%;flex:0 0 auto}
+.epd-lg i.cone{width:0;height:0;border-radius:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid #E8701A}
+.epd-lg i.gate{width:16px;height:12px;border-radius:3px;border:2px dashed #E8701A;background:none}
+.epd-lg i.goal{width:16px;height:11px;border-radius:2px;border:2px solid #2B3138;background:#fff}
+.epd-lg i.ar-solid,.epd-lg i.ar-pass,.epd-lg i.ar-dribble,.epd-lg i.ar-shot,.epd-lg i.ar-loft{width:24px;height:0;border-radius:0;border-top:3px solid #3B4552}
+.epd-lg i.ar-pass{border-top:3px dashed #C24A00}
+.epd-lg i.ar-dribble{border-top:3px dotted #C24A00}
+.epd-lg i.ar-shot{border-top:5px dashed #C24A00}
+.epd-lg i.ar-loft{border-top:3px dashed #C24A00;transform:rotate(-12deg)}
+.epd-lg i.st{width:14px;height:14px;background:none;border:3px solid #128A4E}
+.epd-lg i.en{width:14px;height:14px;background:none;border:3px solid #8A2B2B}
+.epd-lg i.num{width:auto;height:auto;border-radius:50%;background:#123B6D;color:#fff;font-size:10px;font-weight:800;padding:0 5px;line-height:16px}
+
+/* ===== قسم «افهم التمرين قبل ما تنفذه» ===== */
+.epd{margin:14px 0 6px;border:1px solid var(--line,#232B36);border-radius:18px;background:var(--card,#161C24);overflow:hidden}
+.epd-hd{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:14px 16px;background:linear-gradient(90deg,rgba(255,122,24,.16),transparent);border:0;border-bottom:1px solid var(--line,#232B36);cursor:pointer;text-align:right}
+.epd-hd-t{flex:1;font-size:18px;font-weight:800;color:var(--txt,#EDF1F6);letter-spacing:-.2px}
+.epd-chev{font-size:24px;color:var(--org,#FF7A18);transform:rotate(-90deg);transition:transform .18s;line-height:1}
+.epd-chev.on{transform:rotate(90deg)}
+.epd-bd{padding:14px 14px 16px}
+.epd-seg{display:flex;gap:8px;margin:0 0 14px}
+.epd-seg-b{flex:1;min-height:52px;padding:10px 8px;border-radius:14px;border:2px solid var(--line,#232B36);background:var(--card2,#1C232D);color:var(--dim,#98A4B3);font-size:15px;font-weight:800;line-height:1.4;cursor:pointer}
+.epd-seg-b.on{border-color:var(--org,#FF7A18);background:rgba(255,122,24,.14);color:var(--txt,#EDF1F6)}
+.epd-f{margin:0 0 14px}
+.epd-fl{font-size:14px;font-weight:800;color:var(--org2,#FFA24D);margin-bottom:5px}
+.epd-fv{font-size:17px;line-height:1.95;color:var(--txt,#EDF1F6)}
+.epd-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:430px){.epd-two{grid-template-columns:1fr}}
+.epd-steps{margin:0;padding-inline-start:22px}
+.epd-steps li,.epd-watch li{font-size:17px;line-height:1.95;margin-bottom:6px;color:var(--txt,#EDF1F6)}
+.epd-watch{margin:0;padding-inline-start:20px;list-style:none}
+.epd-watch li:before{content:"◆";color:var(--org,#FF7A18);font-size:11px;margin-inline-end:8px;vertical-align:2px}
+.epd-errs{display:grid;gap:8px}
+.epd-err{background:var(--card2,#1C232D);border:1px solid var(--line,#232B36);border-radius:12px;padding:10px 12px}
+.epd-err-a{font-size:16.5px;font-weight:700;line-height:1.8;color:var(--txt,#EDF1F6)}
+.epd-err-b{font-size:16px;line-height:1.9;color:var(--dim,#98A4B3);margin-top:4px}
+.epd-terms{display:flex;flex-wrap:wrap;gap:8px}
+.epd-term{background:var(--card2,#1C232D);border:1px solid var(--line2,#2E3846);border-radius:999px;padding:7px 13px;font-size:15.5px;font-weight:700;color:var(--txt,#EDF1F6)}
+.epd-term bdi{color:var(--blu,#58A6FF);font-weight:800}
+.epd-term i{font-style:normal;color:var(--dim2,#6B7787);font-size:14px;margin-inline-start:4px}
+/* «تحتاج مراجعة المدرب» */
+.epd-miss{display:flex;align-items:center;gap:8px;background:rgba(255,92,92,.12);border:2px dashed var(--red,#FF5C5C);border-radius:12px;padding:11px 13px;font-size:16px;font-weight:800;color:#FF8A8A;line-height:1.7}
+.epd-mi{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red,#FF5C5C);color:#fff;font-size:15px;font-weight:900;flex:0 0 auto}
+.epd-mlist{margin:12px 0 4px;border:1px solid var(--line,#232B36);border-radius:12px;background:var(--card2,#1C232D);padding:10px 12px}
+.epd-mlist summary{font-size:15.5px;font-weight:800;color:#FF8A8A;cursor:pointer;display:flex;align-items:center;gap:8px;line-height:1.6}
+.epd-mlist ul{margin:8px 0 0;padding-inline-start:20px}
+.epd-mlist li{font-size:15.5px;line-height:1.9;color:var(--dim,#98A4B3);margin-bottom:6px}
+
+/* ===== قسم «شاهد التمرين عمليًا» ===== */
+.epd-vid{margin:20px 0 6px}
+.epd-vcard{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;background:var(--card,#161C24);border:1px solid var(--line,#232B36);border-radius:16px;padding:12px}
+.epd-vth{position:relative;display:block;width:112px;height:70px;border-radius:11px;overflow:hidden;background:var(--card2,#1C232D)}
+.epd-vth img{width:100%;height:100%;object-fit:cover;display:block}
+.epd-play{position:absolute;inset:0;display:grid;place-items:center}
+.epd-play:before{content:"";width:0;height:0;border-style:solid;border-width:9px 0 9px 14px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.epd-vmeta{min-width:0}
+.epd-vt{display:block;font-size:16.5px;font-weight:800;line-height:1.55;color:var(--txt,#EDF1F6);margin-bottom:3px}
+.epd-vc{display:block;font-size:14px;color:var(--dim,#98A4B3);line-height:1.6}
+.epd-badge{display:inline-block;margin-top:7px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:800}
+.epd-badge.ok{background:rgba(46,212,122,.16);color:#5FE39C;border:1px solid rgba(46,212,122,.5)}
+.epd-badge.sim{background:rgba(255,194,75,.16);color:#FFD37A;border:1px solid rgba(255,194,75,.5)}
+.epd-badge.ov{background:rgba(88,166,255,.16);color:#8FC1FF;border:1px solid rgba(88,166,255,.5)}
+.epd-vbtn{grid-column:1/-1;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16.5px;font-weight:800;border-radius:13px}
+.epd-vwhy{margin-top:10px;border:1px solid var(--line,#232B36);border-radius:12px;background:var(--card2,#1C232D);padding:10px 12px}
+.epd-vwhy summary{font-size:15.5px;font-weight:800;color:var(--org2,#FFA24D);cursor:pointer;line-height:1.7}
+.epd-vwhy .epd-f{margin:12px 0 4px}
+.epd-none{border-color:var(--line2,#2E3846)}
+.epd-none b{font-size:17px;color:var(--txt,#EDF1F6);display:block;margin-bottom:6px}
+.epd-ov{margin-top:10px}
+.epd-ovb{min-height:48px;padding:10px 14px;border-radius:12px;border:1px dashed var(--line2,#2E3846);background:none;color:var(--dim,#98A4B3);font-size:15px;font-weight:700;width:100%;cursor:pointer}
+.epd-ovf{margin-top:10px;padding:12px;border:1px solid var(--line,#232B36);border-radius:12px;background:var(--card2,#1C232D)}
+.epd-ovf label{display:block;font-size:14px;font-weight:700;color:var(--dim,#98A4B3);margin:0 0 5px}
+.epd-ovf input{width:100%;min-height:48px;padding:10px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--line2,#2E3846);background:var(--surface,#12171E);color:var(--txt,#EDF1F6);font-size:16px}
+.epd-ovr{display:flex;gap:8px;flex-wrap:wrap}
+.epd-ovr .btn{min-height:46px;padding:10px 18px}
+/* الوضع الفاتح */
+html[data-theme="light"] .epd-fig{background:#FBF8F1}
+html[data-theme="light"] .epd-miss{color:#B42318;background:#FEF3F2}
+html[data-theme="light"] .epd-mlist summary{color:#B42318}
+html[data-theme="light"] .epd-badge.ok{color:#0F7A4C;background:#E7F7EE;border-color:#9FD9BC}
+html[data-theme="light"] .epd-badge.sim{color:#8A5A00;background:#FFF6E0;border-color:#E8C77A}
+html[data-theme="light"] .epd-badge.ov{color:#1D4ED8;background:#EAF1FF;border-color:#A9C3F5}
+.epd-mlist li.epd-cf{color:#FFB4A8;font-weight:700;background:rgba(255,92,92,.10);border-radius:8px;padding:6px 8px;margin-bottom:6px}
+html[data-theme="light"] .epd-mlist li.epd-cf{color:#8A1C10;background:#FDECEA}
+
+/* ===== ملاحظات تحتاج مراجعة المدرب (بتاجات) ===== */
+.epd-notes{margin:16px 0 6px;border:2px solid #7A2B22;border-radius:18px;background:linear-gradient(180deg,rgba(229,72,77,.10),transparent 140px),var(--card,#161C24);padding:14px}
+.epd-notes-h{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.epd-notes-h h2{margin:0;font-size:18px;font-weight:800;color:#FFB4A8;flex:1}
+.epd-cnt{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 9px;border-radius:999px;background:var(--card2,#1C232D);border:1px solid var(--line2,#2E3846);font-size:15px;font-weight:800;color:var(--dim,#98A4B3)}
+.epd-cnt.bad{background:#E5484D;border-color:#E5484D;color:#fff}
+.epd-ready{display:flex;flex-direction:column;gap:2px;border-radius:12px;padding:11px 13px;margin:0 0 10px;font-size:15.5px;line-height:1.7}
+.epd-ready b{font-size:16.5px;font-weight:900}
+.epd-ready span{font-size:14px;font-weight:600;opacity:.9}
+.epd-ready.bad{background:#E5484D;color:#fff}
+.epd-ready.warn{background:#FFC24B;border:1px solid #E0A62F;color:#3A2A00}
+.epd-ready.warn span{color:#4A3708}
+.epd-ready.ok{background:rgba(46,212,122,.14);border:1px solid rgba(46,212,122,.5);color:#5FE39C}
+.epd-ready.top{margin:10px 0 4px}
+.epd-notes-l{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.epd-note{background:var(--card2,#1C232D);border:1px solid var(--line,#232B36);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.epd-note.epd-t-safety{border-color:#E5484D;background:rgba(229,72,77,.12)}
+.epd-tag{flex:0 0 auto;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:900;white-space:nowrap;background:#2E3846;color:#C9D3DE}
+.epd-tag.epd-t-safety{background:#E5484D;color:#fff}
+.epd-tag.epd-t-time,.epd-tag.epd-t-players{background:rgba(255,122,24,.20);color:#FFB27A;border:1px solid rgba(255,122,24,.5)}
+.epd-tag.epd-t-kit,.epd-tag.epd-t-cut,.epd-tag.epd-t-nosrc,.epd-tag.epd-t-other{background:#2E3846;color:#C9D3DE}
+.epd-nb{flex:1;min-width:0;font-size:15.5px;line-height:1.85;color:var(--txt,#EDF1F6)}
+.epd-nf b,.epd-nc b{color:var(--org2,#FFA24D);font-weight:800}
+.epd-quote{margin:7px 0;padding:9px 12px;border-inline-start:4px solid #6B7787;background:rgba(255,255,255,.05);border-radius:0 10px 10px 0;font-size:15px;color:#DCE3EA;font-style:normal}
+.epd-quote:before{content:"«"}.epd-quote:after{content:"»"}
+html[data-theme="light"] .epd-notes{background:#FFF8F7;border-color:#E5B4AE}
+html[data-theme="light"] .epd-notes-h h2{color:#8A1C10}
+html[data-theme="light"] .epd-note{background:#fff}
+html[data-theme="light"] .epd-quote{background:#F4F6F8;color:#26313C}
+.epd-nt{font-size:15.5px;line-height:1.85;color:var(--txt,#EDF1F6)}
+
+/* حالة التحميل عند الطلب */
+.epd-lazy{display:flex;align-items:center;gap:8px;margin:10px 0;padding:12px 14px;border-radius:14px;
+  border:1px dashed var(--line2);background:var(--card2);color:var(--mut,#8b8b8b);font-size:15px}
+.epd-lazy:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);
+  border-top-color:var(--acc,#e07a3a);animation:epdspin .8s linear infinite}
+@keyframes epdspin{to{transform:rotate(360deg)}}
