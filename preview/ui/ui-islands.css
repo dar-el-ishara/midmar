@@ -1,0 +1,128 @@
+/* MIDMAR — ستايل عيّنة المكتبات (كريمي + أخضر غامق) */
+html.mdmui .page { animation: none !important; }
+number-flow { vertical-align: -.08em; }
+
+.mdm-island { margin: 12px 0; }
+.mdm-island:empty { display: none; }
+
+/* ---------- شريط الأرقام (NumberFlow) ---------- */
+.mdm-nums { padding: 12px 14px; }
+.mdm-nums-row { display: flex; gap: 10px; align-items: stretch; }
+.mdm-num { flex: 1; text-align: center; padding: 6px 4px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); }
+.mdm-num b { display: block; font-size: 24px; font-weight: 900; line-height: 1.2; color: #1F4D3A; }
+.mdm-num span { display: block; font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+
+/* ---------- Liquid Glass ---------- */
+.mdm-island[data-island="glass"] { overflow: hidden; border-radius: 22px; }
+.isl-glass-host { position: relative; border-radius: 22px; overflow: hidden; direction: rtl; isolation: isolate; }
+.isl-glass-bg { position: absolute; inset: 0; direction: ltr; z-index: 0; pointer-events: none; }
+.isl-glass-bg > * { position: absolute !important; inset: 0 !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; margin: 0 !important; }
+.isl-glass-bg svg { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
+.isl-glass-fill { width: 100%; height: 100%; min-height: 96px; border-radius: 22px; background: rgba(255,255,255,.55); }
+.isl-glass {
+  position: relative; z-index: 1; direction: rtl; text-align: right;
+  padding: 16px 18px; border-radius: 22px;
+  background: rgba(255, 255, 255, .30);
+  border: 1px solid rgba(31, 77, 58, .16);
+}
+.isl-glass-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.isl-glass-k { font-size: 11.5px; font-weight: 800; letter-spacing: .3px; color: #1F4D3A; background: rgba(31, 77, 58, .10); padding: 3px 10px; border-radius: 999px; }
+.isl-glass-d { font-size: 11.5px; color: #5C5750; }
+.isl-glass-t { display: block; margin-top: 9px; font-size: 16.5px; font-weight: 900; color: #14231C; line-height: 1.5; }
+.isl-glass-chips { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+.isl-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 11px; border-radius: 999px; background: rgba(31, 77, 58, .08); }
+.isl-chip b { font-size: 15px; font-weight: 900; color: #1F4D3A; }
+.isl-chip i { font-size: 11px; font-style: normal; color: #5C5750; }
+
+/* ---------- Magic UI: شريط متحرك ---------- */
+.isl-mq {
+  position: relative; direction: ltr; overflow: hidden; padding: 9px 0; margin: 10px 0;
+  border-radius: 12px; background: #E9E7DF;
+}
+.isl-mq::before, .isl-mq::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 30px; z-index: 2; pointer-events: none;
+}
+.isl-mq::before { left: 0; background: linear-gradient(90deg, #E9E7DF, rgba(233, 231, 223, 0)); }
+.isl-mq::after { right: 0; background: linear-gradient(270deg, #E9E7DF, rgba(233, 231, 223, 0)); }
+.isl-mq-track { display: flex; width: max-content; padding: 0 6px; animation: isl-mq 26s linear infinite; }
+.isl-mq-item { display: inline-flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 12.5px; font-weight: 700; color: #1F4D3A; white-space: nowrap; }
+.isl-mq-dot { width: 4px; height: 4px; border-radius: 50%; background: #F07827; display: inline-block; }
+@keyframes isl-mq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .isl-mq-track { animation: none; } }
+
+/* ---------- Animate UI: تابات ---------- */
+.isl-tabs {
+  position: relative; display: flex; gap: 4px; padding: 4px;
+  background: var(--card2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+}
+.isl-tab-ind {
+  position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 11px;
+  background: #1F4D3A; box-shadow: 0 4px 14px rgba(31, 77, 58, .22);
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1), width .32s cubic-bezier(.22, 1, .36, 1), opacity .2s;
+  pointer-events: none;
+}
+.isl-tab {
+  position: relative; z-index: 1; flex: 1; min-height: 40px; padding: 8px 6px;
+  font-size: 12.5px; font-weight: 800; color: var(--dim); border-radius: 11px;
+  transition: color .22s ease;
+}
+.isl-tab.on { color: #fff; }
+
+/* ---------- Affect UI: كارت اقتراح ---------- */
+.isl-ap {
+  padding: 14px 16px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(240, 120, 39, .07), rgba(240, 120, 39, .02));
+  border: 1px solid rgba(240, 120, 39, .30);
+}
+.isl-ap-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.isl-ap-badge { font-size: 11px; font-weight: 800; color: #8F3F00; background: rgba(240, 120, 39, .16); padding: 3px 9px; border-radius: 999px; }
+.isl-ap-t { font-size: 14.5px; font-weight: 900; color: #1B1F24; }
+.isl-ap-r { margin: 8px 0 0; font-size: 12.5px; color: #4A453F; line-height: 1.7; }
+.isl-ap-opts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+.isl-ap-opt { font-size: 11px; color: #5C5750; background: rgba(27, 31, 36, .05); border: 1px dashed rgba(27, 31, 36, .14); padding: 4px 9px; border-radius: 9px; }
+.isl-ap-btns { display: flex; gap: 8px; margin-top: 12px; }
+.isl-ap-ok, .isl-ap-no {
+  flex: 1; min-height: 44px; border-radius: 12px; font-size: 13.5px; font-weight: 800;
+}
+.isl-ap-ok { background: #1F4D3A; color: #fff; }
+.isl-ap-ok:active { transform: scale(.985); }
+.isl-ap-no { background: transparent; color: #5C5750; border: 1px solid var(--line); }
+
+/* ---------- React Bits: كارت ببقعة ضوء ---------- */
+.isl-spot {
+  position: relative; display: block; overflow: hidden;
+  padding: 16px 18px; border-radius: 18px; text-decoration: none;
+  background: radial-gradient(120% 120% at 100% 0%, #245A45, #14332A 70%);
+  border: 1px solid rgba(31, 77, 58, .45);
+  --mx: 80%; --my: 0%;
+}
+.isl-spot-glow {
+  position: absolute; inset: 0; pointer-events: none; opacity: .85;
+  background: radial-gradient(180px 180px at var(--mx) var(--my), rgba(240, 120, 39, .38), transparent 70%);
+  transition: opacity .3s ease;
+}
+.isl-spot-k { position: relative; font-size: 11.5px; font-weight: 800; color: #F5C9A4; }
+.isl-spot-v { position: relative; display: block; margin-top: 6px; font-size: 21px; font-weight: 900; color: #fff; }
+.isl-spot-s { position: relative; display: block; margin-top: 3px; font-size: 12px; color: rgba(255, 255, 255, .72); }
+.isl-spot-bar { position: relative; display: block; height: 6px; margin-top: 12px; border-radius: 6px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.isl-spot-bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #F07827, #F5C9A4); transition: width .8s cubic-bezier(.32, .72, 0, 1); }
+
+/* ---------- dnd-kit: قائمة سحب ---------- */
+.isl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.isl-row {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 10px; box-shadow: var(--shadow, 0 4px 14px rgba(27, 31, 36, .06));
+  touch-action: manipulation;
+}
+.isl-row-drag { box-shadow: 0 12px 28px rgba(27, 31, 36, .18); border-color: rgba(240, 120, 39, .45); }
+.isl-handle {
+  flex: none; width: 40px; height: 44px; display: grid; place-items: center;
+  color: #8A8175; background: var(--card2); border-radius: 10px; cursor: grab; touch-action: none;
+}
+.isl-handle svg { fill: currentColor; }
+.isl-handle:active { cursor: grabbing; }
+.isl-row-main { flex: 1; min-width: 0; text-decoration: none; color: inherit; display: block; }
+.isl-row-main b { display: block; font-size: 14px; font-weight: 800; color: #1B1F24; }
+.isl-row-main span { display: block; font-size: 11.5px; color: #5C5750; margin-top: 2px; }
+.isl-row-n { flex: none; width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; color: #1F4D3A; background: rgba(31, 77, 58, .10); }
