@@ -196,7 +196,7 @@
       var hero = q('.hero', page) || page;
       var g = addGlass({
         kicker: 'مِضمار', title: 'مرجعك في علوم الرياضة والأداء',
-        chips: [{ v: an(p.done), k: 'درس خلصته' }, { v: an(p.pct) + '٪', k: 'من المنهج' }]
+        chips: [{ v: an(p.done), k: 'درس خلصته' }, { v: an(p.pct), k: '٪ من المنهج' }]
       }, hero, 'after');
       var m = addMq([an(p.total) + ' درس', an(p.drills) + ' تمرين', an(p.units) + ' وحدة', 'خطة ١٠٠ يوم', 'بيشتغل أوفلاين'], g, 'after');
       var nb = addNums([{ v: p.done, k: 'درس خلصته' }, { v: Math.max(0, p.total - p.done), k: 'درس فاضل' }, { v: p.pct, k: '٪ من المنهج' }], m, 'after');
@@ -252,8 +252,10 @@
       var anchor = q('h2', page), shell = q('.card', page);
       var g3 = addGlass({ kicker: 'حصة اليوم', title: 'خطة الجلسة: اقرأ · حل · اكتب' }, anchor || shell, anchor ? 'before' : 'after');
       var m3 = addMq(['٣ دروس قصيرة', '٥ أسئلة', 'ملاحظة واحدة بكلامك', 'تمرين تطبيقي', secName], g3, 'after');
+      var stepNow = 1;
+      try { stepNow = Math.min(4, Math.max(1, sesPlan().step || 1)); } catch (e) {}
       addTabs({
-        active: 's1',
+        active: 's' + stepNow,
         tabs: [{ id: 's1', label: 'الدرس ١' }, { id: 's2', label: 'الدرس ٢' }, { id: 's3', label: 'الدرس ٣' }, { id: 's4', label: 'الأسئلة' }],
         onChange: function (id) { try { sesStep(+String(id).replace('s', '') || 1); } catch (e) {} }
       }, m3, 'after');
@@ -288,9 +290,9 @@
 
     else if (name === 'dash') {
       var h1 = q('h1', page);
-      var g4 = addGlass({ kicker: 'لوحتي', title: 'صورة كاملة لتقدمك', chips: [{ v: an(p.done), k: 'درس خلصته' }, { v: an(p.pct) + '٪', k: 'من المنهج' }] }, h1, 'after');
+      var g4 = addGlass({ kicker: 'لوحتي', title: 'صورة كاملة لتقدمك', chips: [{ v: an(p.done), k: 'درس خلصته' }, { v: an(p.pct), k: '٪ من المنهج' }] }, h1, 'after');
       var n4 = addNums([{ v: p.done, k: 'درس مكتمل' }, { v: Math.max(0, p.total - p.done), k: 'فاضل' }, { v: p.sections, k: 'قسم' }], g4, 'after');
-      addSpot({ kicker: 'المنهج', value: an(p.pct) + '٪', sub: an(p.done) + ' من ' + an(p.total) + ' درسًا', pct: p.pct, href: '#/path' }, n4, 'after');
+      addSpot({ kicker: 'المنهج', value: an(p.done) + ' من ' + an(p.total), sub: 'درسًا خلصته · ' + an(p.pct) + '٪ من المنهج', pct: p.pct, href: '#/path' }, n4, 'after');
     }
 
     else if (name === 'day') {
@@ -309,7 +311,7 @@
 
     else if (name === 'path') {
       var h2p = q('h1', page);
-      var g6 = addGlass({ kicker: 'المسار', title: 'من الصفر للاحتراف', chips: [{ v: an(p.total), k: 'درس' }, { v: an(p.pct) + '٪', k: 'خلصت' }] }, h2p, 'after');
+      var g6 = addGlass({ kicker: 'المسار', title: 'من الصفر للاحتراف', chips: [{ v: an(p.total), k: 'درس' }, { v: an(p.pct), k: '٪ خلصت' }] }, h2p, 'after');
       addNums([{ v: p.done, k: 'درس خلصته' }, { v: Math.max(0, p.total - p.done), k: 'فاضل' }, { v: p.sections, k: 'قسم' }], g6, 'after');
     }
 
@@ -323,7 +325,7 @@
 
     else if (name === 'section') {
       var nb2 = addNums([{ v: p.done, k: 'درس خلصته' }, { v: p.total, k: 'درس في المنهج' }, { v: p.pct, k: '٪' }], q('.card.tight', page) || q('p.mut', page), 'after');
-      addSpot({ kicker: 'القسم', value: an(p.pct) + '٪ من المنهج', sub: 'كمّل من حيث وقفت', pct: p.pct, href: '#/path' }, null, null);
+      addSpot({ kicker: 'القسم', value: an(p.done) + ' من ' + an(p.total), sub: 'درسًا خلصته · ' + an(p.pct) + '٪ من المنهج', pct: p.pct, href: '#/path' }, null, null);
     }
 
     else if (name === 'lib') {

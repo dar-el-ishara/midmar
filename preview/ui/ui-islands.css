@@ -36,16 +36,24 @@ number-flow { vertical-align: -.08em; }
 
 /* ---------- Magic UI: شريط متحرك ---------- */
 .isl-mq {
-  position: relative; direction: ltr; overflow: hidden; padding: 9px 0; margin: 10px 0;
+  position: relative; direction: rtl; overflow: hidden; padding: 9px 0; margin: 10px 0;
   border-radius: 12px; background: #E9E7DF;
 }
-.isl-mq::before, .isl-mq::after {
-  content: ''; position: absolute; top: 0; bottom: 0; width: 30px; z-index: 2; pointer-events: none;
+.isl-mq::before, .isl-mq::after { content: ''; position: absolute; top: 0; bottom: 0; z-index: 2; pointer-events: none; }
+.isl-mq::before {
+  left: 0; width: 64px;
+  background: linear-gradient(90deg, #E9E7DF 0, #E9E7DF 12px, rgba(233,231,223,.88) 28px, rgba(233,231,223,.55) 44px, rgba(233,231,223,.22) 56px, rgba(233,231,223,0) 64px);
 }
-.isl-mq::before { left: 0; background: linear-gradient(90deg, #E9E7DF, rgba(233, 231, 223, 0)); }
-.isl-mq::after { right: 0; background: linear-gradient(270deg, #E9E7DF, rgba(233, 231, 223, 0)); }
-.isl-mq-track { display: flex; width: max-content; padding: 0 6px; animation: isl-mq 26s linear infinite; }
-.isl-mq-item { display: inline-flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 12.5px; font-weight: 700; color: #1F4D3A; white-space: nowrap; }
+.isl-mq::after {
+  right: 0; width: 18px;
+  background: linear-gradient(270deg, #E9E7DF 0, rgba(233,231,223,.75) 8px, rgba(233,231,223,0) 18px);
+}
+.isl-mq.moving::after {
+  width: 46px;
+  background: linear-gradient(270deg, #E9E7DF 0, rgba(233,231,223,.92) 10px, rgba(233,231,223,.55) 28px, rgba(233,231,223,0) 46px);
+}
+.isl-mq-track { display: flex; width: max-content; will-change: transform; }
+.isl-mq-item { display: inline-flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 12.5px; font-weight: 700; color: #1F4D3A; white-space: nowrap; }
 .isl-mq-dot { width: 4px; height: 4px; border-radius: 50%; background: #F07827; display: inline-block; }
 @keyframes isl-mq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .isl-mq-track { animation: none; } }
@@ -64,9 +72,9 @@ number-flow { vertical-align: -.08em; }
 .isl-tab {
   position: relative; z-index: 1; flex: 1; min-height: 40px; padding: 8px 6px;
   font-size: 12.5px; font-weight: 800; color: var(--dim); border-radius: 11px;
-  transition: color .22s ease;
+  transition: color .2s ease, background-color .24s ease, box-shadow .24s ease;
 }
-.isl-tab.on { color: #fff; }
+.isl-tab.on { color: #fff; background: #1F4D3A; box-shadow: 0 4px 14px rgba(31, 77, 58, .22); }
 
 /* ---------- Affect UI: كارت اقتراح ---------- */
 .isl-ap {
