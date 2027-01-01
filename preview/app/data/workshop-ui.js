@@ -63,6 +63,7 @@
       (W.ageTable || []).map(function (r) {
         return '<tr style="border-top:1px solid var(--line)"><td style="padding:6px 4px"><b>' + E(r.year) + '</b></td><td>' + E(r.age) + '</td><td>' + E(r.area) + '</td><td>' + E(r.players) + '</td><td>' + E(r.intensity) + '</td></tr>';
       }).join('') + '</table></div>' +
+      '<p class="hint" style="margin:8px 0 0;font-size:12px">' + pitchCompareLine(W.ageTable) + '</p>' +
       '<div style="margin-top:10px;font-size:12.5px;line-height:1.8">' + (W.ageTable || []).map(function (r) {
         return '<div style="margin:6px 0"><b>' + E(r.year) + ' · ' + E(r.age) + ':</b> ' + E(r.expect) + ' <span class="mut">— مش متوقع: ' + E(r.notExpect) + '</span></div>';
       }).join('') + '</div></div>';
@@ -246,11 +247,38 @@
     if (o) o.innerHTML = genCard(s.gen);
   }
 
+  /* قاعدة المساحة على ملعب خماسي (قرار محمد ٣١ ديسمبر): الأساس ملعب خماسي كامل ٤٠×٢٠ م لحد ١٢ لاعب،
+     وكل لاعب زيادة فوق ١٢ بيضيف ١٠ م في الطول والعرض ثابت ٢٠ م. المقاسات من التطبيق نفسه (ملعب خماسي ٤٠×٢٠). */
+  function curPitch() {
+    return (window.MDM_PITCH ? window.MDM_PITCH() : { l: 40, w: 20, perSide: 5, ar: 'خماسي', label: '٤٠×٢٠ متر' });
+  }
+  /* قاعدة المساحة (قرار محمد ٣١ ديسمبر · معدّلة ١ يناير): الأساس = الملعب المختار في الإعدادات،
+     وقاعدة «+١٠ م لكل لاعب فوق العدد الكامل» (العدد الكامل = ٢×لاعبي الفريق + ٢ حارس). */
+  function futsalTxt(n) {
+    n = parseInt(n, 10) || 0;
+    var P = curPitch(), base = (P.perSide || 5) * 2 + 2;
+    if (n <= base) return N(P.l) + ' في ' + N(P.w) + ' متر';
+    var L = P.l + 10 * (n - base);
+    return N(L) + ' في ' + N(P.w) + ' متر (+١٠ م لكل لاعب فوق ' + N(base) + ')';
+  }
+  function pitchCompareLine(rows) {
+    var P = curPitch(), over = [];
+    (rows || []).forEach(function (r) {
+      var m = String(r.area || '').replace(/[\u0660-\u0669]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); })
+        .match(/(\d+(?:\.\d+)?)\s*في\s*(\d+(?:\.\d+)?)/);
+      if (!m) return;
+      if (parseFloat(m[1]) > P.l + 0.01 || parseFloat(m[2]) > P.w + 0.01) over.push(r.year);
+    });
+    var base = 'المقارنة بملعبك المختار: ' + P.ar + ' ' + P.label + '. ';
+    if (!over.length) return base + 'كل مقاسات الجدول بتدخل فيه.';
+    return base + 'الصفوف دي أوسع منه: ' + over.join(' · ') + '.';
+  }
+
   function genCard(g) {
     var b = null; (W.behaviors || []).forEach(function (x) { if (x.id === g.bid) b = x; });
     b = b || {}; var a = ageRow(g.year) || {};
     var half = Math.max(2, Math.round(g.players / 2));
-    var areaTxt = g.area === 'مساحة حرة' ? a.area : (g.area === 'نص ملعب خماسي' ? '٢٥ في ٢٠ متر' : '٤٠ في ٢٠ متر');
+    var _P = curPitch(); var areaTxt = g.area === 'مساحة حرة' ? a.area : (g.area === 'نص ملعب خماسي' ? (N(_P.l / 2) + ' في ' + N(_P.w) + ' متر') : futsalTxt(g.players));
     return '<div class="card" style="border:2px solid #C98B3E"><b style="color:#C2410C;font-size:15px">' + E(b.name || '') + ' · ' + E(g.year) + '</b>' +
       '<div style="font-size:13px;line-height:1.9;margin-top:6px">' +
       '<b>الإعداد:</b> ' + E(areaTxt) + ' · ' + E(half + ' ضد ' + half) + ' (' + E(N(g.players)) + ' لاعب) · كورة وأقماع · شدة ' + E(a.intensity || '') + '<br>' +
