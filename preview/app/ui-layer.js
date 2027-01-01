@@ -39,9 +39,19 @@
   function q(sel, root) { try { return (root || doc).querySelector(sel); } catch (e) { return null; } }
   function qa(sel, root) { try { return [].slice.call((root || doc).querySelectorAll(sel)); } catch (e) { return []; } }
 
+  /* مصدر الحقيقة للأرقام: نفس مفتاح الحالة اللي التطبيق بيكتبه — عشان ما نعرضش أصفار كاذبة */
+  function doneMap() {
+    var d = {};
+    try {
+      var raw = localStorage.getItem('midmar_v3') || localStorage.getItem('midmar_v3_mirror') || localStorage.getItem('midmar_v2') || '{}';
+      var o = JSON.parse(raw);
+      if (o && o.done && typeof o.done === 'object') d = o.done;
+    } catch (e) {}
+    return d;
+  }
   function progress() {
     var o = { done: 0, total: 0, pct: 0, drills: 0, units: 0, sections: 0 };
-    try { o.done = Object.keys(S.done || {}).length; } catch (e) {}
+    try { o.done = Object.keys(doneMap()).length; } catch (e) {}
     try { o.total = TOT.lessons || 0; o.drills = TOT.drills || 0; o.units = TOT.units || 0; } catch (e) {}
     try { o.sections = (DATA.sections || []).length; } catch (e) {}
     o.pct = o.total ? Math.round(o.done / o.total * 100) : 0;
@@ -162,7 +172,11 @@
   /* ---------------- محتوى الشاشات ---------------- */
   function numsBlock(rows) {
     var w = el('div', 'card mdm-nums'), h = '<div class="mdm-nums-row">';
-    for (var i = 0; i < rows.length; i++) h += '<div class="mdm-num"><b data-x>' + an(rows[i].v) + '</b><span>' + rows[i].k + '</span></div>';
+    for (var i = 0; i < rows.length; i++) {
+      var v = rows[i].v;
+      var shown = (typeof v === 'number') ? an(v) : (v == null ? '…' : String(v));
+      h += '<div class="mdm-num"><b data-x>' + shown + '</b><span>' + rows[i].k + '</span></div>';
+    }
     w.innerHTML = h + '</div>';
     return w;
   }
@@ -182,11 +196,11 @@
       var n = mkHost('marquee', { items: items }); place(n, anchor, pos); return n;
     }
     function addNums(rows, anchor, pos) {
-      var w = numsBlock(rows);                 /* الأصل: أرقام ثابتة تفضل لو الجزيرة وقعت */
+      /* أرقام ثابتة بس: جزيرة العدّاد كانت بتبدأ من صفر وتعدّ لحد الرقم،
+         فبتعرض صفر مؤقت (وصفر كاذب لو الحركة اتوقفت). الأرقام هنا محسوبة من نفس المصدر. */
+      var w = numsBlock(rows);
       place(w, anchor, pos);
-      var rec = mkHost('counters', { rows: rows, ease: EASE }, { holder: w });
-      place(rec, w, 'after');
-      return rec;
+      return w;
     }
     function addSpot(cfg, anchor, pos) {
       var n = mkHost('spotlight', cfg); place(n, anchor, pos); return n;
@@ -196,7 +210,7 @@
       var hero = q('.hero', page) || page;
       var g = addGlass({
         kicker: 'مِضمار', title: 'مرجعك في علوم الرياضة والأداء',
-        chips: [{ v: an(p.done), k: 'درس خلصته' }, { v: an(p.pct), k: '٪ من المنهج' }]
+        chips: [{ v: an(p.done), k: 'درس خلصته' }, { v: an(p.pct) + '٪', k: 'من المنهج' }]
       }, hero, 'after');
       var m = addMq([an(p.total) + ' درس', an(p.drills) + ' تمرين', an(p.units) + ' وحدة', 'خطة ١٠٠ يوم', 'بيشتغل أوفلاين'], g, 'after');
       var nb = addNums([{ v: p.done, k: 'درس خلصته' }, { v: Math.max(0, p.total - p.done), k: 'درس فاضل' }, { v: p.pct, k: '٪ من المنهج' }], m, 'after');
@@ -290,7 +304,7 @@
 
     else if (name === 'dash') {
       var h1 = q('h1', page);
-      var g4 = addGlass({ kicker: 'لوحتي', title: 'صورة كاملة لتقدمك', chips: [{ v: an(p.done), k: 'درس خلصته' }, { v: an(p.pct), k: '٪ من المنهج' }] }, h1, 'after');
+      var g4 = addGlass({ kicker: 'لوحتي', title: 'صورة كاملة لتقدمك', chips: [{ v: an(p.done), k: 'درس خلصته' }, { v: an(p.pct) + '٪', k: 'من المنهج' }] }, h1, 'after');
       var n4 = addNums([{ v: p.done, k: 'درس مكتمل' }, { v: Math.max(0, p.total - p.done), k: 'فاضل' }, { v: p.sections, k: 'قسم' }], g4, 'after');
       addSpot({ kicker: 'المنهج', value: an(p.done) + ' من ' + an(p.total), sub: 'درسًا خلصته · ' + an(p.pct) + '٪ من المنهج', pct: p.pct, href: '#/path' }, n4, 'after');
     }
@@ -311,14 +325,14 @@
 
     else if (name === 'path') {
       var h2p = q('h1', page);
-      var g6 = addGlass({ kicker: 'المسار', title: 'من الصفر للاحتراف', chips: [{ v: an(p.total), k: 'درس' }, { v: an(p.pct), k: '٪ خلصت' }] }, h2p, 'after');
+      var g6 = addGlass({ kicker: 'المسار', title: 'من الصفر للاحتراف', chips: [{ v: an(p.total), k: 'درس' }, { v: an(p.pct) + '٪', k: 'خلصت' }] }, h2p, 'after');
       addNums([{ v: p.done, k: 'درس خلصته' }, { v: Math.max(0, p.total - p.done), k: 'فاضل' }, { v: p.sections, k: 'قسم' }], g6, 'after');
     }
 
     else if (name === 'stage') {
       var cS = q('.card', page);
       var lsS = [], dnS = 0;
-      try { lsS = lessonsOfStage(+sub) || []; dnS = lsS.filter(function (id) { return S.done[id]; }).length; } catch (e) {}
+      try { var _dm = doneMap(); lsS = lessonsOfStage(+sub) || []; dnS = lsS.filter(function (id) { return _dm[id]; }).length; } catch (e) {}
       var g7 = addGlass({ kicker: 'المرحلة', title: 'مرحلتك الحالية', chips: [{ v: an(dnS), k: 'خلصت' }, { v: an(Math.max(0, lsS.length - dnS)), k: 'فاضل' }] }, cS, 'after');
       addNums([{ v: lsS.length, k: 'درس في المرحلة' }, { v: dnS, k: 'خلصته' }, { v: lsS.length ? Math.round(dnS / lsS.length * 100) : 0, k: '٪' }], g7, 'after');
     }
@@ -335,9 +349,10 @@
 
     else if (name === 'glossary') {
       var nG = 0;
-      try { nG = qa('#view .page .card, #view .page .row').length; } catch (e) {}
+      try { nG = (window.GLOSS && window.GLOSS.length) || 0; } catch (e) {}
+      if (!nG) { try { nG = (window.MDM_TERMS && window.MDM_TERMS.length) || 0; } catch (e) {} }
       var mG = addMq(['المعجم', 'مصطلح إنجليزي · معناه · استخدامه', 'بحث فوري'], q('p.mut', page), 'after');
-      addNums([{ v: nG, k: 'بند في المعجم' }, { v: p.total, k: 'درس' }, { v: p.sections, k: 'قسم' }], mG, 'after');
+      addNums([{ v: nG || '…', k: 'بند في المعجم' }, { v: p.total, k: 'درس' }, { v: p.sections, k: 'قسم' }], mG, 'after');
     }
 
     else if (name === 'audit') {
